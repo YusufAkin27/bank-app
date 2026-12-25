@@ -1,7 +1,6 @@
-"""Textures seen through and on the corridor windows. Usage: python3 window_textures.py [sky] [glass] [haze] [leaf] [sill] [mist]
+"""Textures seen through and on the corridor windows. Usage: python3 window_textures.py [sky] [glass] [drip] [leaf] [sill] [mist]
 T_Ext_NightSky_E       yaw 180 deg x elevation -8..82 deg; clouds from Poly Haven kloppenheim_07_puresky (CC0), graded, moon painted procedurally
-T_Ext_RainGlass_*      0.90 m tile: beads, merging rivulets (BC alpha = opacity, N, ORM, E = refracted sky in the drops, M = drip mask)
-T_Ext_GlassHaze_*      2 x 2 atlas, one pane per cell: condensation at the edges, corner dirt; cell 3 is cracked
+T_Ext_RainGlass_*      2 x 2 pane atlas: beads, merging rivulets, edge condensation, dirt, one cracked pane (E = refracted sky in the drops); _M = drip mask
 T_Ext_LeafWet_*        one ovate leaf (u across, v base to tip), veins, water film
 T_Ext_RidgeMist_E      mist colour against height for far / mid / near ridge (columns; the fourth repeats the third)"""
 import glob
@@ -9,7 +8,7 @@ import sys
 from scipy import ndimage as ndi
 from tex_core import *
 
-MOON_U, MOON_EL = 0.8156, 14.4     # texture u of the moon (u = (yaw + 180) / 180, yaw -33.2) and elevation in degrees
+MOON_U, MOON_EL = 0.8156, 13.75     # texture u of the moon (u = (yaw + 180) / 180, yaw -33.2) and elevation in degrees
 EL0, EL1 = -8., 82.
 
 
@@ -25,7 +24,7 @@ def sky():
     su = (.604 + (yaw - myaw) / 360 * 1.0) % 1.0 * w; se = np.interp(el, [-8, 0, MOON_EL, 52, 82], [17, 23, 35.5, 70, 86]); sv = (90 - se) / 180 * h
     c = np.stack([ndi.map_coordinates(src[..., k], [sv, su], order=1, mode="grid-wrap") for k in range(3)], -1); L = c @ np.array([.25, .55, .20], "f4"); L = np.clip(L + 1.1 * (L - blur(L, 7)) + .8 * (L - blur(L, 2.5)), .02 * L, None); lo = blur(L, 160); det = np.clip(L / lo, .3, 3.2) ** 2.1
     dx = (yaw - myaw) * np.cos(np.radians(el)); d = np.hypot(dx, el - MOON_EL)
-    glow = .85 * np.exp(-(d / 2.2) ** 1.1) + .105 * np.exp(-(d / 12) ** 1.2) + .060 * np.exp(-(d / 45) ** 2) + .036; hz = .85 + .35 * np.exp(-np.clip(el, 0, 99) / 9); I = glow * (.25 + .75 * det) * hz
+    glow = .80 * np.exp(-(d / 2.2) ** 1.1) + .105 * np.exp(-(d / 12) ** 1.2) + .060 * np.exp(-(d / 45) ** 2) + .036; hz = .85 + .35 * np.exp(-np.clip(el, 0, 99) / 9); I = glow * (.25 + .75 * det) * hz
     t = np.clip(I / .20, 0, 1)[..., None]; col = I[..., None] * lerp(np.array([.12, .27, .66], "f4"), np.array([.42, .68, 1.0], "f4"), t ** .8)
     # moon: 1.56 degrees (about 42 px in the REF1 framing) like the reference, maria, soft limb, thin cloud veil
     R = .78; r = d / R; mx, my = dx / R, (el - MOON_EL) / R; n = fbm(1024, 5, 2.6, 2, 60); mar = ndi.map_coordinates(ss(.46, .66, n), [(my * .27 + .42) * 1023, (mx * .27 + .55) * 1023], order=1, mode="wrap"); fine = ndi.map_coordinates(fbm(1024, 6, 1.6, 6), [(my * .4 + .5) * 1023, (mx * .4 + .5) * 1023], order=1, mode="wrap")
@@ -35,16 +34,17 @@ def sky():
     x = col / 3.4; s = np.where(x < .0031308, x * 12.92, 1.055 * np.clip(x, 1e-6, 1) ** (1 / 2.4) - .055); s = s + np.random.default_rng(1).normal(0, .0028, s.shape[:2])[..., None]; save("T_Ext_NightSky", e=s)
 
 
-def glass(S=2048, M=.90):
-    """All sizes in mm; 0.44 mm per pixel."""
-    px = S / (M * 1000); r = np.random.default_rng(42); H = np.zeros((S, S), "f4"); trk = np.zeros((S, S), "f4"); ph = np.zeros((S, S), "f4"); yy, xx = np.mgrid[0:S, 0:S].astype("f4")
+def rain_layer(S, M, seed):
+    """Beads and rivulets on an M metre square, tileable. Sizes in mm. Returns film alpha, emission, height normal parts, masks."""
+    ar = (M / .9) ** 2
+    px = S / (M * 1000); r = np.random.default_rng(seed); H = np.zeros((S, S), "f4"); trk = np.zeros((S, S), "f4"); ph = np.zeros((S, S), "f4"); yy, xx = np.mgrid[0:S, 0:S].astype("f4")
 
     def drop(cx, cy, a, b, hgt, sag=.0, wob=0.):
         k = int(max(a, b) * 1.5) + 2; iy = np.arange(int(cy) - k, int(cy) + k + 1); ix = np.arange(int(cx) - k, int(cx) + k + 1); Y, X = np.meshgrid(iy - cy, ix - cx, indexing="ij"); th = np.arctan2(Y, X); q = 1 + wob * (np.sin(2 * th + cx) * .6 + np.sin(3 * th + cy) * .4); s = 1 + sag * Y / b; d = (X / (a * q * s)) ** 2 + (Y / (b * q)) ** 2; hh = hgt * np.sqrt(np.clip(1 - d, 0, 1)); w = np.ix_(iy % S, ix % S); H[w] = np.maximum(H[w], hh)
     # rivulets: slow meander, width pulses, breaks up into beads, fat head
     clear = np.zeros((S, S), "f4")
-    for i in range(330):
-        x = r.random() * S; y = r.random() * S; L = min(S * .98, (90 + r.exponential(330)) * px); w = r.choice([.7, 1.05, 1.7, 2.4], p=[.46, .33, .16, .05]) * r.uniform(.8, 1.2); n = int(L); drift = np.cumsum(ndi.gaussian_filter1d(r.normal(0, 1, n + 60), 26)[:n]) * .085; kinks = np.cumsum((r.random(n) < .008) * r.normal(0, 2.8, n)); kinks = ndi.gaussian_filter1d(kinks, 3); X = x + drift + kinks; Y = y + np.arange(n)
+    for i in range(int(380 * M / .9)):
+        x = r.random() * S; y = r.random() * S; L = min(S * .98, (90 + r.exponential(330)) * px); w = r.choice([.45, .7, 1.1, 1.8], p=[.50, .32, .14, .04]) * r.uniform(.8, 1.2); n = int(L); drift = np.cumsum(ndi.gaussian_filter1d(r.normal(0, 1, n + 60), 26)[:n]) * .085; kinks = np.cumsum((r.random(n) < .008) * r.normal(0, 2.8, n)); kinks = ndi.gaussian_filter1d(kinks, 3); X = x + drift + kinks; Y = y + np.arange(n)
         g = ndi.gaussian_filter1d(r.random(n + 40), 9)[:n]; g = (g - g.min()) / (np.ptp(g) + 1e-6); cont = r.random() < .45; W = w * px * (.55 + .7 * g) * np.interp(np.arange(n), [0, n * .12, n], [.35, .9, 1]); on = np.ones(n) if cont else ss(.30, .46, g); p = r.random()
         for k in range(0, n, 1):
             ww = W[k] * on[k]
@@ -55,49 +55,56 @@ def glass(S=2048, M=.90):
             c = int(3.2 * px + w * px * 2); ix = np.arange(int(X[k]) - c, int(X[k]) + c + 1); row = np.arange(int(Y[k]) - 1, int(Y[k]) + 2) % S; clear[np.ix_(row, ix % S)] = np.maximum(clear[np.ix_(row, ix % S)], np.exp(-((ix - X[k]) / (c * .55)) ** 2)[None])
         a = max(1.3, w * 1.25) * px; drop(X[-1], Y[-1], a, a * r.uniform(1.25, 1.8), a * .75, .22, .06)
     # beads: density follows a soft noise and avoids the cleaned tracks
-    dn = fbm(S, 9, 2.4, 2, 24)
+    dn = fbm(S, seed + 9, 2.4, 2, 24)
     for cnt, lo, hi, flat in ((26000, .35, .75, .55), (6000, .75, 1.3, .6), (1700, 1.3, 2.4, .62), (90, 2.3, 3.6, .55)):
-        X, Y = r.random(cnt) * S, r.random(cnt) * S; ok = (r.random(cnt) < ss(.25, .72, dn[Y.astype(int), X.astype(int)]) * 1.1 + .1) & (r.random(cnt) > clear[Y.astype(int), X.astype(int)] * 1.05); X, Y = X[ok], Y[ok]; A = r.uniform(lo, hi, len(X)) * px
+        cnt = int(cnt * ar); X, Y = r.random(cnt) * S, r.random(cnt) * S; ok = (r.random(cnt) < ss(.25, .72, dn[Y.astype(int), X.astype(int)]) * 1.1 + .1) & (r.random(cnt) > clear[Y.astype(int), X.astype(int)] * 1.05); X, Y = X[ok], Y[ok]; A = r.uniform(lo, hi, len(X)) * px
         for x, y, a in zip(X, Y, A):
             drop(x, y, a, a * r.uniform(.95, 1.45), a * flat, .12 if lo > 1 else 0, .10 if lo > 1 else .04)
     Hs = ndi.gaussian_filter(H, .55, mode="wrap"); wet = ss(.10, .55, Hs); gx = (np.roll(Hs, -1, 1) - np.roll(Hs, 1, 1)) * .5; gy = (np.roll(Hs, -1, 0) - np.roll(Hs, 1, 0)) * .5; nz = 1 / np.sqrt(1 + gx * gx + gy * gy); nx, ny = -gx * nz, -gy * nz
     # what a drop shows: the inverted scene. Lower part = sky, upper part = dark ground, plus a small hot glint of the moon
-    sky_ = ss(-.05, .75, ny) ; rim = ss(.45, .9, np.hypot(nx, ny)) * ss(-.2, .5, ny); lum = wet * (.10 + .62 * sky_ + .45 * rim); gl = np.exp(-(((nx + .30) / .17) ** 2 + ((ny - .50) / .17) ** 2)); var = .35 + 1.3 * fbm(S, 12, 1.5, 3, 200) ** 1.5; lum = lum * var; lum = lum * (1.1 + 1.7 * trk * ss(.4, .8, fbm(S, 15, 1.6, 3, ay=.15))); e = lum[..., None] * np.array([.42, .64, .95], "f4") + (gl * wet * (.7 + 1.5 * var))[..., None] * np.array([.8, .93, 1.], "f4")
-    film = fbm(S, 13, 2.2, 2) ; streak = fbm(S, 14, 1.8, 2, ay=.06); dirt = np.clip(ss(.52, .95, film) * .05 + ss(.55, .9, streak) * .045, 0, 1); al = np.clip(np.maximum(dirt, wet * (.16 + .62 * np.clip(lum + gl, 0, 1))), 0, 1)
-    bc = np.zeros((S, S, 3), "f4") + np.array([.34, .37, .38], "f4"); bc = mixc(bc, (.05, .07, .09), wet); n = np.stack([nx, ny, nz], -1) * .5 + .5; ro = lerp(.10 + .30 * ss(.4, .8, film), .03, wet)
-    save("T_Ext_RainGlass", bc=bc, n=n, orm=(np.ones_like(H), ro, np.zeros_like(H)), alpha=al, e=np.clip(e, 0, 1) ** .4545)
-    # drip mask in the channel order of T_BS_Streaks (RG normal, B coverage, A phase): animation in M_Glass
-    k = ndi.gaussian_filter(trk, .8, mode="wrap"); k = k / max(k.max(), 1e-6); mk = np.stack([nx * trk * .5 + .5, ny * trk * .5 + .5, k, ph], -1); Image.fromarray((np.clip(mk, 0, 1) * 255).astype("u1")).resize((1024, 1024), Image.LANCZOS).save(os.path.join(TEX, "T_Ext_RainGlass_M.png"), compress_level=9)
+    sky_ = ss(-.05, .75, ny) ; rim = ss(.45, .9, np.hypot(nx, ny)) * ss(-.2, .5, ny); lum = wet * (.10 + .62 * sky_ + .45 * rim); gl = np.exp(-(((nx + .30) / .17) ** 2 + ((ny - .50) / .17) ** 2)); var = .35 + 1.3 * fbm(S, seed + 12, 1.5, 3, 200) ** 1.5; lum = lum * var; lum = lum * (1.1 + 1.7 * trk * ss(.4, .8, fbm(S, seed + 15, 1.6, 3, ay=.15))); e = lum[..., None] * np.array([.42, .64, .95], "f4") + (gl * wet * (.7 + 1.5 * var))[..., None] * np.array([.8, .93, 1.], "f4")
+    film = fbm(S, seed + 13, 2.2, 2) ; streak = fbm(S, seed + 14, 1.8, 2, ay=.06); dirt = np.clip(ss(.52, .95, film) * .05 + ss(.55, .9, streak) * .045, 0, 1); al = np.clip(np.maximum(dirt, wet * (.16 + .62 * np.clip(lum + gl, 0, 1))), 0, 1)
+    return dict(al=al, e=np.clip(e, 0, 1), nx=nx, ny=ny, nz=nz, wet=wet, film=film, trk=trk, ph=ph)
 
 
-def haze(S=2048):
-    C = S // 2; r = np.random.default_rng(77); bc = np.zeros((S, S, 3), "f4"); al = np.zeros((S, S), "f4"); e = np.zeros((S, S, 3), "f4"); hN = np.zeros((S, S), "f4"); ro = np.full((S, S), .45, "f4"); y, x = np.mgrid[0:C, 0:C].astype("f4") / (C - 1)
-    for c in range(4):
-        n1, n2, n3 = fbm(C, 80 + c, 2.4, 2, 30), fbm(C, 90 + c, 1.2, 20), fbm(C, 100 + c, 2., 3, ay=.12); d = np.minimum.reduce([x, 1 - x, y, 1 - y]); db = 1 - y; wv = (n1 - .5) * .16
-        cond = np.exp(-np.clip(d + wv * .5, 0, 1) / .040) * .34 + np.exp(-np.clip(db + wv, 0, 1) / .13) * .30 + np.exp(-np.clip(np.minimum(x, 1 - x) + wv, 0, 1) / .06) * .10; cond *= (.55 + .9 * n2) * (.25 + .75 * ss(.10, .60, n1 + .1)); runs = ss(.62, .80, n3) * ss(.02, .4, y) * .55; cond = cond * (1 - runs)
-        cor = np.minimum.reduce([np.hypot(x - a, y - b) * k for a, b, k in ((0, 1, 1), (1, 1, 1.05), (0, 0, 1.6), (1, 0, 1.6))]); dirt = np.clip(np.exp(-np.clip(cor + wv * .6, 0, 2) / .055) * .75 + np.exp(-np.clip(d, 0, 1) / .008) * .55, 0, .9) * (.5 + .8 * n2)
-        col = np.zeros((C, C, 3), "f4") + np.array([.58, .66, .74], "f4"); col = mixc(col, (.16, .14, .11), np.clip(dirt / (dirt + cond + 1e-4), 0, 1)); a = np.clip(cond + dirt * (1 - cond), 0, 1); h = n2 * .3
-        em = cond[..., None] * np.array([.30, .47, .78], "f4") * .10
-        B = np.zeros((C, C), "f4")
-        for cnt, ra in ((16000, 1.0), (6000, 1.5), (3200, 2.3), (900, 3.3)):
-            px_, py_ = r.random(cnt), r.random(cnt); dd = np.minimum.reduce([px_, 1 - px_, py_]); w = np.clip(np.exp(-dd / .030) * .6 + np.exp(-(1 - py_) / .10) * .9 + .02, 0, 1); ok = r.random(cnt) < w; X, Y = (px_[ok] * (C - 1)).astype(int), (py_[ok] * (C - 1)).astype(int); q = np.zeros((C, C), "f4"); q[Y, X] = r.uniform(.3, 1., len(X)); B = np.maximum(B, ndi.gaussian_filter(q, ra * .55) * 2 * np.pi * (ra * .55) ** 2)
-        B = np.clip(B, 0, 1); low = np.clip(B - ndi.shift(B, (-1.3, 0), order=1), 0, 1); a = np.maximum(a, B * .55); em = em + (low * 2.2 + B * .22)[..., None] * np.array([.50, .72, 1.], "f4") * .75; h = h + B * 3
-        if c == 3:                                                  # impact near the lower right, radial cracks with a few concentric arcs
-            P = np.array([.70, .66]); crk = np.zeros((C, C), "f4"); segs = []
-            from PIL import ImageDraw
-            im = Image.new("L", (C * 2, C * 2), 0); dr = ImageDraw.Draw(im); rays = np.sort(r.random(11) * 2 * np.pi) + 0; ends = []
-            for t0 in rays:
-                p = P.copy(); t = t0; pts = [p.copy()]; Lr = r.uniform(.35, 1.3)
-                while Lr > 0 and -.05 < p[0] < 1.05 and -.05 < p[1] < 1.05:
-                    s = r.uniform(.03, .10); t += r.normal(0, .10); p = p + s * np.array([np.cos(t), np.sin(t)]); pts.append(p.copy()); Lr -= s
-                dr.line([tuple(q * C * 2) for q in pts], fill=255, width=3); ends.append(pts)
-            for a0, b0 in zip(ends, ends[1:] + ends[:1]):
-                for k in (1, 2):
-                    if len(a0) > k and len(b0) > k and r.random() < .62:
-                        dr.line([tuple(a0[k] * C * 2), tuple((a0[k] + b0[k]) * C + r.normal(0, 8, 2)), tuple(b0[k] * C * 2)], fill=200, width=2)
-            crk = np.asarray(im.resize((C, C), Image.LANCZOS), "f4") / 255; side = np.clip(np.roll(crk, 1, 1) - np.roll(crk, -1, 1) + .5, 0, 1); glint = crk * (.25 + .9 * side) * (.4 + fbm(C, 120, 1.4, 3, 60)); a = np.maximum(a, crk * .75); em = em + glint[..., None] * np.array([.55, .78, 1.], "f4") * .8; col = mixc(col, (.45, .52, .56), crk); h = h + crk * 4
-        s = np.s_[(c // 2) * C:(c // 2 + 1) * C, (c % 2) * C:(c % 2 + 1) * C]; bc[s], al[s], e[s], hN[s] = col, a, em, h; ro[s] = lerp(.5, .85, np.clip(dirt * 1.5, 0, 1))
-    save("T_Ext_GlassHaze", bc=bc, n=normal(hN, 1.2), orm=(np.ones((S, S), "f4"), ro, np.zeros((S, S), "f4")), alpha=al, e=np.clip(e, 0, 1) ** .4545, size=2048)
+def pane(c, C):
+    r = np.random.default_rng(77 + c); y, x = np.mgrid[0:C, 0:C].astype("f4") / (C - 1); R = rain_layer(C, .68, 300 + c * 11)
+    n1, n2, n3 = fbm(C, 80 + c, 2.4, 2, 30), fbm(C, 90 + c, 1.2, 20), fbm(C, 100 + c, 2., 3, ay=.12); d = np.minimum.reduce([x, 1 - x, y, 1 - y]); db = 1 - y; wv = (n1 - .5) * .16
+    cond = np.exp(-np.clip(d + wv * .5, 0, 1) / .040) * .34 + np.exp(-np.clip(db + wv, 0, 1) / .13) * .30 + np.exp(-np.clip(np.minimum(x, 1 - x) + wv, 0, 1) / .06) * .10; cond *= (.55 + .9 * n2) * (.25 + .75 * ss(.10, .60, n1 + .1)); runs = ss(.62, .80, n3) * ss(.02, .4, y) * .55; cond = cond * (1 - runs)
+    cor = np.minimum.reduce([np.hypot(x - a, y - b) * k for a, b, k in ((0, 1, 1), (1, 1, 1.05), (0, 0, 1.6), (1, 0, 1.6))]); dirt = np.clip(np.exp(-np.clip(cor + wv * .6, 0, 2) / .055) * .75 + np.exp(-np.clip(d, 0, 1) / .008) * .55, 0, .9) * (.5 + .8 * n2)
+    col = np.zeros((C, C, 3), "f4") + np.array([.58, .66, .74], "f4"); col = mixc(col, (.16, .14, .11), np.clip(dirt / (dirt + cond + 1e-4), 0, 1)); a = np.clip(cond + dirt * (1 - cond), 0, 1); h = n2 * .3
+    em = np.zeros((C, C, 3), "f4")
+    B = np.zeros((C, C), "f4")
+    for cnt, ra in ((16000, 1.0), (6000, 1.5), (3200, 2.3), (900, 3.3)):
+        px_, py_ = r.random(cnt), r.random(cnt); dd = np.minimum.reduce([px_, 1 - px_, py_]); w = np.clip(np.exp(-dd / .030) * .6 + np.exp(-(1 - py_) / .10) * .9 + .02, 0, 1); ok = r.random(cnt) < w; X, Y = (px_[ok] * (C - 1)).astype(int), (py_[ok] * (C - 1)).astype(int); q = np.zeros((C, C), "f4"); q[Y, X] = r.uniform(.3, 1., len(X)); B = np.maximum(B, ndi.gaussian_filter(q, ra * 1.1) * 2 * np.pi * (ra * 1.1) ** 2)
+    B = np.clip(B, 0, 1); low = np.clip(B - ndi.shift(B, (-1.3, 0), order=1), 0, 1); a = np.maximum(a, B * .55); em = em + (low * 2.2 + B * .22)[..., None] * np.array([.50, .72, 1.], "f4") * .75; h = h + B * 3
+    if c == 3:                                                  # impact near the lower right, radial cracks with a few concentric arcs
+        P = np.array([.70, .66]); crk = np.zeros((C, C), "f4"); segs = []
+        from PIL import ImageDraw
+        im = Image.new("L", (C * 2, C * 2), 0); dr = ImageDraw.Draw(im); rays = np.sort(r.random(11) * 2 * np.pi) + 0; ends = []
+        for t0 in rays:
+            p = P.copy(); t = t0; pts = [p.copy()]; Lr = r.uniform(.35, 1.3)
+            while Lr > 0 and -.05 < p[0] < 1.05 and -.05 < p[1] < 1.05:
+                s = r.uniform(.03, .10); t += r.normal(0, .10); p = p + s * np.array([np.cos(t), np.sin(t)]); pts.append(p.copy()); Lr -= s
+            dr.line([tuple(q * C * 2) for q in pts], fill=255, width=5); ends.append(pts)
+        for a0, b0 in zip(ends, ends[1:] + ends[:1]):
+            for k in (1, 2):
+                if len(a0) > k and len(b0) > k and r.random() < .62:
+                    dr.line([tuple(a0[k] * C * 2), tuple((a0[k] + b0[k]) * C + r.normal(0, 8, 2)), tuple(b0[k] * C * 2)], fill=200, width=3)
+        crk = np.asarray(im.resize((C, C), Image.LANCZOS), "f4") / 255; side = np.clip(np.roll(crk, 1, 1) - np.roll(crk, -1, 1) + .5, 0, 1); glint = crk * (.25 + .9 * side) * (.4 + fbm(C, 120, 1.4, 3, 60)); a = np.maximum(a, crk * .75); em = em + glint[..., None] * np.array([.55, .78, 1.], "f4") * .8; col = mixc(col, (.45, .52, .56), crk); h = h + crk * 4
+    keep = 1 - R["wet"]; bc = mixc(mixc(np.zeros((C, C, 3), "f4") + np.array([.34, .37, .38], "f4"), col, np.clip(a * 3, 0, 1)), (.05, .07, .09), R["wet"]); al = np.maximum(R["al"], a); al = np.round(al * 85) / 85; bc = np.round(bc * 32) / 32; ha = np.clip(a, 1e-3, 1)[..., None]; E = np.maximum(R["e"], np.clip(em * .55, 0, 1)); E = E * (E.max(-1, keepdims=True) > .004); nh = normal(h, .6) * 2 - 1; n = np.stack([R["nx"] + nh[..., 0] * keep, R["ny"] + nh[..., 1] * keep, R["nz"]], -1); n = n / np.linalg.norm(n, axis=-1, keepdims=True); ro = lerp(.05 + .22 * ss(.4, .8, R["film"]) + .35 * np.clip(a * 1.2, 0, 1), .03, R["wet"])
+    return dict(bc=bc.astype("f4"), al=al, e=np.clip(E, 0, 1) ** .4545, n=n * .5 + .5, ro=np.clip(ro, .03, 1))
+
+
+def glass(C=2048):
+    """2 x 2 atlas, one pane (0.68 m) per cell: rain layer, edge condensation and beads, corner dirt; cell 3 is cracked. E 4096, the rest 2048."""
+    P = [pane(c, C) for c in range(4)]; T = lambda k: np.concatenate([np.concatenate([P[0][k], P[1][k]], 1), np.concatenate([P[2][k], P[3][k]], 1)], 0)
+    save("T_Ext_RainGlass", e=T("e")); save("T_Ext_RainGlass", bc=T("bc"), n=T("n"), orm=(np.ones((2 * C, 2 * C), "f4"), T("ro"), np.zeros((2 * C, 2 * C), "f4")), alpha=T("al"), size=C)
+
+
+def drip():
+    """0.9 m tile in the channel order of T_BS_Streaks (RG normal, B coverage, A phase): running water in M_Glass."""
+    R = rain_layer(1024, .9, 42); k = ndi.gaussian_filter(R["trk"], .8, mode="wrap"); k = k / max(k.max(), 1e-6); mk = np.stack([R["nx"] * R["trk"] * .5 + .5, R["ny"] * R["trk"] * .5 + .5, k, R["ph"]], -1); Image.fromarray((np.clip(mk, 0, 1) * 255).astype("u1")).save(os.path.join(TEX, "T_Ext_RainGlass_M.png"), compress_level=9)
 
 
 def leaf(S=512):
@@ -108,7 +115,7 @@ def leaf(S=512):
     h = -mid * 1.2 - side * .8 - net * .15 + (np.sin((v - .30 * np.abs(u) ** 1.25) * 64) * .5) * .35 * (1 - mid); dr = np.zeros((S, S), "f4"); r = np.random.default_rng(3)
     for _ in range(90):
         a = r.uniform(3, 9); cx, cy = r.random(2) * S; d = ((x * S - cx) / a) ** 2 + ((y * S - cy) / (a * 1.15)) ** 2; dr = np.maximum(dr, np.sqrt(np.clip(1 - d, 0, 1)) * a * .35)
-    film = ss(.35, .62, fbm(S, 35, 2., 2, 40)); n = normal(blur(h, .8) * 1.0 + dr, 1.1); save("T_Ext_LeafWet", bc=g, n=n, orm=(np.clip(1 - .3 * mid, 0, 1), np.clip(lerp(.20, .10, film) - .04 * (dr > .3), .06, 1), 0 * u))
+    film = ss(.35, .62, fbm(S, 35, 2., 2, 40)); n = normal(blur(h, .8) * 1.0 + dr, 1.1); save("T_Ext_LeafWet", bc=g, n=n, orm=(np.clip(1 - .3 * mid, 0, 1), np.clip(lerp(.55, .38, film) - .26 * (dr > .3), .10, 1), 0 * u))
 
 
 def sill(W=2048, H=256):
@@ -129,6 +136,6 @@ def mist():
 
 
 if __name__ == "__main__":
-    J = dict(sky=sky, glass=glass, haze=haze, leaf=leaf, sill=sill, mist=mist); a = sys.argv[1:] or list(J); import time
+    J = dict(sky=sky, glass=glass, drip=drip, leaf=leaf, sill=sill, mist=mist); a = sys.argv[1:] or list(J); import time
     for k in a:
         t = time.time(); J[k](); print(k, "%.0fs" % (time.time() - t), flush=True)

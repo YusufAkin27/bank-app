@@ -29,6 +29,7 @@ public:
 	virtual void BeginPlay() override;
 
 protected:
+	/** Thresholds for a map with exposure EV100 -1..2: dark is what looks dark on screen. */
 	UPROPERTY(EditAnywhere, Category = "Light") float DarkBelowLux = 0.25f;
 	UPROPERTY(EditAnywhere, Category = "Light") float LitAboveLux = 0.45f;
 
@@ -42,6 +43,7 @@ private:
 	FTimerHandle SampleTimer;
 	double NextRefresh = 0.0;
 	float Lux = 0.f;
+	float LuxScale = 1.f;
 	float DarkSeconds = 0.f;
 	float OwnLight = 0.f;
 	bool bDark = false;

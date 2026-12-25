@@ -1,4 +1,60 @@
 {
+ "SM_Hos_ConduitSwitch": {
+  "file": "Meshes/Hero/SM_Hos_ConduitSwitch.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   9.2,
+   6.4,
+   178.1
+  ],
+  "min_cm": [
+   -4.6,
+   -0.0,
+   131.9
+  ],
+  "max_cm": [
+   4.6,
+   6.4,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_ConduitSwitch"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 3562
+ },
+ "SM_Hos_Conduit_400": {
+  "file": "Meshes/Hero/SM_Hos_Conduit_400.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   400.01,
+   5.6,
+   4.21
+  ],
+  "min_cm": [
+   -0.0,
+   -2.8,
+   -4.22
+  ],
+  "max_cm": [
+   400.0,
+   2.8,
+   -0.01
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_CeilingPipes"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 4464
+ },
  "SM_Hos_DoorFrame": {
   "file": "Meshes/Hero/SM_Hos_DoorFrame.fbx",
   "category": "Hero",
@@ -79,12 +135,12 @@
    "MI_Hero_Door207A",
    "MI_Hero_DoorHardware",
    "MI_Hero_Door207B",
-   "MI_Hero_GlassWired"
+   "MI_Hero_GlassWiredDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 12984,
+  "triangles": 13634,
   "note": "Slit z 134-194 (REF1). Back plates and hinge knuckles belong to the leaf; the axis is the pivot."
  },
  "SM_Hos_DoorLeafBlind": {
@@ -147,8 +203,518 @@
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 14218,
+  "triangles": 14868,
   "note": "Slit z 134-194 (REF1). Back plates and hinge knuckles belong to the leaf; the axis is the pivot."
+ },
+ "SM_Hos_EmergencyLamp": {
+  "file": "Meshes/Hero/SM_Hos_EmergencyLamp.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   24.0,
+   9.05,
+   21.3
+  ],
+  "min_cm": [
+   -12.0,
+   -0.0,
+   -5.3
+  ],
+  "max_cm": [
+   12.0,
+   9.05,
+   16.0
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Hero_EmergencyLamp",
+   "MI_Hos_RedLens"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5100
+ },
+ "SM_Hos_Fluoro": {
+  "file": "Meshes/Hero/SM_Hos_Fluoro.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   113.64,
+   20.5,
+   10.5
+  ],
+  "min_cm": [
+   -56.82,
+   -10.25,
+   -10.5
+  ],
+  "max_cm": [
+   56.82,
+   10.25,
+   0.0
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Hero_Fixture",
+   "MI_Hero_Tube"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5328,
+  "note": "Tube glow map in MI_Hero_Tube (EmissiveStrength is driven by the light actor)."
+ },
+ "SM_Hos_HangCable": {
+  "file": "Meshes/Hero/SM_Hos_HangCable.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   87.06,
+   6.82,
+   78.06
+  ],
+  "min_cm": [
+   -0.56,
+   -5.94,
+   -78.05
+  ],
+  "max_cm": [
+   86.5,
+   0.88,
+   0.01
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Hero_HangCable"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1646
+ },
+ "SM_Hos_PipesCeil_400": {
+  "file": "Meshes/Hero/SM_Hos_PipesCeil_400.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   400.02,
+   16.2,
+   11.01
+  ],
+  "min_cm": [
+   -0.01,
+   4.95,
+   -11.01
+  ],
+  "max_cm": [
+   400.01,
+   21.15,
+   0.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_CeilingPipes"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5424
+ },
+ "SM_Hos_Radiator": {
+  "file": "Meshes/Hero/SM_Hos_Radiator.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   150.46,
+   23.45,
+   83.02
+  ],
+  "min_cm": [
+   -106.01,
+   -13.95,
+   0.0
+  ],
+  "max_cm": [
+   44.45,
+   9.5,
+   83.02
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_Hero_Radiator"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 33236
+ },
+ "SM_Hos_Rail_040": {
+  "file": "Meshes/Hero/SM_Hos_Rail_040.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   40.0,
+   4.35,
+   15.14
+  ],
+  "min_cm": [
+   0.0,
+   0.01,
+   85.0
+  ],
+  "max_cm": [
+   40.0,
+   4.36,
+   100.14
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Rail"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1068
+ },
+ "SM_Hos_Rail_100": {
+  "file": "Meshes/Hero/SM_Hos_Rail_100.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   100.0,
+   4.35,
+   15.15
+  ],
+  "min_cm": [
+   0.0,
+   0.01,
+   85.0
+  ],
+  "max_cm": [
+   100.0,
+   4.36,
+   100.15
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Rail"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2440
+ },
+ "SM_Hos_Rail_200": {
+  "file": "Meshes/Hero/SM_Hos_Rail_200.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   200.0,
+   4.36,
+   15.15
+  ],
+  "min_cm": [
+   0.0,
+   0.0,
+   85.0
+  ],
+  "max_cm": [
+   200.0,
+   4.36,
+   100.15
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Rail"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 4312
+ },
+ "SM_Hos_Rail_280": {
+  "file": "Meshes/Hero/SM_Hos_Rail_280.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   280.0,
+   4.36,
+   15.15
+  ],
+  "min_cm": [
+   0.0,
+   0.0,
+   85.0
+  ],
+  "max_cm": [
+   280.0,
+   4.36,
+   100.15
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Rail"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5934
+ },
+ "SM_Hos_Sill_260": {
+  "file": "Meshes/Hero/SM_Hos_Sill_260.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   270.0,
+   24.07,
+   5.65
+  ],
+  "min_cm": [
+   45.0,
+   -17.0,
+   89.26
+  ],
+  "max_cm": [
+   315.0,
+   7.07,
+   94.91
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Sill"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 8702
+ },
+ "SM_Hos_Skirting_360": {
+  "file": "Meshes/Hero/SM_Hos_Skirting_360.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   360.0,
+   3.0,
+   12.15
+  ],
+  "min_cm": [
+   0.0,
+   -0.0,
+   0.0
+  ],
+  "max_cm": [
+   360.0,
+   3.0,
+   12.15
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Skirting"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1620
+ },
+ "SM_Hos_WindowSteel_260": {
+  "file": "Meshes/Hero/SM_Hos_WindowSteel_260.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   260.07,
+   10.22,
+   191.02
+  ],
+  "min_cm": [
+   49.96,
+   -22.29,
+   94.99
+  ],
+  "max_cm": [
+   310.03,
+   -12.07,
+   286.01
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_WindowSteel"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 20940
+ },
+ "SM_Prop_BedsideLamp": {
+  "file": "Meshes/Hero/SM_Prop_BedsideLamp.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   17.9,
+   25.18,
+   28.93
+  ],
+  "min_cm": [
+   -8.95,
+   -13.32,
+   0.0
+  ],
+  "max_cm": [
+   8.95,
+   11.86,
+   28.93
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_Hero_BrassLamp",
+   "MI_Prop_BulbWarm"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5764
+ },
+ "SM_Prop_HospitalBed": {
+  "file": "Meshes/Hero/SM_Prop_HospitalBed.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   201.1,
+   93.3,
+   101.67
+  ],
+  "min_cm": [
+   -100.55,
+   -46.65,
+   0.0
+  ],
+  "max_cm": [
+   100.55,
+   46.65,
+   101.67
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Bed",
+   "MI_Hero_Mattress"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 59016
+ },
+ "SM_Prop_Nightstand": {
+  "file": "Meshes/Hero/SM_Prop_Nightstand.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   46.8,
+   44.44,
+   84.0
+  ],
+  "min_cm": [
+   -23.4,
+   -21.4,
+   0.0
+  ],
+  "max_cm": [
+   23.4,
+   23.04,
+   84.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Cabinet"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 9800
+ },
+ "SM_Prop_NoticeBoard": {
+  "file": "Meshes/Hero/SM_Prop_NoticeBoard.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   105.0,
+   5.26,
+   81.5
+  ],
+  "min_cm": [
+   -52.5,
+   -0.0,
+   -40.75
+  ],
+  "max_cm": [
+   52.5,
+   5.26,
+   40.75
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_NoticeBoard"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 25062
+ },
+ "SM_Prop_TrolleyA": {
+  "file": "Meshes/Hero/SM_Prop_TrolleyA.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   68.39,
+   52.09,
+   86.8
+  ],
+  "min_cm": [
+   -34.2,
+   -27.85,
+   0.0
+  ],
+  "max_cm": [
+   34.2,
+   24.25,
+   86.8
+  ],
+  "nanite": true,
+  "collision": "convex",
+  "slots": [
+   "MI_Hero_Trolley"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 19076
+ },
+ "SM_Prop_TrolleyB": {
+  "file": "Meshes/Hero/SM_Prop_TrolleyB.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   74.99,
+   61.2,
+   85.63
+  ],
+  "min_cm": [
+   -37.51,
+   -30.58,
+   0.0
+  ],
+  "max_cm": [
+   37.48,
+   30.62,
+   85.63
+  ],
+  "nanite": true,
+  "collision": "convex",
+  "slots": [
+   "MI_Hero_Trolley",
+   "MI_Hero_Cloth"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 50768
  },
  "SM_Prop_Wheelchair": {
   "file": "Meshes/Hero/SM_Prop_Wheelchair.fbx",

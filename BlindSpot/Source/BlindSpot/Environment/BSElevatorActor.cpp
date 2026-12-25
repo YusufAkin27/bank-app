@@ -7,6 +7,7 @@
 #include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Environment/BSExposureSubsystem.h"
 #include "Environment/BSPowerSubsystem.h"
 #include "Interaction/BSWorldHelpers.h"
 #include "Player/BSPlayerCharacter.h"
@@ -62,8 +63,13 @@ void ABSElevatorActor::OnConstruction(const FTransform& Transform)
 	BSWorld::ApplyMesh(CabinButton, ButtonMesh);
 	CabinButton->SetRelativeLocationAndRotation(CabinButtonOffset, FRotator(0.0, 180.0, 0.0));
 	CabinLight->SetRelativeLocation(FVector(0.0, 0.0, CabinSize.Z - 14.0));
-	CabinLight->SetIntensity(CabinLumens);
+	ApplyCabinLight();
 	PlaceAtStart();
+}
+
+void ABSElevatorActor::ApplyCabinLight()
+{
+	CabinLight->SetIntensity(UBSExposureSubsystem::IfDefault(CabinLumens, GetDefault<ABSElevatorActor>()->CabinLumens, UBSExposureSubsystem::LitScale(this)));
 }
 
 void ABSElevatorActor::PlaceAtStart()
@@ -86,6 +92,7 @@ void ABSElevatorActor::BeginPlay()
 	Super::BeginPlay();
 	// Not serialized with the level.
 	PlaceAtStart();
+	ApplyCabinLight();
 	const double LandingY = CabinSize.Y * 0.5 + DoorGap;
 	for (const float Height : FloorHeights)
 	{

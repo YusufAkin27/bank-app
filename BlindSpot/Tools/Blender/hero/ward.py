@@ -69,7 +69,7 @@ def bed(h):
     for i in range(15):
         x = -BL / 2 + .10 + i * (BL - .20) / 14
         s = .012 * math.sin(math.pi * i / 14)
-        h.tube([(x, -BW / 2 + .030, .422), (x, 0, .417 - s), (x, BW / 2 - .030, .422)], .0085, rad=.4, seg=8, squash=.2, up=(1, 0, 0), caps=False)
+        h.tube([(x, -BW / 2 + .030, .422), (x, 0, .417 - s), (x, BW / 2 - .030, .422)], .0085, rad=.4, seg=8, squash=.2, up=(0, 0, 1), caps=False)
     # ---- mattress
     ML, MW, Z0, Z1, RC = 1.835, .845, .432, .555, .075
     a, b = ML / 2, MW / 2
@@ -135,7 +135,7 @@ def bed(h):
     # ---- folded wool blanket towards the foot
     h.use(kind=WOOL)
     X0, X1, YW = .435, .830, .30
-    pts, t = [], .0170
+    pts, t = [], .0255
     z = 0.0
     lay = 4
     for i in range(lay):                                                                 # serpentine: rounded folds
@@ -163,10 +163,10 @@ def bed(h):
         y = (v - .5) * 2 * YW + .006 * nz(x * 7, zz * 60, 5) + .010 * nz(zz * 40, 3, v * 2)
         e = abs(2 * v - 1)
         base = Z1 + .020 + sag(x, y) * .8
-        zz += (.0045 * nz(x * 6, y * 6, zz * 25) + .006 * nz(x * 3, y * 3, 2)) * (.3 + zz * 12) - .006 * smooth((e - .8) / .2) * zz * 12
-        q = Vector((x + .012 * nz(y * 4, zz * 30, 1), y, base + zz + .006))
+        zz += (.0045 * nz(x * 6, y * 6, zz * 25) + .006 * nz(x * 3, y * 3, 2)) * (.6 + zz * 14) - .012 * smooth((e - .75) / .25) * zz * 12 - .010 * smooth((abs(x - .63) - .12) / .10) * zz * 10
+        q = Vector((x + .012 * nz(y * 4, zz * 30, 1), y, base + zz + .010))
         return R(4, 'Z') @ (q - Vector((.63, 0, 0))) + Vector((.63, .01, 0))
-    h.sheet(blk, 78, 34, cu[-1], 2 * YW, thick=.0125)
+    h.sheet(blk, 78, 34, cu[-1], 2 * YW, thick=.0185)
 
 
 def cloth_base(c, k, col, tag, weave=.0009):
@@ -174,8 +174,8 @@ def cloth_base(c, k, col, tag, weave=.0009):
     c.lay(k, np.asarray(col) * (.72 + .36 * n1 + .16 * n3)[:, None], .88 + .06 * n3, 0)
     w = np.sin(c.x / weave * np.pi) * np.sin((c.y + c.z) / weave * np.pi)
     c.h += k * (w * .025 + (n3 - .5) * .05)
-    f = c.noise(17, tag + "4", 4, ridged=True)
-    c.h += k * ht.ss(f, .6, .95) * .35
+    f = c.noise(17, tag + "4", 4, ridged=True) * .7 + c.noise(48, tag + "5", 3, ridged=True) * .3
+    c.h += k * ht.ss(f, .6, .95) * .45
     c.tint(k * ht.ss(1 - c.ao, .15, .8) * .6, (.55, .47, .38))
     return n1, n2, n3
 
@@ -188,8 +188,8 @@ def stains(c, k, tag, amt=1.0):
     c.tint(k * m * .35 * amt, (.70, .55, .36))
     c.tint(k * ring * .60 * amt, (.50, .33, .18))
     s2 = c.noise(7.0, tag + "u", 5)
-    c.tint(k * ht.ss(s2, .58, .70) * .55 * amt, (.50, .38, .26))
-    c.tint(k * ht.ss(c.noise(70, tag + "v", 4) * .7 + s * .3, .60, .68) * .6 * amt, (.32, .25, .17))
+    c.tint(k * ht.ss(s2, .52, .78) * .45 * amt, (.62, .50, .37))
+    c.tint(k * ht.ss(c.noise(70, tag + "v", 4) * .7 + s * .3, .70, .78) * .45 * amt, (.42, .33, .23))
 
 
 def bed_tex(cs):
@@ -541,7 +541,7 @@ def trolley(h):
     for y in (-Y, Y):
         for z in (Zt - r - .002, .170):
             h.tube([(-X, y, z), (X, y, z)], .0068, seg=12)
-    for z in (.755, .215):
+    for z in (.215,):
         tray(h, w, d, z, .024)
         for sx in (-1, 1):
             for sy in (-1, 1):
@@ -549,30 +549,55 @@ def trolley(h):
     for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
         castor(h, sx * X, sy * Y, .094, (150, 20, 80, 230)[i])
     h.use(kind=CLOTH, slot=CL)
-    bx, by, zt = X + r + .003, Y + r + .003, Zt + .0035
-    LX, LY = bx + .20, by + .39
+    # REF1: a linen sack hangs inside the frame from an inner rail; the posts and the top rail stay visible
+    ix, iy, zi, rr = X - r - .011, Y - r - .011, .792, .0055
+    pts = [(x, y) for x, y in rrect(2 * ix, 2 * iy, .030, 6)]
+    ln = [0]
+    for p, q in zip(pts, pts[1:] + pts[:1]):
+        ln.append(ln[-1] + math.dist(p, q))
+    Lp = ln[-1]
 
-    def drape(u, v):
-        sx, sy = (2 * u - 1) * LX + .025, (2 * v - 1) * LY - .035 + .02 * nz(u * 3, 1)
-        qx, qy = max(-bx, min(bx, sx)), max(-by, min(by, sy))
-        ox, oy = sx - qx, sy - qy
-        l = math.hypot(ox, oy)
-        inx, iny = bx - abs(qx), by - abs(qy)
-        if l < 1e-6:
-            hollow = smooth(min(inx, iny) / .10)
-            z = zt - .030 * hollow + .010 * nz(sx * 6, sy * 6, 2) * hollow + .004 * abs(nz(sx * 17, sy * 9, 4))
-            return Vector((qx, qy, z))
-        th = math.atan2(abs(oy), abs(ox))
-        corner = math.sin(2 * th) ** 2
-        t = sx if abs(oy) > abs(ox) else sy
-        g = smooth(l / .22)
-        fold = (.017 * nz(t * 9, l * 1.3, 5 + (oy > 0)) + .011 * math.sin(t * 34 + 3 * nz(t * 4, 2)) * (1 - corner)) * g
-        out = .004 + .035 * l + fold + corner * (.10 + .05 * math.cos(6 * th)) * min(1, l / .18) * .55
-        out = max(.0015, out)
-        dv = Vector((ox, oy, 0)) / l
-        z = zt - .004 * smooth(l / .01) - l * (1 - .06 * corner)
-        return Vector((qx, qy, 0)) + dv * out + Vector((0, 0, z + .0))
-    h.sheet(drape, 96, 104, 2 * LX, 2 * LY, thick=.0016)
+    def at(t):
+        t = (t % 1) * Lp
+        k = max(i for i in range(len(pts)) if ln[i] <= t)
+        p, q = Vector(pts[k]).to_3d(), Vector(pts[(k + 1) % len(pts)]).to_3d()
+        e = (q - p).normalized()
+        return p.lerp(q, (t - ln[k]) / max(1e-9, ln[k + 1] - ln[k])), Vector((e.y, -e.x, 0))
+
+    def per(f, m):                                                                       # periodic fold noise along the rim
+        a = 2 * math.pi * f
+        return Vector((math.cos(a) * m, math.sin(a) * m, 0))
+
+    def sack(t, v):
+        p, n = at(t)
+        q = per(t, 1.0)
+        drop = .375 + .022 * nz(q.x * 2, q.y * 2, 4) + .010 * nz(q.x * 9, q.y * 9, 1)
+        if v < .10:                                                                      # over the rail
+            a = math.pi * (1 - v / .10)
+            return p + n * (rr * 1.25 * math.cos(a)) + Vector((0, 0, zi + rr * 1.25 * math.sin(a)))
+        w = (v - .10) / .90
+        g = smooth(w / .55)
+        f1 = nz(q.x * 3.2, q.y * 3.2, w * .7 + 3)
+        am = .35 + .65 * smooth(.5 + 1.2 * nz(q.x * 1.7, q.y * 1.7, 8))
+        f = .0085 * math.sin(t * Lp * 62 + 5 * f1 + w * .8) * am * (.25 + .75 * g) + .011 * f1 * g + .0035 * nz(q.x * 11, q.y * 11, w * 5) + .004 * nz(q.x * 5, q.y * 5, w * 9) * g
+        belly = .006 * math.sin(math.pi * min(1, w * 1.1)) - .012 * w
+        return p + n * (rr * 1.25 + min(.010, f + belly)) + Vector((0, 0, zi - drop * w))
+    m = 4
+    for k in range(m):
+        h.sheet(lambda u, v, k=k: sack((k + 1 - u) / m + .07, 1 - v), 62, 34, Lp / m, .40, thick=.0014)
+
+    def lid(u, v):
+        x, y = (2 * u - 1) * (ix - .002), (2 * v - 1) * (iy - .002)
+        e = min(ix - abs(x), iy - abs(y))
+        s_ = smooth(e / .09)
+        z = zi + .004 - .050 * s_ + s_ * (.022 * nz(x * 5, y * 6, 2) + .012 * abs(nz(x * 9 + 2 * nz(x * 3, y * 3), y * 7, 4)) + .005 * abs(nz(x * 21, y * 14, 6)))
+        return Vector((x, y, z))
+    h.sheet(lid, 64, 48, 2 * ix, 2 * iy)
+    h.use(kind=TUBE, slot=TR)
+    h.tube([Vector((x, y, zi)) for x, y in pts], rr, closed=True, seg=8, maxlen=.5)
+    for sx in (-1, 1):                                                                   # welded lugs to the posts
+        for sy in (-1, 1):
+            h.tube([(sx * (ix - .004), sy * (iy - .004), zi), (sx * X, sy * Y, zi)], .0040, seg=8)
     for i in range(n0, len(h.v)):
         p = h.v[i]
         h.v[i] = (p[0], p[1] + 1.4, p[2])
@@ -610,9 +635,9 @@ def trolley_tex(cs):
     c.save("T_Hero_Trolley")
     c = cs[CL]
     k = np.ones(len(c.x), "f4")
-    cloth_base(c, k, ht.srgb("#a99f8b"), "dc", .0011)
-    stains(c, k, "ds", 1.2)
-    lowr = ht.ss(c.z, .62, .46)
+    cloth_base(c, k, ht.srgb("#8f8676"), "dc", .0011)
+    stains(c, k, "ds", .5)
+    lowr = ht.ss(c.z, .56, .42)
     c.tint(lowr * (.3 + .8 * c.noise(14, "dl", 4)) * .6, (.58, .48, .36))
     c.save("T_Hero_Cloth")
 
@@ -645,7 +670,10 @@ def board(h):
         ph = rg.uniform(0, 9)
         lift0 = .0012 * (i + 1) * .6 + .0010
 
-        def pf(u, v, inv=False):
+        def pf(u, v):
+            if torn:                                                                     # ragged tear: the lowest row follows it
+                e = .09 + .09 * nz(u * 4, i, 3) + .030 * nz(u * 17, i, 5) + .016 * nz(u * 47, i, 6) + (.17 * smooth((u - .55) / .4) if i == 2 else 0)
+                v = e + (1 - e) * v
             p = Vector(((u - .5) * w, (v - .5) * hh, 0))
             zz = lift0 + .0030 * (nz(u * 2.2, v * 2.5, ph) + .5) + .0012 * nz(u * 8, v * 8, ph)
             for q, (cx, cy) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
@@ -659,10 +687,7 @@ def board(h):
             q = R(rot, 'Z') @ p
             return Vector((x + q.x, -.0118 - max(.0004, zz), z + q.y))
         h.use(kind=PAPER + i, scale=1.0)
-        mk = None
-        if torn:
-            mk = lambda u, v, i=i: v > .10 + .10 * nz(u * 5, i, 3) + (.16 * smooth((u - .55) / .4) if i == 2 else .0)
-        h.sheet(pf, 24, 32, w, hh, thick=.00025, mask=mk)
+        h.sheet(pf, 60 if torn else 24, 32, w, hh, thick=.00025)
         h.use(kind=PIN)
         q = R(rot, 'Z') @ Vector((0, .455 * hh, 0))
         h.lathe([(.0045, 0), (.0052, .0010), (.0046, .0042), (.0030, .0056), (0, .0060)], align((x + q.x, -.0120, z + q.y), (.1, -1, .15)), 14)
@@ -733,8 +758,8 @@ def board_tex(cs):
     c.lay(w * ht.ss(c.edge * 2 + n2 * .5 + g * .2, .55, .8) * .7, ht.srgb("#7b5d40")[None] * (.6 + .6 * g[:, None]), .75, 0, -.05)
     k = (c.kind == CORK).astype("f4")
     e, cv, _ = c.cells(.0036, "ck", .8, sel=k > 0)
-    c.lay(k, ht.srgb("#7d5f3e")[None] * (.45 + .55 * cv + .35 * n1)[:, None], .92, 0)
-    c.lay(k * (cv > .80) * .8, ht.srgb("#3a2817"), .95)
+    c.lay(k, ht.srgb("#665340")[None] * (.62 + .30 * cv + .35 * n1)[:, None], .92, 0)
+    c.lay(k * (cv > .86) * .45, ht.srgb("#3a2817"), .95)
     c.h += k * (np.minimum(e, .0008) / .0008 * .16 + (n3 - .5) * .15)
     for i in range(14):                                                                   # pale rectangles and pin holes where notices were
         pass
@@ -766,11 +791,11 @@ def board_tex(cs):
         c.h += fold * -.12
         im2 = np.zeros(len(k), "f4")
         im2[s] = ink
-        c.lay(im2 * .85, ht.srgb("#2a2620"), .8)
+        c.lay(np.clip(im2 * 1.15, 0, 1), ht.srgb("#231f1a"), .8)
         c.h += m * (n2 - .5) * .22
     p = (c.kind >= PAPER).astype("f4")
-    stains(c, p, "np", 1.0)
-    c.lay(p * ht.ss(c.noise(90, "nf", 4) * .7 + n1 * .3, .62, .70) * .6, ht.srgb("#4a3a22"), .85)      # foxing
+    stains(c, p, "np", .7)
+    c.lay(p * ht.ss(c.noise(90, "nf", 4) * .7 + n1 * .3, .72, .80) * .4, ht.srgb("#6a5534"), .85)      # foxing
     b = (c.kind == PIN).astype("f4")
     c.lay(b, ht.srgb("#7a6a4a")[None] * (.7 + .5 * n2[:, None]), .35, 1)
     ht.rust(c, b * ht.ss(n2, .45, .6), "npr", dh=.02)
@@ -818,14 +843,14 @@ def skirt_tex(cs):
     c.h += (n3 - .5) * .10
     ch_ = ht.ss(c.edge * 1.6 + n2 * .6 + n1 * .2, .66, .74)
     c.lay(ch_ * .8, ht.srgb("#6a6154")[None] * (.6 + .6 * n3[:, None]), .85, 0, -.25)
-    s = c.scratches(1800, "ss", .02, .25, .0007, axis=0, dev=.12)
-    c.lay(s * .35, ht.srgb("#77705f"), .7)
+    s = c.scratches(1800, "ss", .02, .18, .0006, axis=1, dev=.06)
+    c.lay(s * .16, ht.srgb("#77705f"), .7)
     top = ht.ss(c.up, .5, .9)
     c.lay(np.clip(top * (.5 + .6 * n1), 0, 1) * .8, ht.srgb("#5e5545")[None] * (.6 + .6 * n3[:, None]), .92, 0, .04)
     lo = ht.ss(c.z, .035, .004) * (.4 + .9 * n1)
     c.lay(np.clip(lo, 0, 1) * .75, ht.srgb("#3b3226")[None] * (.6 + .6 * n2[:, None]), .8)
     tide = 1 - ht.ss(np.abs(c.z - .030 - .012 * (n1 - .5) * 2), .0012, .0045)
-    c.lay(tide * .35, ht.srgb("#8a8068"), .8)
+    c.lay(tide * .22 * ht.ss(c.noise(4, "std", 3), .48, .66), ht.srgb("#8a8068"), .8)
     c.lay(ht.ss(c.noise(8, "sw", 4), .5, .62) * ht.ss(c.z, .07, .02) * .7, rough=.14)         # still wet at the foot
     j = np.abs(((c.x + 0.6) % 1.2) - .6)
     c.lay((1 - ht.ss(np.abs(j - 0), .0006, .0014)), ht.srgb("#120f0b"), .9, 0, -.3)
@@ -860,10 +885,13 @@ def room207(o):
     area((1.6, -2.4, 2.2), (0, 0, .5), 1.2, 14, (1, .84, .62))
 
 
+CART, BOARD = (905, 395, 1055, 555), (1120, 195, 1290, 560)                 # crops of REF1
+LOOKS = {"room", "carts", "wallset"}
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    who = [q for q in a if q in PROPS] or ([] if "room" in a else list(PROPS))
-    steps = [q for q in a if q not in PROPS and q != "room"] or (["geo", "bake", "tex", "export"] if who else [])
+    who = [q for q in a if q in PROPS] or ([] if LOOKS & set(a) else list(PROPS))
+    steps = [q for q in a if q not in PROPS and q not in LOOKS] or (["geo", "bake", "tex", "export"] if who else [])
     for w in who:
         for q in steps:
             if q == "look":
@@ -871,7 +899,19 @@ if __name__ == "__main__":
                 stage(n, xf, (1200, 850), (cam, tgt), out="wd_%s.png" % w, fov=fov, floor=w not in ("board", "lamp"), wall=.02 if w == "board" else None)
             else:
                 getattr(PROPS[w], q)()
+    if "carts" in a or "wallset" in a:
+        def dim(o):
+            bs.world((.03, .035, .045), 1.0)
+            area((-2.6, -1.2, 2.4), (0, 0, .5), 1.4, 28, (.60, .74, 1))
+            area((1.6, -2.6, 2.5), (0, 0, .7), 1.0, 22, (.98, 1, .70))
+    if "carts" in a:
+        stage([S_ + "TrolleyA", S_ + "TrolleyB"], [T(-.42, .42, 0) @ R(-8, 'Z'), T(.10, -.12, 0) @ R(-10, 'Z')], (820, 900), ((-.35, -2.5, 1.30), (-.16, 0, .46)), "ref", 32, wall=1.4, out="wd_carts.png", setup=dim, exposure=.6)
+        side_by_side("REF1_corridor_207.png", CART, "wd_carts.png", "hero_carts.png", 900)
+    if "wallset" in a:
+        stage([S_ + "NoticeBoard", "SM_Hos_Rail_200", "SM_Hos_Skirting_360", "SM_Hos_ConduitSwitch"], [T(-.1, 0, 1.62), T(-1.0, 0, 0), T(-1.9, 0, 0), T(.95, 0, 0)], (1100, 1000),
+              ((-1.5, -2.6, 1.55), (-.02, 0, 1.12)), "ref", 46, wall=0.0, out="wd_wallset.png", setup=dim, exposure=.6)
+        side_by_side("REF1_corridor_207.png", BOARD, "wd_wallset.png", "hero_wallset.png", 900)
     if "room" in a:
-        stage([S_ + "HospitalBed", S_ + "Nightstand", S_ + "BedsideLamp"], [None, T(-1.29, .06, 0), T(-1.29, .08, .838)], (1200, 720), ((-.15, -3.0, 1.22), (-.12, 0, .62)), "ref", 46, wall=.60, out="wd_room.png",
+        stage([S_ + "HospitalBed", S_ + "Nightstand", S_ + "BedsideLamp"], [None, T(-1.29, .06, 0), T(-1.29, .08, .838)], (1270, 640), ((-.05, -3.3, 1.25), (-.22, 0, .60)), "ref", 50, wall=.60, out="wd_room.png",
               setup=room207, exposure=.5)
-        side_by_side("REF11_room_207.jpg", (395, 100, 1672, 780), "wd_room.png", "hero_room207_set.png", 640)
+        side_by_side("REF11_room_207.jpg", (475, 360, 1050, 650), "wd_room.png", "hero_room207_set.png", 640)

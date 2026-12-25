@@ -60,16 +60,16 @@
   },
   "bones": 69,
   "bounds_cm": [
-   67.8,
-   70.2,
-   224.9
+   70.5,
+   72.0,
+   226.0
   ],
   "category": "Characters",
   "collision": "none",
   "facing": "+Y in UE component space (mesh yaw -90)",
   "file": "Meshes/Characters/SK_Witness.fbx",
   "folder": "Witness",
-  "height_cm": 224.8,
+  "height_cm": 225.8,
   "mass_kg": 0,
   "nanite": false,
   "physics": false,
@@ -79,14 +79,14 @@
    "MI_Wit_Cloth"
   ],
   "status": "final",
-  "triangles": 59758,
+  "triangles": 59833,
   "type": "skeletal"
  },
  "SM_Witness_Silhouette": {
   "bounds_cm": [
-   80.3,
-   81.1,
-   209.8
+   83.0,
+   82.1,
+   210.9
   ],
   "category": "Characters",
   "collision": "none",

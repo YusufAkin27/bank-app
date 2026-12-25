@@ -18,3 +18,5 @@ __pycache__/
 .cache/
 Saved/
 SourceArt/ThirdParty/polyhaven/
+/KorNokta/**/.cache/
+*.blend1

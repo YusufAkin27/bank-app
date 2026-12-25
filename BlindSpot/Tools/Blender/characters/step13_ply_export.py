@@ -21,21 +21,25 @@ def atlas(mat, RES, skip=()):
     A.r = np.array([[p["U"].reshape(-1, 2).min(0), p["U"].reshape(-1, 2).max(0)] for p in PARTS]); r = A.r[A.pid]; A.l = (A.uv - r[:, 0]) / (r[:, 1] - r[:, 0]); return A
 def drops(P, N, dens=90, seed=0):
     """standing rain beads: height field and mask"""
-    f = cell(P + seed * .17, dens, "cell"); keep = vnoise(P, dens * .8, 300 + seed) > .02 - .25 * N[:, 2]; r = .30; return np.where(keep, np.sqrt(np.clip(1 - (f / r) ** 2, 0, 1)), 0)
+    f = cell(P + seed * .17, dens, "cell"); keep = (vnoise(P, dens * .8, 300 + seed) > .34 - .22 * N[:, 2]) & (vnoise(P, 16, 310 + seed) > -.05 - .3 * N[:, 2]); r = .30; return np.where(keep, np.sqrt(np.clip(1 - (f / r) ** 2, 0, 1)), 0)
 
 def jacket(RES):
     A = atlas(0, RES); P, N = A.P, A.hN; z = P[:, 2]; zipm = A.isp("zip"); n1, n2, n3 = fbm(P, 5, 3, 201), fbm(P, 24, 4, 202), fbm(P, 95, 3, 203); u, v = A.l[:, 0], A.l[:, 1]; sl, to = A.isp("sleeve"), A.isp("torso")
-    c = np.tile([.190, .128, .108], (len(P), 1)); c = mix(c, [.255, .170, .135], smooth(-.1, 1, n1 + .5 * n2) * .7); c = mix(c, [.115, .082, .075], smooth(.05, 1, -n1 + .4 * n2) * .75)
-    wear = smooth(.25, 1, A.cav + .55 * n2 + .25 * n3); c = mix(c, [.375, .265, .205], wear * .60); c = mix(c, [.080, .058, .052], smooth(.1, 1, -A.cav) * .65)
+    c = np.tile([.185, .125, .106], (len(P), 1)); c = mix(c, [.225, .152, .124], smooth(-.1, 1, n1 + .25 * n2) * .6); c = mix(c, [.135, .094, .083], smooth(.05, 1, -n1 + .2 * n2) * .6)
+    wear = smooth(.30, 1, A.cav + .20 * n2 + .06 * n3); c = mix(c, [.335, .232, .180], wear * .50); c = mix(c, [.080, .058, .052], smooth(.1, 1, -A.cav) * .65)
     # seams: yoke, waist band, cuffs, sleeve seam, all with double stitching
-    yoke = 1.372 - .02 * (P[:, 0] / np.maximum(np.hypot(P[:, 0], P[:, 1]), 1e-6)) ** 2; sd = np.full(len(P), 9.); sd = np.where(to, np.minimum(np.abs(z - yoke), np.abs(z - 1.0125)), sd); sd = np.where(sl, np.minimum(np.abs(v - .905 * 1.0) * .58, 9), sd); al = np.where(to, P[:, 0] + P[:, 1], u * .33)
+    yoke = 1.372 - .02 * (P[:, 0] / np.maximum(np.hypot(P[:, 0], P[:, 1]), 1e-6)) ** 2; sd = np.full(len(P), 9.); sd = np.where(to, np.minimum(np.abs(z - yoke), np.abs(z - 1.0125)), sd); vc, L_ = np.zeros(len(PARTS)), np.ones(len(PARTS)); ve = np.zeros(len(PARTS))
+    for i_, p in enumerate(PARTS):          # cuff seam and cuff edge in the unwrapped sleeve (112 rings of 56 points)
+        if p["name"].startswith("sleeve"):
+            vv = np.zeros(len(p["hV"])); vv[p["hT"].ravel()] = p["hU"].reshape(-1, 2)[:, 1]; y0, y1 = p["hU"][..., 1].min(), p["hU"][..., 1].max(); G_ = p["hV"][:112 * 56].reshape(112, 56, 3); vc[i_] = (vv[100 * 56:102 * 56].mean() - y0) / (y1 - y0); ve[i_] = (vv[111 * 56:112 * 56].mean() - y0) / (y1 - y0); L_[i_] = np.linalg.norm(np.diff(G_, axis=0), axis=2).mean(1).sum() / ve[i_]
+    sd = np.where(sl, np.minimum(np.abs(v - vc[A.pid]) * L_[A.pid], np.abs(v - ve[A.pid]) * L_[A.pid] + .0012), sd); al = np.where(to, P[:, 0] + P[:, 1], u * .33)
     seam = np.exp(-(sd / .0016) ** 2); st = np.exp(-((sd - .0052) / .0007) ** 2) * (np.sin(al * 2 * np.pi / .0055) > -.35); c = mix(c, [.055, .040, .036], seam * .8); c = mix(c, [.40, .29, .20], st * .75)
     scr = smooth(.80, .95, 1 - np.abs(fbm(P * [1, 1, .35], 34, 2, 205)) * 3) * (vnoise(P, 14, 206) > .15); c = mix(c, [.40, .29, .23], scr * .28); c *= (1 + .06 * n3)[:, None]
-    up = N[:, 2]; wet = np.clip(.45 + .45 * up + .25 * fbm(P * [1, 1, .25], 14, 3, 207), 0, 1); d1, d2 = drops(P, N, 150, 1), drops(P, N, 260, 2); dm = np.maximum(d1, d2) > .05; rough = .47 - .11 * wet + .04 * n2 - .05 * wear + .08 * seam; rough = np.where(dm, .16, np.clip(rough, .20, .72)); c *= (1 - .18 * wet)[:, None]
+    up = N[:, 2]; wet = np.clip(.45 + .40 * up + .22 * fbm(P * [1, 1, .4], 6, 2, 207), 0, 1); d1, d2 = drops(P, N, 125, 1), drops(P, N, 230, 2); dm = np.maximum(d1, d2) > .05; rough = .46 - .10 * wet + .015 * n2 - .04 * wear + .08 * seam; rough = np.where(dm, .16, np.clip(rough, .20, .72)); c *= (1 - .18 * wet)[:, None]
     metal = np.zeros(len(P)); tooth = zipm & (u < .52) & (u > .08); tape = zipm & ~tooth; tz = np.sin(v * .52 * 2 * np.pi / .0036) > -.1; c[tooth] = np.where(tz[tooth, None], [.62, .55, .42], [.10, .08, .06]); metal[tooth & tz] = 1; rough[tooth] = .34; c[tape & (u < .75)] *= .8
     def micro(X):
-        h = -.00030 * (1 - smooth(0, .26, cell(X, 330))) - .00042 * (1 - smooth(0, .20, cell(X * [1, 1, .8], 95))) + .00022 * fbm(X, 60, 3, 210); s = np.where(to, np.minimum(np.abs(X[:, 2] - yoke), np.abs(X[:, 2] - 1.0125)), sd); h -= .0011 * np.exp(-(s / .0018) ** 2) - .0005 * np.exp(-((s - .0052) / .0009) ** 2) * st
-        h += .0008 * drops(X, N, 150, 1) + .00045 * drops(X, N, 260, 2); return np.where(zipm, np.where(tooth, .0010 * np.sin((X[:, 2]) * 2 * np.pi / .0036), 0), h)
+        h = -.00009 * (1 - smooth(0, .26, cell(X, 380))) + .00010 * fbm(X, 22, 2, 210); s = np.where(to, np.minimum(np.abs(X[:, 2] - yoke), np.abs(X[:, 2] - 1.0125)), sd); h -= .0011 * np.exp(-(s / .0018) ** 2) - .0005 * np.exp(-((s - .0052) / .0009) ** 2) * st
+        h += .0007 * drops(X, N, 125, 1) + .00035 * drops(X, N, 230, 2); return np.where(zipm, np.where(tooth, .0010 * np.sin((X[:, 2]) * 2 * np.pi / .0036), 0), h)
     A.write("T_Ply_Jacket", c, rough, micro, N, metal, 1 - .35 * smooth(.1, 1, -A.cav))
 
 def lower(RES):
@@ -60,7 +64,7 @@ def gear(RES):
     A.write("T_Ply_Gear", c, rough, micro, N, m)
 
 def hands(RES):
-    A = atlas(3, RES); P, N = A.P, A.hN; n1, n2, n3 = fbm(P, 16, 3, 261), fbm(P, 60, 4, 262), fbm(P, 210, 3, 263); c = np.tile([.690, .520, .430], (len(P), 1)); c = mix(c, [.60, .405, .335], smooth(-.1, .9, n1 + .4 * n2) * .55); c = mix(c, [.755, .610, .520], smooth(0, 1, -n1 + .4 * n2) * .45); kn = np.zeros(len(P)); crease = np.zeros(len(P)); nail = np.zeros(len(P)); tip = np.zeros(len(P)); vein = np.zeros(len(P)); dorsal = np.zeros(len(P)); JN = []
+    A = atlas(3, RES); P, N = A.P, A.hN; n1, n2, n3 = fbm(P, 16, 3, 261), fbm(P, 60, 4, 262), fbm(P, 210, 3, 263); c = np.tile([.640, .530, .465], (len(P), 1)); c = mix(c, [.555, .425, .375], smooth(-.1, .9, n1 + .4 * n2) * .55); c = mix(c, [.705, .610, .545], smooth(0, 1, -n1 + .4 * n2) * .45); kn = np.zeros(len(P)); crease = np.zeros(len(P)); nail = np.zeros(len(P)); tip = np.zeros(len(P)); vein = np.zeros(len(P)); dorsal = np.zeros(len(P)); JN = []
     for sd, s in ((1, "l"), (-1, "r")):
         J = lambda b: JH[b + "_" + s]; lat = norm(J("index_01") - J("pinky_01")); mid = norm(J("middle_01") - J("hand")); dor = np.cross(mid, lat); dor *= np.sign(dor[0]) * sd; on = P[:, 0] * sd > 0; dorsal = np.where(on, smooth(.05, .6, N @ dor), dorsal)
         for f in ("thumb", "index", "middle", "ring", "pinky"):
@@ -68,11 +72,11 @@ def hands(RES):
             for k in (1, 2, 3): kn = np.maximum(kn, np.exp(-(np.linalg.norm(P - J("%s_0%d" % (f, k)) - dor * .006, axis=1) / (.013 if k == 1 else .009)) ** 2)); JN.append((J("%s_0%d" % (f, k)), norm(JT["%s_0%d_%s" % (f, k, s)] - J("%s_0%d" % (f, k))), k))
         for q0, q1, w_ in ((.10, .55, .0016), (.45, .30, .0014), (.75, .85, .0013)):
             a, b = J("hand") + lat * (.022 - .044 * q0), J("index_01") * (1 - q1) + J("pinky_01") * q1; t = np.clip((P - a) @ (b - a) / ((b - a) @ (b - a)), -.5, .9); w = np.cross(norm(b - a), dor); vein = np.maximum(vein, on * np.exp(-(((P - a - (b - a) * t[:, None]) @ w + .003 * np.sin(t * 7 + q0 * 9)) / w_) ** 2) * smooth(-.5, -.3, t) * smooth(.9, .7, t) * dorsal)
-    c = mix(c, [.60, .335, .275], np.clip(kn * .55 + tip * .45, 0, .8)); c = mix(c, [.52, .455, .455], vein * .35); c = mix(c, [.80, .62, .545], nail * .75); c = mix(c, [.22, .16, .125], np.clip(nail * smooth(.55, 1.0, tip) * .35 + .10 * smooth(.2, 1, n1 - .3 * dorsal), 0, .4)); fr = (cell(P, 330, "cell") < .16) & (vnoise(P, 90, 266) > .15); c = mix(c, [.47, .30, .23], fr * .30 * dorsal); c *= (1 + .035 * n3)[:, None]; hair = smooth(.86, .97, 1 - np.abs(np.sin((P @ np.array([310., 90, 140])) + 5 * n2)) * 1.0) * (vnoise(P, 260, 268) > .1) * dorsal * smooth(.90, 1.0, P[:, 2]); c = mix(c, [.16, .11, .085], hair * .35)
-    wet = smooth(-.2, .8, n1 + .3); rough = np.clip(.50 - .13 * wet + .05 * n2, .28, .65); rough = np.where(nail > .5, .30, rough)
+    c = mix(c, [.575, .390, .345], np.clip(kn * .55 + tip * .45, 0, .8)); c = mix(c, [.52, .455, .455], vein * .35); c = mix(c, [.735, .620, .560], nail * .75); c = mix(c, [.22, .16, .125], np.clip(nail * (.25 + .75 * smooth(.62, .95, tip)) * .62 + .16 * smooth(.2, 1, n1 - .3 * dorsal), 0, .62)); fr = (cell(P, 330, "cell") < .16) & (vnoise(P, 90, 266) > .15); c = mix(c, [.47, .30, .23], fr * .30 * dorsal); c *= (1 + .035 * n3)[:, None]; hair = smooth(.86, .97, 1 - np.abs(np.sin((P @ np.array([310., 90, 140])) + 5 * n2)) * 1.0) * (vnoise(P, 260, 268) > .1) * dorsal * smooth(.90, 1.0, P[:, 2]); c = mix(c, [.16, .11, .085], hair * .35)
+    wet = smooth(-.25, .7, n1 + .3 * n2 + .1); rough = np.clip(.47 - .19 * wet + .04 * n2, .22, .60); rough = np.where(nail > .5, .30, rough)
     def micro(X):
-        h = -.00016 * (1 - smooth(0, .28, cell(X, 520))) - .00022 * (1 - smooth(0, .22, cell(X, 230))) + .00022 * fbm(X, 170, 2, 270) + .0009 * vein
-        for j, ax, k in JN: d = X - j; t = d @ ax; r = np.linalg.norm(d - t[:, None] * ax, axis=1); h -= (.00045 if k > 1 else .00025) * np.exp(-(t / .0065) ** 2) * (.5 + .5 * np.cos(t * 2 * np.pi / .0022 + 40 * r)) * (r < .016)
+        h = -.00016 * (1 - smooth(0, .28, cell(X, 520))) - .00009 * (1 - smooth(0, .22, cell(X, 230))) + .00022 * fbm(X, 170, 2, 270) + .0009 * vein
+        for j, ax, k in JN: d = X - j; t = d @ ax; r = np.linalg.norm(d - t[:, None] * ax, axis=1); h -= (.00028 if k > 1 else .00012) * np.exp(-(t / .0065) ** 2) * (.5 + .5 * np.cos(t * 2 * np.pi / .0022 + 40 * r)) * (r < .016)
         return h * (1 - .85 * nail) + .0009 * nail
     A.write("T_Ply_Hands", c, rough, micro, N, None)
 

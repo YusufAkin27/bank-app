@@ -12,6 +12,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/TextureLightProfile.h"
 #include "Engine/World.h"
+#include "Environment/BSExposureSubsystem.h"
 #include "GameFramework/Actor.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
@@ -27,7 +28,7 @@ namespace BSTorch
 	constexpr float NearlyFull = 0.95f;
 
 	TAutoConsoleVariable<float> CVarIntensity(TEXT("bs.Flashlight.Intensity"), 1.f,
-		TEXT("Multiplier on the flashlight beam, for matching the exposure of a map."), ECVF_Default);
+		TEXT("Extra multiplier on the flashlight beam; the exposure of the map is already matched."), ECVF_Default);
 }
 
 UBSFlashlightComponent::UBSFlashlightComponent()
@@ -65,6 +66,7 @@ void UBSFlashlightComponent::BeginPlay()
 	Super::BeginPlay();
 	// The character places the camera in its own tick; reading it earlier would add a frame of lag.
 	AddTickPrerequisiteActor(GetOwner());
+	ExposureScale = UBSExposureSubsystem::DarkScale(this);
 
 	CoreLight = CreateLight(TEXT("FlashlightCore"), CoreInnerAngle, CoreOuterAngle, Range, 0.7f);
 	CoreLight->SetCastVolumetricShadow(true);
@@ -352,9 +354,7 @@ void UBSFlashlightComponent::UpdateLights()
 	if (Settings && Settings->Get().bReduceFlashes) { Flicker = FMath::Lerp(1.f, Flicker, 0.3f); }
 	Output = Battery.GetSteadyBrightness() * Flicker;
 
-	// Illuminance grows with 1/d^2; cancel most, not all, of that close to a surface.
-	const float Close = FMath::Clamp(HitDistance / NearWallDistance, 0.12f, 1.f);
-	const float Scale = Output * FMath::Pow(Close, 1.6f) * BSTorch::CVarIntensity.GetValueOnGameThread();
+	const float Scale = Output * BSLogic::ExposureModel::NearWallDim(HitDistance, NearWallDistance) * ExposureScale * BSTorch::CVarIntensity.GetValueOnGameThread();
 	const float Temperature = Battery.GetTemperature(FullTemperature, DyingTemperature);
 
 	CoreLight->SetIntensity(CoreCandela * Scale);

@@ -109,8 +109,10 @@ def make(seed, damp=1.0, loss=0.0):       # loss also adds large bare areas
     leak = ss(z, 2.75 - 1.1 * hx[:, ::-1] ** 2, 3.1) * ss(n("lk", lo=1, hi=5), .45, .75)     # water from the ceiling
     kick = np.exp(-((z - .28) / .17) ** 2) * .5 + np.exp(-((z - .74) / .07) ** 2) * .35      # footrests, cart bumpers
     lip = np.exp(-((z - DADO + .05) / .07) ** 2) * .45                                       # thick paint edge lets go at the dado line
-    # hand-painted line: slow wobble of the brush, short overlaps, a second pass that missed the first by a centimetre here and there
-    wob = (fbm((8, W_), seed + "l1", lo=2, hi=14, beta=1.6)[4][None] - .5) * .030 + (fbm((8, W_), seed + "l2", lo=30, hi=260, beta=1.0)[4][None] - .5) * .009
+    # hand-painted line: nearly straight along a snapped string, the brush slips now and then, a second pass missed the first by a centimetre here and there
+    wob = (fbm((8, W_), seed + "l1", lo=1, hi=5, beta=1.6)[4][None] - .5) * .009 + (fbm((8, W_), seed + "l2", lo=30, hi=260, beta=1.0)[4][None] - .5) * .004
+    slip = fbm((8, W_), seed + "l4", lo=6, hi=60, beta=1.3)[4][None]
+    wob = wob + ss(slip, .70, .84) * .016 - ss(1 - slip, .74, .88) * .010
     lap = ss(fbm((8, W_), seed + "l3", lo=2, hi=16)[4][None], .60, .66) * .012
     isg = 1 - ss(z - wob - (n("ln", lo=20, hi=400, beta=1) - .5) * .004, DADO - .0018, DADO + .0018)
     second = np.clip(1 - ss(z - wob - lap, DADO - .003, DADO + .003), 0, 1) * (1 - isg) * ss(n("br", lo=4, hi=400, ax=.12, beta=1), .35, .55)      # thin, streaky overlap

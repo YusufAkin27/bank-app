@@ -35,11 +35,11 @@ for i, x in enumerate(range(-200, 4400, 360)):
         add(f"Rain_{i+1:02d}{'ab'[j]}", "SM_Ext_RainVolume_" + "AB"[(i + j) % 2], (x, y, -20), variant="Previs", tags=["Previs.Rain"])
 F = {"map": "L_Hospital", "units": "cm", "fragment": "corridor_exterior", "owner": "Tools/Blender/forest/window_layout.py", "meshes": E, "lights": [], "decals": [], "actors": [], "volumes": [],
      "replaces": ["SM_Env_NightBackdrop", "SM_Env_RidgeFar", "SM_Env_RidgeNear", "SM_Env_RainCard", "SM_Env_BranchWindow", "SM_Hos_WindowGlass_260"],
-     "sky": {"mesh": "SM_Ext_NightSky", "moon_yaw": -33.2, "moon_elevation": 14.4, "note": "The visible moon is painted into the dome at the REF1 position. The directional light 'Moon' stays in the hospital layout and is steeper on purpose."},
+     "sky": {"mesh": "SM_Ext_NightSky", "moon_yaw": -33.2, "moon_elevation": 13.75, "note": "The visible moon is painted into the dome at the REF1 position. The directional light 'Moon' stays in the hospital layout and is steeper on purpose."},
      "notes": {"rain": "SM_Ext_RainVolume_* is variant Previs (Blender only). Unreal: one Niagara GPU emitter outside the window wall, box 4300 x 600 x 500 cm at y -20..-620, streak sprites 10-34 cm x 0.1-0.16 cm, velocity (90, 60, -900) cm/s, spawn rate scaled by the weather RainIntensity, no collision.",
                "fog": "Ridges carry their mist in T_Ext_RidgeMist_E. Set the height fog cutoff distance to about 60 m in L_Hospital, otherwise UE fog covers sky and ridges a second time.",
                "sill": "SM_Ext_SillWet lies 1 mm above SM_Hos_Sill_260 and the lower rail of SM_Hos_WindowSteel_260; move it if their heights change. SM_Ext_WindowLedge is the outer zinc ledge.",
                "wind": "Leaves use M_Foliage (WindSway, WindFlutter). Spray pivots are at the attachment point.",
-               "glass": "MI_Hos_WindowGlass (drops, rivulets; Streaks slot = T_Ext_RainGlass_M drives the running water) and MI_Hos_GlassHaze (edge condensation, dirt, cracks). Panes must not cast shadows in Unreal; a moon source angle of 1.1-1.6 deg stands for the scattering of the wet glass.",
+               "glass": "MI_Hos_WindowGlass holds drops, rivulets, edge condensation, dirt and cracks in one layer; the Streaks slot (T_Ext_RainGlass_M) drives the running water. Panes must not cast shadows in Unreal; a moon source angle of 1.1-1.6 deg stands for the scattering of the wet glass.",
                "preview": "Set bs.TEX_LIMIT = 4096 before loading, otherwise the moon is blurred."}}
 os.makedirs(os.path.dirname(O), exist_ok=True); json.dump(F, open(O, "w"), indent=1); print(len(E), "meshes")

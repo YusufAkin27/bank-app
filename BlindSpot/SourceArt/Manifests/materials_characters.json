@@ -27,7 +27,7 @@
    "NormalStrength": 1,
    "PoreStrength": 0.2,
    "RoughnessScale": 1,
-   "SkinWet": 0.7,
+   "SkinWet": 0.35,
    "Tiling": 1,
    "UseORM": 1,
    "VeinStrength": 0.15

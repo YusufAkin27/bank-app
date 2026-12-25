@@ -524,4 +524,10 @@ if __name__ == "__main__":
 
     def back():
         stage(N, [Matrix.Rotation(math.radians(205), 4, 'Z')], (1000, 1000), ((0, -2.9, 1.35), (0, 0, .47)), out="wc_back.png", fov=25)
-    P.main(neutral=neutral, ref=ref, close=close, closelow=closelow, back=back)
+    def sides():
+        """Both flanks under the same light: wear must be equivalent."""
+        im = []
+        for k, a in enumerate((90, -90)):
+            f = stage(N, [Matrix.Rotation(math.radians(a), 4, 'Z')], (900, 850), ((0, -2.6, .95), (0, 0, .46)), out="wc_side%d.png" % k, fov=28)
+            im.append(f)
+    P.main(sides=sides, neutral=neutral, ref=ref, close=close, closelow=closelow, back=back)

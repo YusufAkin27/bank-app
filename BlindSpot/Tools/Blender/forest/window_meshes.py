@@ -18,10 +18,9 @@ def glass():
         for i in range(4):
             for j in range(3):
                 x0, x1, z0, z1 = XS[i], XS[i + 1], ZS[j], ZS[j + 1]; t = r.normal(0, .0011, 4); o = r.random(2) * .9; w, h = x1 - x0, z1 - z0
-                P = np.array([[[x0, .206 + t[0], z0], [x0, .206 + t[1], z1]], [[x1, .206 + t[2], z0], [x1, .206 + t[3], z1]]]); uv = np.array([[[o[0], o[1]], [o[0], o[1] + h]], [[o[0] + w, o[1]], [o[0] + w, o[1] + h]]]) / .9
-                g.grid(P, uv, "MI_Hos_WindowGlass"); c = 3 if crack == (i, j) else r.integers(3); f = r.random() < .5 and c != 3; q = P.copy(); q[..., 1] -= .0035
-                U = np.array([[cellv(c, 1. if f else 0., 0.), cellv(c, 1. if f else 0., 1.)], [cellv(c, 0. if f else 1., 0.), cellv(c, 0. if f else 1., 1.)]]); g.grid(q, U, "MI_Hos_GlassHaze")
-        export(g.finish("SM_Ext_WindowGlass_" + nm), "Exterior", "box", nanite=False) if False else export_small(g.finish("SM_Ext_WindowGlass_" + nm), "box")
+                P = np.array([[[x0, .206 + t[0], z0], [x0, .206 + t[1], z1]], [[x1, .206 + t[2], z0], [x1, .206 + t[3], z1]]]); c = 3 if crack == (i, j) else r.integers(3); f = r.random() < .5
+                U = np.array([[cellv(c, 1. if f else 0., 0.), cellv(c, 1. if f else 0., 1.)], [cellv(c, 0. if f else 1., 0.), cellv(c, 0. if f else 1., 1.)]]); g.grid(P, U, "MI_Hos_WindowGlass")
+        export_small(g.finish("SM_Ext_WindowGlass_" + nm), "box")
 
 
 def export_small(o, coll="none", **kw):
@@ -116,22 +115,30 @@ def spray(g, r, L=1.7, M=None, dens=1., leaf=(.075, .125), droop=.22):
 def sill():
     """Water film and drops on the sill and the lower steel rail (pivot = window bay), and a sloped zinc ledge outside that hides the moonlit masonry."""
     bs.reset(); g = Geo(); X = (.52, 3.08)
-    for y0, y1, z, v0, v1 in ((.156, -.037, .9434, 1., .40), (-.027, -.063, .9484, .39, .26), (.2015, .1735, 1.0064, .24, .02)):
+    for y0, y1, z, v0, v1 in ((.156, -.037, .9434, 1., .40), (-.027, -.063, .9484, .39, .26), (.2015, .1735, 1.0094, .24, .02)):
         P = np.array([[[x, y0, z], [x, y1, z]] for x in X]); g.grid(P, np.array([[[u, v0], [u, v1]] for u in (0., 1.)]), "MI_Ext_SillWater", flip=True)
+    r = np.random.default_rng(11)                               # dirty wet putty on the inner step of the two upper rails, uneven edge with gaps: breaks the even moonlit line
+    for y0, z in ((.1712, 1.5346), (.1672, 2.2196)):
+        x = X[0]
+        while x < X[1] - .03:
+            e = min(x + r.uniform(.10, .55), X[1]); n = max(3, int((e - x) / .012)); xs = np.linspace(x, e, n); w = np.sin(np.linspace(0, np.pi, n)) ** .25; w = w * np.clip(ndi.gaussian_filter1d(r.normal(0, 1, n), 1.5) * .22 + .92, .5, 1.03)
+            P = np.stack([np.stack([xs, .1925 - w * (.1925 - y0), np.full(n, z)], -1), np.stack([xs, np.full(n, .1925), np.full(n, z + .0006)], -1)], 1); g.grid(P, P[..., :2] * 1.0, "MI_Ext_LedgeWet", flip=False); x = e + r.uniform(.004, .03)
     export_small(g.finish("SM_Ext_SillWet")); bs.reset(); g = Geo(); n = 40; r = np.random.default_rng(5); x = np.linspace(.47, 3.13, n); pr = [(.2085, 1.0075), (.232, 1.004), (.36, .958), (.372, .952), (.373, .915)]; P = np.array([[[a, y + r.normal(0, .0008), z + r.normal(0, .0012)] for y, z in pr] for a in x]); s = np.r_[0, np.cumsum([np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pr, pr[1:])])]; g.grid(P, np.stack(np.broadcast_arrays(x[:, None], s[None]), -1), "MI_Ext_LedgeWet"); export_small(g.finish("SM_Ext_WindowLedge", smooth_angle=40))
 
 
 def dark_twigs(g):
     """Bark normals point away from the moon (which stands behind the branches), so twigs read as silhouettes instead of light grey lines."""
-    k = g.slot("MI_Ext_BarkNight"); n = -unit([.545, .65, .53])
-    for i, m in enumerate(g.m):
+    k = g.slot("MI_Ext_BarkNight"); n = -unit([.545, .65, .53]); back = []
+    for i, m in enumerate(list(g.m)):
         if m[0] == k:
             g.nr[i] = np.broadcast_to(n.astype("f4"), g.nr[i].shape)
         elif g.mats[m[0]] == "MI_Ext_LeafWet" and len(g.v[i]) == 35:      # leaves: blade turned away from the moon, only the rim keeps its true normal
             P = g.v[i].reshape(5, 7, 3); t = unit(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)))
-            if (t.mean((0, 1)) @ n) < 0:
-                g.q[i] = g.q[i][:, ::-1]; t = -t
-            w = np.array([.75, 1.2, 1.4, 1.2, .75])[:, None, None]; g.nr[i] = unit(t + n * w).reshape(-1, 3).astype("f4")
+            keep = np.array([.16, .0, -.12, .0, .16])[:, None]; lay = lambda t: unit(t + n * np.maximum(0, -(t @ n) - keep)[..., None]).reshape(-1, 3).astype("f4")
+            # two sheets, one per side: a renderer that flips normals on back faces would otherwise light the far side fully
+            back.append((g.v[i] - (t * .0003).reshape(-1, 3), g.q[i][:, ::-1] - g.q[i].min(), g.uv[i], lay(-t))); g.nr[i] = lay(t)
+    for v, q, uv, nr in back:
+        g.add(v, q, uv, "MI_Ext_LeafWet", normals=nr)
     return g
 
 

@@ -9,6 +9,7 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Environment/BSExposureSubsystem.h"
 #include "Environment/BSMirrorActor.h"
 #include "Environment/BSPowerSubsystem.h"
 #include "Environment/BSPropAnimator.h"
@@ -426,7 +427,8 @@ void UBSHorrorEvent_Device::Run()
 	Device = Found[0];
 	Left = FMath::Max(1, ReadInt(TEXT("Repeat"), 1));
 
-	const float Lumens = ReadFloat(TEXT("Light"), 0.f);
+	// One table for all maps.
+	const float Lumens = ReadFloat(TEXT("Light"), 0.f) * UBSExposureSubsystem::LitScale(Found[0]);
 	if (Lumens > 0.f)
 	{
 		TArray<FString> Rgb;

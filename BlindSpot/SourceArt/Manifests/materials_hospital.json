@@ -1,4 +1,48 @@
 {
+ "MI_Decal_PuddleA": {
+  "master": "M_Decal",
+  "textures": {
+   "BC": "T_Decal_PuddleA_BC",
+   "N": "T_Decal_PuddleA_N",
+   "ORM": "T_Decal_PuddleA_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Tile",
+  "status": "final"
+ },
+ "MI_Decal_PuddleB": {
+  "master": "M_Decal",
+  "textures": {
+   "BC": "T_Decal_PuddleB_BC",
+   "N": "T_Decal_PuddleB_N",
+   "ORM": "T_Decal_PuddleB_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Tile",
+  "status": "final"
+ },
  "MI_Env_BarkDark": {
   "master": "M_Surface",
   "textures": {},
@@ -17,6 +61,25 @@
   },
   "surface": "Default",
   "status": "final"
+ },
+ "MI_Env_Dust": {
+  "master": "M_Surface",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Roughness": 0.8
+  },
+  "vectors": {
+   "Tint": [
+    0.75,
+    0.72,
+    0.66
+   ]
+  },
+  "surface": "Default",
+  "status": "placeholder"
  },
  "MI_Env_LeafDark": {
   "master": "M_Foliage",
@@ -463,7 +526,7 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 420,
+   "EmissiveStrength": 160,
    "Roughness": 0.25
   },
   "vectors": {
@@ -475,6 +538,31 @@
   },
   "surface": "Glass",
   "status": "final"
+ },
+ "MI_Hos_Reveal": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_WallC_BC",
+   "N": "T_Hos_WallC_N",
+   "ORM": "T_Hos_WallC_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "DetailTiling": 14,
+   "DetailStrength": 0.45
+  },
+  "vectors": {
+   "Tint": [
+    0.4,
+    0.42,
+    0.41
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final",
+  "source": "Poly Haven CC0 scans peeling_painted_wall, worn_plaster_wall, rough_plaster_broken, worn_mossy_plasterwall, re-coloured and re-assembled (tex_wall.py)"
  },
  "MI_Hos_Rubble": {
   "master": "M_Surface",
@@ -598,17 +686,18 @@
    "RoughnessScale": 0.75,
    "NormalStrength": 1,
    "Wetness": 1,
-   "WetRoughness": 0.06,
-   "DryPatches": 0.35,
-   "PuddleAmount": 0.62,
+   "WetRoughness": 0.04,
+   "DryPatches": 0.8,
+   "PuddleAmount": 0.5,
+   "WetDarkening": 0.55,
    "MacroStrength": 0.3,
-   "MacroScale": 2.6
+   "MacroScale": 1.7
   },
   "vectors": {
    "Tint": [
-    1.0,
-    1.0,
-    1.02
+    0.84,
+    0.9,
+    1.0
    ]
   },
   "surface": "Tile",
@@ -663,14 +752,14 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 620,
+   "EmissiveStrength": 260,
    "Roughness": 0.3
   },
   "vectors": {
    "Tint": [
-    0.8,
+    0.86,
     1.0,
-    0.3
+    0.34
    ]
   },
   "surface": "Glass",
@@ -687,7 +776,9 @@
   "scalars": {
    "Tiling": 1,
    "RoughnessScale": 1,
-   "NormalStrength": 1
+   "NormalStrength": 1,
+   "DetailTiling": 14,
+   "DetailStrength": 0.45
   },
   "vectors": {
    "Tint": [
@@ -710,7 +801,9 @@
   "scalars": {
    "Tiling": 1,
    "RoughnessScale": 1,
-   "NormalStrength": 1
+   "NormalStrength": 1,
+   "DetailTiling": 14,
+   "DetailStrength": 0.45
   },
   "vectors": {
    "Tint": [
@@ -733,7 +826,9 @@
   "scalars": {
    "Tiling": 1,
    "RoughnessScale": 1,
-   "NormalStrength": 1
+   "NormalStrength": 1,
+   "DetailTiling": 14,
+   "DetailStrength": 0.45
   },
   "vectors": {
    "Tint": [
@@ -756,7 +851,9 @@
   "scalars": {
    "Tiling": 1,
    "RoughnessScale": 1,
-   "NormalStrength": 1
+   "NormalStrength": 1,
+   "DetailTiling": 14,
+   "DetailStrength": 0.45
   },
   "vectors": {
    "Tint": [
@@ -962,6 +1059,26 @@
   },
   "surface": "Glass",
   "status": "final"
+ },
+ "MI_Prop_LampFront": {
+  "master": "M_Emissive",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "EmissiveStrength": 420
+  },
+  "vectors": {
+   "Tint": [
+    1.0,
+    0.93,
+    0.76
+   ]
+  },
+  "surface": "Glass",
+  "status": "final",
+  "circuit": "Emergency"
  },
  "MI_Prop_Leather": {
   "master": "M_Surface",

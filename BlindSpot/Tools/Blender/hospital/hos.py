@@ -47,6 +47,9 @@ def build(argv, modfile):
         if want and not any(w in name for w in want):
             continue
         clo = [str(c.cell_contents) for c in (f.__closure__ or ()) if not callable(c.cell_contents)]
+        for w in {c[7:] for c in clo if c.startswith("MI_Hos_Wall")}:                  # flakes follow the loss mask of the wall texture
+            mk = os.path.join(CACHE, f"wall_{w}_top.png")
+            clo.append(hashlib.md5(open(mk, "rb").read()).hexdigest() if os.path.exists(mk) else "")
         key = hashlib.md5((inspect.getsource(f) + str(f.__defaults__) + str(clo) + str(kw) + src).encode()).hexdigest()
         cf = os.path.join(CACHE, name)
         fbx = os.path.join(bs.ART, "Meshes", cat, name + ".fbx")

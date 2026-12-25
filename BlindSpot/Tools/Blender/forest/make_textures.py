@@ -136,7 +136,7 @@ def T_For_Mud():
     a = ao(H2, 30)
     col = col * (.5 + .5 * a[..., None]); col = mixc(col, col * .62, water)
     r = np.clip(.60 - .22 * ss(.55, .3, m) + .12 * f + .08 * M, .2, 1)
-    save("T_For_Mud", col, normal(blur(H2, .8), 34), (a, lerp(r, .05, water), 0))
+    save("T_For_Mud", col, normal(blur(H2, .8), 34), (a, lerp(r, .05, water), 0), size=1024)
 
 
 def asphalt(name, seed, S, craze, leaves, bigc):

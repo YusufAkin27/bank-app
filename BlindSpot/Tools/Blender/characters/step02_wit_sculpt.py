@@ -76,8 +76,9 @@ for sd, c in ((1, "l"), (-1, "r")):
     # shoulder head, acromion, coracoid shadow
     sh = b; knob(near(sh + [.05 * sd, -.02, -.01]), .012, .046); knob(near(sh + [.03 * sd, .03, .04]), .011, .012); knob(near(sh + [.05 * sd, .0, .035]), -.0050, .010); ridge([near(sh + [.055 * sd, -.02, -.03]), near(sh + [.050 * sd, -.005, -.08]), near(sh + [.045 * sd, .015, -.130])], .0060, .012); knob(near(sh + [-.035 * sd, -.06, -.045]), -.009, .020)
     # trapezius edge: neck to acromion
-    nb = JH["neck_02"]; ridge([near(nb + [.045 * sd, .055, .02]), near(JH["neck_01"] + [.070 * sd, .035, .035]), near(JH["neck_01"] + [.115 * sd, .040, .012]), near(q1 + [-.02 * sd, .03, .01])], .020, .026, (.15, .2))
-    ridge([near(nb + [.040 * sd, .0, -.010]), near(JH["neck_01"] + [.075 * sd, -.005, -.010]), near(JH["neck_01"] + [.120 * sd, .005, -.030])], .013, .020, (.15, .3))
+    nb = JH["neck_02"]; ridge([near(nb + [.045 * sd, .055, .02]), near(JH["neck_01"] + [.070 * sd, .035, .035]), near(JH["neck_01"] + [.115 * sd, .040, .012]), near(q1 + [-.02 * sd, .03, .01])], .018, .034, (.42, .30))
+    ridge([near(nb + [.040 * sd, .0, -.010]), near(JH["neck_01"] + [.075 * sd, -.005, -.010]), near(JH["neck_01"] + [.120 * sd, .005, -.030])], .007, .022, (.40, .35))
+    knob(near(JH["neck_01"] + [.095 * sd, .025, .020]), .017, .050)       # the muscle slopes from the neck into the shoulder
     # scapula
     s5, sp4, sp3 = JH["spine_05"], JH["spine_04"], JH["spine_03"]
     bk = lambda s, x_: near(cs(s) + np.array([x_ * sd, .12, .02]))
@@ -91,15 +92,15 @@ def neckpt(s, a, d_=.0):
 S0, S1 = Lsp["neck_01"], Lsp["head"]
 def strand(P, A_, w0, w1):
     P = np.array([near(p) for p in resample(spline(P), .006)[0]]); P = laplace_line(P, 6); P, t = resample(P)
-    k = 1 + .22 * fbm(P, 8, 2, int(1000 * A_)); w = w0 + (w1 - w0) * t ** 1.3; e = smooth(0, .10, t) * (1 - smooth(.72, 1, t) * .75) * np.clip(k, .35, 1.6)
-    CURVES.append((P, A_ * e, w)); sidew = np.cross(norm(np.gradient(P, axis=0)), NQ(P)); CURVES.append((P + sidew * (w * 2.3)[:, None], -.42 * A_ * e, w * 1.6)); CURVES.append((P - sidew * (w * 2.3)[:, None], -.42 * A_ * e, w * 1.6))      # soft hollows on both sides, along the strand
+    k = 1 + .22 * fbm(P, 8, 2, int(1000 * A_)); w = w0 + (w1 - w0) * t ** 1.3; e = smooth(0, .10, t) * (1 - smooth(.72, 1, t) * .30) * np.clip(k, .5, 1.5)
+    CURVES.append((P, A_ * e, w)); sidew = np.cross(norm(np.gradient(P, axis=0)), NQ(P)); CURVES.append((P + sidew * (w * 2.4)[:, None], -.42 * A_ * e, w * 1.7)); CURVES.append((P - sidew * (w * 2.4)[:, None], -.42 * A_ * e, w * 1.7))      # soft hollows on both sides, along the strand
 def laplace_line(P, n):
     P = P.copy()
     for _ in range(n): P[1:-1] = .5 * P[1:-1] + .25 * (P[:-2] + P[2:])
     return P
 for sd, c in ((1, "l"), (-1, "r")):
     b = JH["upperarm_" + c]; CLP = lambda t_: near(ray([(.017 + .150 * t_) * sd, -.045 - .012 * t_, 1.842 + .046 * t_ ** .8 + (b[2] - 1.888) * t_ + .012], [0, -1, .45]))
-    base = [(CLP(.03), 150, .0150, .0068, .0120), (CLP(.36), 118, .0095, .0065, .0130), (near(JH["neck_01"] + [.112 * sd, .010, -.040]), 74, .0080, .0085, .0170)]      # sternomastoid, scalene, front edge of the trapezius
+    base = [(CLP(.03), 156, .0105, .0050, .0092), (CLP(.24), 132, .0078, .0042, .0080), (CLP(.56), 106, .0066, .0042, .0085), (near(JH["neck_01"] + [.112 * sd, .010, -.040]), 76, .0050, .0075, .0150)]      # sternomastoid, scalene, front edge of the trapezius
     for e_, a1, A_, w0, w1 in base:
         a1 += rng.uniform(-5, 5); q = neckpt(S1 + .010, sd * a1); m1 = neckpt(S0 + (S1 - S0) * .62, sd * (a1 + 2)); m2 = neckpt(S0 + (S1 - S0) * .26, sd * (a1 + 5)) if a1 > 60 else neckpt(S0 + (S1 - S0) * .26, sd * a1)
         if q is None or m1 is None or m2 is None: continue
@@ -191,6 +192,7 @@ def tree_from(root_p, idx, nt, wmax, seed):
 sideL, sideR = hv[(rel[hv] @ ex) > .03], hv[(rel[hv] @ ex) < -.03]
 tree_from(EC + ex * .12 + ey * .05 - ez * .05, sideL, 26, .0030, 1); tree_from(EC - ex * .12 + ey * .05 - ez * .05, sideR, 30, .0032, 2)
 tree_from(EC + ey * .11 + ez * .03, hv[(rel[hv] @ ey) > -.02], 16, .0024, 3); tree_from(EC - ex * .07 - ey * .10 + ez * .0, hv[(rel[hv] @ ey) < 0], 9, .0020, 4)
+fv_ = hv[(rel[hv] @ ey) < .02]; tree_from(EC + ez * .13 - ey * .05 - ex * .03, fv_, 20, .0030, 5); tree_from(EC + ez * .11 + ex * .07 - ey * .02, fv_[(rel[fv_] @ ex) > 0], 12, .0024, 6)     # long veins down the face side
 for sd, c in ((1, "l"), (-1, "r")):
     ar = np.nonzero(W2[:, bi["upperarm_" + c]] + W2[:, bi["lowerarm_" + c]] + W2[:, bi["hand_" + c]] > .6)[0]
     tree_from(JH["upperarm_" + c] + [-.02 * sd, -.05, 0], ar, 34, .0036, 7 + sd); tree_from(JH["lowerarm_" + c] + [0, -.03, 0], ar, 26, .0030, 10 + sd)

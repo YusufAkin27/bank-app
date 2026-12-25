@@ -74,6 +74,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Equipment") float NeedleMinAngle = -120.f;
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Equipment") float NeedleMaxAngle = 120.f;
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Equipment") float MaxDialKmh = 180.f;
+	/** The default is matched to the exposure of the map, any other value is used as it is. */
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Equipment", meta = (Units = "lm")) float HeadlightLumens = 1400.f;
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Equipment") float HeadlightTemperature = 3100.f;
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Equipment") bool bHeadlightsOn = true;

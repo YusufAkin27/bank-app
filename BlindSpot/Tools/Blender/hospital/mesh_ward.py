@@ -327,17 +327,21 @@ def SM_Env_DustMotes(b):
 
 
 @mesh("Hospital")
-def SM_Hos_BatteryLamp(b):
-    """Battery emergency floodlight: sheet-steel box on a wall bracket, one round head with reflector, prismatic glass and wire guard.
+def SM_Hos_WallLamp(b):
+    """Mains emergency wall lamp: cast junction box, conduit to the ceiling, turned-out round reflector head with prismatic glass and wire guard.
     Pivot on the wall face at the lamp centre, front +Y, head turned down the corridor."""
     m = "MI_Hos_MetalGrey"
-    b.box((.24, .085, .17), (0, -.052, -.17), m, bevel=.006)
-    b.box((.20, .004, .035), (0, -.096, -.215), "MI_Prop_PlasticBlack", bevel=.001)
-    b.cyl(.004, .006, (.075, -.099, -.215), "MI_Hos_RedLens", (90, 0, 0), 10)
-    for x in (-.09, .09):
-        b.box((.03, .012, .03), (x, -.006, -.075), m, bevel=.002)
-    b.tube([(0, -.05, -.085), (0, -.05, -.045), (.01, -.075, -.01), (.02, -.09, 0)], .008, "MI_Hos_Rust", 10, .02)
-    R = Matrix.Translation((.045, -.125, 0)) @ Matrix.Rotation(math.radians(-41), 4, 'Z') @ Matrix.Rotation(math.radians(-27), 4, 'Y') @ Matrix.Rotation(math.radians(90), 4, 'Y')
+    b.cyl(.056, .045, (0, -.024, -.10), m, (90, 0, 0), 28, .004)                              # round cast junction box with screwed lid
+    b.cyl(.050, .006, (0, -.050, -.10), m, (90, 0, 0), 28, .002)
+    for a in (45, 165, 285):
+        b.cyl(.0045, .004, (.038 * math.cos(math.radians(a)), -.055, -.10 + .038 * math.sin(math.radians(a))), "MI_Prop_Alu", (90, 0, 0), 8)
+    b.cyl(.013, .030, (0, -.024, -.034), "MI_Hos_Rust", seg=12)                                # gland, then steel conduit up to the ceiling pipes
+    b.tube([(-.030, -.016, -.05), (-.030, -.016, .20), (-.030, -.016, 1.58)], .0085, m, 10)
+    b.tube([(0, -.024, -.05), (-.012, -.018, -.045), (-.030, -.016, -.03)], .0085, m, 10, .01)
+    for z in (.32, .86, 1.40):
+        b.box((.046, .022, .016), (-.030, -.012, z), "MI_Hos_Rust", bevel=.002)
+    b.tube([(0, -.05, -.085), (0, -.07, -.060), (.018, -.085, -.02), (.03, -.10, 0)], .008, m, 10, .02)      # short swan neck
+    R = Matrix.Translation((.045, -.125, 0)) @ Matrix.Rotation(math.radians(-33), 4, 'Z') @ Matrix.Rotation(math.radians(-24), 4, 'Y') @ Matrix.Rotation(math.radians(90), 4, 'Y')
     n0 = len(b.bm.verts) if hasattr(b, "bm") else 0
     rot = [math.degrees(a) for a in R.to_euler()]
     p = R.translation
