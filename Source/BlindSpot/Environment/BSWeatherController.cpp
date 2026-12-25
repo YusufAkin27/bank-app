@@ -64,6 +64,10 @@ void ABSWeatherController::OnConstruction(const FTransform& Transform)
 void ABSWeatherController::BeginPlay()
 {
 	Super::BeginPlay();
+	const ABSWeatherController* Defaults = GetDefault<ABSWeatherController>();
+	const float Scale = UBSExposureSubsystem::DarkScale(this);
+	BoltLux = UBSExposureSubsystem::IfDefault(LightningLux, Defaults->LightningLux, Scale);
+	MoonLight->SetIntensity(UBSExposureSubsystem::IfDefault(MoonLux, Defaults->MoonLux, Scale));
 	for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
 	{
 		Moon = Cast<UDirectionalLightComponent>(It->GetLightComponent());
@@ -191,7 +195,7 @@ void ABSWeatherController::UpdateFlash(float DeltaSeconds)
 	const bool bActive = Flash.IsActive();
 	// Off between the strokes: a light registered at zero intensity gets no render proxy.
 	LightningLight->SetVisibility(bActive && Level > 0.001f);
-	LightningLight->SetIntensity(LightningLux * Level);
+	LightningLight->SetIntensity(BoltLux * Level);
 	if (UBSRippleSubsystem* Shared = BSWorld::WorldSubsystem<UBSRippleSubsystem>(this))
 	{
 		Shared->SetScalar(TEXT("LightningFlash"), bActive ? Level : 0.f);

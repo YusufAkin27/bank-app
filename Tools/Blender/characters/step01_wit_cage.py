@@ -118,7 +118,7 @@ dphi = np.angle(np.exp(1j * (even - phi)))
 rings = [P0]
 for i in range(1, nr + 1):
     t = ts[i]; x, y = frame(Tn[i]); ph = phi + dphi * smooth(0, .8, t)
-    rx = np.interp(t, [0, .35, .75, 1], [.106, .084, .066, .064]); ry = np.interp(t, [0, .35, .75, 1], [.098, .080, .066, .068])
+    rx = np.interp(t, [0, .35, .75, 1], [.114, .078, .053, .052]); ry = np.interp(t, [0, .35, .75, 1], [.106, .074, .055, .058])
     r = 1 / np.sqrt((np.cos(ph) / rx) ** 2 + (np.sin(ph) / ry) ** 2); w = 1 - smooth(0, .55, t); r = r * (1 - w) + rad0 * w * (1 - .25 * t)
     rings.append(C[i] + r[:, None] * (np.cos(ph)[:, None] * x + np.sin(ph)[:, None] * y) + (w * off0)[:, None] * Tn[i])
 fw = -att; x, y = frame(fw); ph = phi + dphi; nh = 10
@@ -209,14 +209,16 @@ for _ in range(4):                 # dissolve crumbs into the neighbour they sha
         for e in o[max(o, key=lambda q: len(o[q]))]: seam[e] = False
 xa, ya = frame(Tn[4]); th = np.arctan2(ya @ [0, 0, -1.], xa @ [0, 0, -1.]); kth = int(np.argmin(np.abs(np.angle(np.exp(1j * (ph - th))))))
 idn = [np.searchsorted(used, i) for i in ids]
-for a, b in zip(idn[:-6], idn[1:-5]): seam[(int(min(a[kth], b[kth])), int(max(a[kth], b[kth])))] = True
+for a, b in zip(idn[:-5], idn[1:-4]): seam[(int(min(a[kth], b[kth])), int(max(a[kth], b[kth])))] = True
+rim = idn[nr + 6]           # the face half of the egg is its own island: one piece, even texel density
+for a, b in zip(rim, np.roll(rim, -1)): seam[(int(min(a, b)), int(max(a, b)))] = True
 for ed in me.edges: a, b = ed.vertices; ed.use_seam = bool(seam[(min(a, b), max(a, b))])
 me.uv_layers.new(name="UVMap"); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=.004); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode="OBJECT")
 uv = np.zeros(len(me.loops) * 2); me.uv_layers[0].data.foreach_get("uv", uv); UV = uv.reshape(-1, 4, 2).copy()
 isl, ni = islands()
 for k in range(ni):       # texel budget: head/neck and hands up, gown-covered legs down
-    m = isl == k; r = np.bincount(fr[m], minlength=5).argmax(); s = 1.25 if WA[Fall[m]].mean((0, 1))[bi["head"]] > .25 else {2: .45, 3: 1.45, 4: .8}.get(r, 1.0)
+    m = isl == k; r = np.bincount(fr[m], minlength=5).argmax(); hd = WA[Fall[m]].mean((0, 1))[bi["head"]]; s = 2.1 if hd > .95 else 1.5 if hd > .25 else {2: .45, 3: 1.45, 4: .8}.get(r, 1.0)
     UV[m] = (UV[m] - UV[m].mean((0, 1))) * s; print("island", k, m.sum(), "region", r, "scale", s)
 UV = pack(UV, isl, ni); print('uv range', UV.min((0, 1)), UV.max((0, 1)))
 jh = np.array([N[b][0] for b in bones]); jt = np.array([N[b][1] for b in bones]); jh[:, 2] -= g0; jt[:, 2] -= g0; EC[2] -= g0

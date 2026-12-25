@@ -66,13 +66,15 @@ def skin():
     egg = smooth(.55, .95, head)
     # concavity from the sculpt height: dark in the grooves, thin and light on the bone
     hs = S["h"]; cav = interp(hs - laplace(hs, F, 14, .5), T, tid, bar); cav = np.clip(cav / .0016, -1, 1)
-    dd, ii = cKDTree(S["VP"]).query(P, distance_upper_bound=.02); ii = np.minimum(ii, len(S["VW"]) - 1); vw = S["VW"][ii] * .75; vein = np.where(np.isfinite(dd), np.exp(-(dd / np.maximum(vw * .46, .0005)) ** 2), 0); halo = np.where(np.isfinite(dd), np.exp(-(dd / (vw * 2.2 + .0012)) ** 2), 0)
+    dd, ii = cKDTree(S["VP"]).query(P, distance_upper_bound=.02); ii = np.minimum(ii, len(S["VW"]) - 1); _d = P - S["VP"][ii]; dd = np.where(np.isfinite(dd), np.linalg.norm(_d - N * (_d * N).sum(1)[:, None], axis=1), np.inf)      # along the skin: samples are chords and sink under the curved head
+    vw = S["VW"][ii] * .52; vein = np.where(np.isfinite(dd), np.exp(-(dd / np.maximum(vw * .46, .00042)) ** 2), 0); halo = np.where(np.isfinite(dd), np.exp(-(dd / (vw * 2.2 + .0012)) ** 2), 0)
     vk = np.clip(.55 + .6 * smooth(-.5, .6, fbm(P, 9, 2, 71)), 0, 1.1); vein *= vk; halo *= vk
+    wp = P + .020 * np.stack([fbm(P, 11, 3, 72 + k_) for k_ in range(3)], 1); cap = (1 - smooth(.0, .055, np.abs(fbm(wp, 9, 2, 76)))) * smooth(-.35, .5, fbm(P, 6, 2, 77)) + .7 * (1 - smooth(.0, .06, np.abs(fbm(wp, 19, 2, 78)))) * smooth(-.2, .6, fbm(P, 8, 2, 79))      # faint capillary web
     n1, n2, n3 = fbm(P, 6, 3, 60), fbm(P, 22, 4, 61), fbm(P, 90, 3, 62)
     spots = smooth(.24, .10, cell(P, 150, VF)) * (vnoise(P, 40, 63) > -.1) + .7 * smooth(.20, .08, cell(P + .37, 290, VF)) * (vnoise(P, 60, 64) > .1)
     # --- colour (sRGB values): chalk grey-beige, cold; REF10 pale, REF5 veins
     c = np.tile(np.array([.655, .612, .575]), (len(P), 1)); c = mix(c, [.70, .665, .635], smooth(-.2, .9, n1)); c = mix(c, [.545, .475, .445], smooth(.0, 1.0, -n1 + .4 * n2) * .75)
-    c = mix(c, [.60, .50, .475], smooth(.1, 1.0, n2) * .40 * (1 - .6 * egg)); lum = (c @ [.3, .55, .15])[:, None]; c = (lum + (c - lum) * .50) * [.735, .720, .700]; c = mix(c, [.425, .395, .455], halo * .55); c = mix(c, [.235, .235, .340], vein * .72)
+    c = mix(c, [.60, .50, .475], smooth(.1, 1.0, n2) * .40 * (1 - .6 * egg)); lum = (c @ [.3, .55, .15])[:, None]; c = (lum + (c - lum) * .50) * [.735, .720, .700]; c = mix(c, [.425, .395, .430], cap * .42); c = mix(c, [.425, .395, .455], halo * .55); c = mix(c, [.255, .255, .350], vein * .60)
     c = mix(c, [.40, .315, .285], smooth(.05, .9, -cav) * .62); c = mix(c, [.735, .69, .645], smooth(.2, 1, cav) * .45)
     blood = hand * .55 + foot * .45; kn = np.zeros(len(P))
     for cs in "lr":
@@ -99,9 +101,9 @@ def skin():
     ao = np.clip(ao ** .8 * (1 - .35 * smooth(.1, 1, -cav)), 0, 1); c *= (.72 + .28 * ao)[:, None]
     egt = egg.astype(np.float32); hnd = np.clip(hand + foot, 0, 1); vP = cKDTree(S["VP"])
     def micro(X):
-        h = -.00042 * (1 - smooth(.0, .30, cell(X, 210))) * (1 - .92 * egt) - .00046 * (1 - smooth(.0, .24, cell(X * [1, 1, 1.0], 105))) * (1 - egt) - .00009 * (1 - smooth(0, .3, cell(X, 430))) * egt
-        h = h + .00040 * fbm(X, 130, 2, 80) * (1 - .82 * egt) + .00016 * fbm(X, 420, 2, 81) * (1 - .45 * egt) - .00035 * (1 - smooth(.0, .28, cell(X * [1, 1, 2.6], 150))) * hnd
-        d, i = vP.query(X, distance_upper_bound=.012); i = np.minimum(i, len(S["VW"]) - 1); return h + np.where(np.isfinite(d), .00035 * np.exp(-(d / np.maximum(S["VW"][i], .0008)) ** 2), 0)
+        h = -.00020 * (1 - smooth(.0, .30, cell(X, 260))) * (1 - .92 * egt) - .00006 * (1 - smooth(.0, .24, cell(X * [1, 1, 1.0], 120))) * (1 - egt) - (.00015 * (1 - smooth(0, .3, cell(X, 330))) + .00007 * (1 - smooth(0, .3, cell(X, 620)))) * egt
+        h = h + .00016 * fbm(X, 130, 2, 80) * (1 - .25 * egt) + .00016 * fbm(X, 420, 2, 81) * (1 - .45 * egt) - .00035 * (1 - smooth(.0, .28, cell(X * [1, 1, 2.6], 150))) * hnd
+        d, i = vP.query(X, distance_upper_bound=.012); i = np.minimum(i, len(S["VW"]) - 1); e_ = X - S["VP"][i]; d = np.where(np.isfinite(d), np.linalg.norm(e_ - N * (e_ * N).sum(1)[:, None], axis=1), np.inf); return h + np.where(np.isfinite(d), .00020 * np.exp(-(d / np.maximum(S["VW"][i] * .6, .0007)) ** 2), 0)
     finish("Skin", mask, tid, bar, N, P, micro, 0, c, rough, ao)
     thin = np.clip(.25 + .5 * hand + .25 * arm + .30 * smooth(.2, 1, cav), 0, 1); q = np.zeros((RES * RES, 3)); q[mask] = np.stack([np.clip(vein + .35 * halo, 0, 1), wet, thin], 1); save_png(TEX_OUT + "/T_Wit_Skin_M.png", dilate(q.reshape(RES, RES, 3), mask.reshape(RES, RES), 10))
 
@@ -119,14 +121,14 @@ def cloth():
     rust = smooth(.35, 1.0, fbm(P, 11, 4, 163)) * smooth(-.4, .5, n1 + .2); c = mix(c, [.33, .235, .16], rust * .26)
     mud = np.clip(smooth(.55, .16, z) * .75 + .55 * smooth(1.05, .74, z) * (~leg) + .30 * smooth(.3, 1, n2), 0, 1) * (.45 + .65 * smooth(-.5, .7, fbm(P, 15, 4, 164))); c = mix(c, [.275, .225, .165], mud * .45)
     lu = np.where(leg, ((uu - .554) % .224) / .216, .5); sm = np.where(leg, np.exp(-(np.minimum(lu, 1 - lu) / .010) ** 2) + np.exp(-((lu - .5) / .010) ** 2), 0); c = mix(c, [.13, .125, .12], sm * .55)      # side seams
-    edge = smooth(.018, .002, db) * (.5 + .5 * smooth(-.4, .5, n2)); c = mix(c, [.37, .345, .30], edge * .45); c *= (1 + .07 * n3)[:, None]
+    edge = smooth(.018, .002, db) * (.5 + .5 * smooth(-.4, .5, n2)); c = mix(c, [.50, .475, .43], edge * .45); c = mix(c, [.62, .59, .54], smooth(.0045, .0005, db) * .55); c *= (1 + .07 * n3)[:, None]
     wetp = smooth(-.1, .9, fbm(P * [1, 1, .4], 7, 3, 165) + .25); c *= (1 - .26 * wetp)[:, None]
-    c = (c * .66 + [.0, .001, .004]) * (1 + .15 * np.sin(s * 2 * np.pi / .0046) + .05 * np.sin(t * 2 * np.pi / .0046))[:, None]
+    c = (c * .66 + [.0, .001, .004]) * (1 + .15 * np.sin(s * 2 * np.pi / .0060) + .05 * np.sin(t * 2 * np.pi / .0060))[:, None]
     rough = np.clip(.88 - .30 * wetp + .05 * n3 + .06 * mud, .48, .97)
     ao_v = np.load(cache("wit_ao.npy")); q = lt[mask]; ok = q >= 0; ao = np.ones(len(P)); lb = raster(L["U"][L["mat"] == 1], RES)[1][mask]; ao[ok] = interp(ao_v, L["T"][L["mat"] == 1], q[ok], lb[ok]); ao = np.clip(.12 + .88 * ao, 0, 1) * (1 - .25 * smooth(.2, 1, -cav)); c *= (.75 + .25 * ao)[:, None]
     # weave lives in warp/weft space, crumple in 3D: pack (s,t) through a closure keyed on position deltas
     a = norm(np.cross(N, [.31, .52, .79]));
-    def weave(s_, t_): x = s_ * 2 * np.pi / .0046; y = t_ * 2 * np.pi / .0046; return .00034 * (np.sin(x) * np.sign(np.sin(y)) * .5 + .5 * np.sin(y + np.pi * (np.sin(x) > 0)))
+    def weave(s_, t_): x = s_ * 2 * np.pi / .0060; y = t_ * 2 * np.pi / .0060; return .00036 * (np.sin(x) * .75 + .25 * np.sin(y + np.pi * (np.sin(x) > 0)))
     zax = norm(np.array([0, 0, 1.]) - N * N[:, 2:3]); hax = np.cross(zax, N)
     def micro(X):
         d = X - P; w = weave(s + (d * hax).sum(1), t + (d * zax).sum(1)); return w + .00060 * fbm(X, 60, 3, 170) - .00055 * (1 - smooth(0, .30, cell(X, 60))) * .7 + .0009 * band * 1.0 + .0004 * band * np.sin((s + (d * hax).sum(1)) * 2 * np.pi / .006)

@@ -58,7 +58,7 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 protected:
-	/** Peak intensity of the hot core. Tuned for the exposure range of the maps (EV -1..2). */
+	/** Peak intensity of the hot core for a map with exposure EV100 -1..2; matched to other maps at runtime. */
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float CoreCandela = 95.f;
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float SpillCandela = 10.f;
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float CoreInnerAngle = 4.f;
@@ -73,7 +73,7 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Hand") float FollowRate = 13.f;
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Hand") float MaxLagDegrees = 9.f;
 	/** Inside this distance the beam is dimmed, as an eye would adapt, instead of burning out the wall. */
-	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float NearWallDistance = 170.f;
+	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float NearWallDistance = 350.f;
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Battery") float ReloadSeconds = 1.7f;
 
 private:
@@ -97,6 +97,7 @@ private:
 	float HitDistance = 600.f;
 	float ConvergeDistance = 600.f;
 	float Output = 0.f;
+	float ExposureScale = 1.f;
 	float ReloadLeft = 0.f;
 	float LastBroadcast = -1.f;
 	bool bOwned = false;

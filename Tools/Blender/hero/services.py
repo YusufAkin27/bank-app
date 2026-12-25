@@ -105,7 +105,7 @@ def tube_tex():
     n = tc.fbm((H, W), "tb", 2, None, 1.6, ay=.3)
     a = tc.ss(d + (n - .5) * .030, .010, .105) ** 1.6
     ring = np.exp(-((d - .030) / .006) ** 2) * .12
-    col = tc.lerp(tc.srgb("#ff8a3a"), tc.srgb("#ffffff"), tc.ss(d, .03, .16)) * (a * (1 - ring) + .012)[..., None]
+    col = tc.lerp(tc.srgb("#c98f3c"), tc.srgb("#ffffff"), tc.ss(d, .03, .16)) * (a * (1 - ring) + .012)[..., None]
     tc.save_e("T_Hero_Tube", col)
     bc = tc.lerp(tc.srgb("#1a120c"), tc.srgb("#d9dccb"), np.clip(a * 1.2, 0, 1))
     dirt = tc.fbm((H, W), "td", 3, None, 1.8)
@@ -117,14 +117,14 @@ def tube_tex():
 def fixture_tex(cs):
     c = cs[FX]
     K = lambda *k: np.isin(c.kind, k).astype("f4")
-    ht.painted(c, K(SHEET), "fx", "#77785f", "#5c6352", "#4d3324", 1.1, 1.0, .40, .5, chip_f=40, bias=-.09)
+    ht.painted(c, K(SHEET), "fx", "#77785f", "#5c6352", "#4d3324", 1.1, 1.0, .40, .5, chip_f=44, bias=-.14)
     w = K(WHITE)
     n1, n2 = c.noise(12, "f1", 4), c.noise(80, "f2", 4)
     ht.painted(c, w, "fw", "#c9c4ae", "#a49d84", "#6b4a35", .7, .8, .30, .2, chip_f=40)
     c.tint(w * ht.ss(np.abs(c.x), .36, .56) * (.4 + .6 * n1), (.58, .45, .30))          # heat browning at the ends
     c.tint(w * ht.ss(n1 * .7 + n2 * .3, .5, .7) * .5, (.55, .48, .36))
     lip = ht.ss(c.z, -.088, -.102) * K(SHEET, WHITE)
-    ht.rust(c, ht.ss(lip * .22 + n2 * .5 + n1 * .3 + c.edge * .5, .66, .74) * K(SHEET, WHITE), "fr")
+    ht.rust(c, ht.ss(lip * .22 + n2 * .5 + n1 * .3 + c.edge * .5, .75, .81) * K(SHEET, WHITE), "fr")
     b = K(BAKE_)
     c.lay(b, ht.srgb("#b8ab86")[None] * (.6 + .5 * n1[:, None]), .38 + .2 * n2, 0)
     c.tint(b * ht.ss(1 - c.ao, .1, .5), (.4, .32, .22))
@@ -156,7 +156,7 @@ def cable(h):
         h.tube([e + Vector((.0012 * math.cos(a), .0012 * math.sin(a), -.002)), e + Vector((.003 * math.cos(a), .003 * math.sin(a), .010)), e + Vector((.009 * math.cos(a), .009 * math.sin(a), .020 + .004 * k))], .0011, seg=6, endround=.0004)
     h.use(kind=STEEL, scale=1)
     q = Vector(pts[-1])
-    h.tube([q + Vector((-.012, 0, .017)), q + Vector((-.0065, 0, .003)), q + Vector((0, 0, -.0060)), q + Vector((.0065, 0, .003)), q + Vector((.012, 0, .017))], .0022, rad=.004, seg=8, squash=.6, up=(0, 1, 0))
+    h.tube([q + Vector((-.012, 0, .017)), q + Vector((-.0065, 0, .003)), q + Vector((0, 0, -.0060)), q + Vector((.0065, 0, .003)), q + Vector((.012, 0, .017))], .0013, rad=.004, seg=8, squash=2, up=(0, 1, 0))
     h.box((.030, .010, .0018), tuple(q + Vector((0, 0, .0172))), bevel=.0005)
     h.screw(q + Vector((.0105, 0, .0163)), (0, 0, -1), .0030, .0016, "slot", 10)
 
@@ -203,7 +203,7 @@ def switch(h):
     h.lathe([(.0095, -.020), (.0125, -.020), (.0132, -.018), (.0132, .018), (.0125, .020), (.0095, .020)], T(-.0004, -.0185, 2.06), 18)
     h.use(kind=STEEL)
     for z in (2.86, 1.72):
-        h.tube([(-.026, -.0012, z), (-.0135, -.0014, z), (-.0105, -.0150, z), (0, -.0296, z), (.0105, -.0150, z), (.0135, -.0014, z), (.026, -.0012, z)], .0075, rad=.006, seg=10, squash=.16, up=(0, 0, 1))
+        h.tube([(-.026, -.0012, z), (-.0135, -.0014, z), (-.0105, -.0150, z), (0, -.0296, z), (.0105, -.0150, z), (.0135, -.0014, z), (.026, -.0012, z)], .0012, rad=.006, seg=10, squash=6.2, up=(0, 0, 1))
         for s in (-1, 1):
             h.screw((s * .0205, -.0024, z), (0, -1, 0), .0033, .0018, "slot", 10)
     W = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 1.38), (0, 0, 0, 1)))
@@ -231,7 +231,7 @@ def pipes(h):
         h.lathe([(r, -.026), (r + .0045, -.026), (r + .0055, -.023), (r + .0055, .023), (r + .0045, .026), (r, .026)], align((1.08, y, z), (1, 0, 0)), 18)
         h.use(kind=STEEL)
         for x in (.50, 2.30, 3.50):
-            h.tube([(x, y + (r + .001) * math.cos(a), z + (r + .001) * math.sin(a)) for a in [2 * math.pi * i / 20 for i in range(20)]], .0085, closed=True, seg=8, squash=.17, up=(1, 0, 0))
+            h.tube([(x, y + (r + .001) * math.cos(a), z + (r + .001) * math.sin(a)) for a in [2 * math.pi * i / 20 for i in range(20)]], .0014, closed=True, seg=8, squash=6, up=(1, 0, 0))
             h.lathe([(.0036, 0), (.0036, -z - r - .001)], T(x, y, z + r + .001), 8)
             h.lathe([(.0036, .0), (.0080, .0), (.0080, .0065), (.0036, .0065)], T(x, y, z + r + .003), 6)
             h.lathe([(.0036, -.0045), (.0150, -.0035), (.0165, 0)], T(x, y, 0), 16)
@@ -243,7 +243,7 @@ def pipes(h):
     h.lathe([(.0105, -.022), (.0135, -.022), (.0142, -.019), (.0142, .019), (.0135, .022), (.0105, .022)], align((2.0, 1.0, -.028), (1, 0, 0)), 16)
     h.use(kind=STEEL)
     for x in (.35, 1.35, 2.55, 3.60):
-        h.tube([(x, 1 - .028, -.0014), (x, 1 - .0150, -.0016), (x, 1 - .0115, -.0250), (x, 1, -.0400), (x, 1 + .0115, -.0250), (x, 1 + .0150, -.0016), (x, 1 + .028, -.0014)], .0080, rad=.007, seg=10, squash=.16, up=(1, 0, 0))
+        h.tube([(x, 1 - .028, -.0014), (x, 1 - .0150, -.0016), (x, 1 - .0115, -.0250), (x, 1, -.0400), (x, 1 + .0115, -.0250), (x, 1 + .0150, -.0016), (x, 1 + .028, -.0014)], .0013, rad=.007, seg=10, squash=6.2, up=(1, 0, 0))
         for s in (-1, 1):
             h.screw((x, 1 + s * .0220, -.0026), (0, 0, -1), .0034, .0018, "slot", 10)
     h.tag("conduit", p0)
@@ -264,7 +264,7 @@ def services_tex(tex):
         K = lambda *k: np.isin(c.kind, k).astype("f4")
         n1, n2 = c.noise(20, "v1", 4), c.noise(110, "v2", 4)
         ht.painted(c, K(PIPE), "sp", "#b0a88f", "#7f8a74", "#6b4433", 1.2, 1.0, .38, 1, chip_f=30)
-        ht.painted(c, K(BOXM), "sb", "#8b8874", "#666c5c", "#6b4433", 1.2, 1.2, .40, 1, chip_f=34, orange=1.6)
+        ht.painted(c, K(BOXM), "sb", "#6d6d60", "#565b4f", "#4d3324", 1.1, 1.2, .40, 1, chip_f=34, orange=1.6)
         g = K(PIPEG)                                                      # galvanised, dull spangle
         _, cr, _ = c.cells(.009, "sg", .5, sel=g > 0)
         c.lay(g, ht.srgb("#7d7d78")[None] * (.55 + .35 * cr + .3 * n1)[:, None], .48 + .15 * cr, .85)
@@ -359,8 +359,9 @@ def rail(h):
             h.use(kind=STEEL)
             h.box((.046, .0165, .070), (x, oy - .0083, .925), bevel=.0015)
             for z in (.892, .958):
-                h.lathe([(.0095, -.0020), (.0095, .0004), (.0072, .0009), (.0068, .0001)], align((x, oy - .0424, z), (0, -1, 0)), 18)       # sunk cup washers
-                h.screw((x, oy - .0424, z), (0, -1, 0), .0056, .0012, "slot", 12)
+                # raised countersunk wood screw in a pressed cup washer, sunk into the board
+                h.lathe([(0, .0002), (.0070, .0002), (.0088, .0013), (.0104, .0017), (.0114, .0010), (.0118, -.0004), (.0118, -.0030)][::-1], align((x, oy - .0424, z), (0, -1, 0)), 24)
+                h.screw((x, oy - .0424, z), (0, -1, 0), .0082, .0030, "slot", 18)
         h.tag(nm, p0)
 
 
@@ -377,21 +378,26 @@ def rail_tex(cs):
     g2 = c.noise(900, "rg2", 2, stretch=(.02, 1, 1))
     w = c.scan("dark_wood", "diff", .9)
     l = 1 if w is None else np.clip(w.mean(1) / w.mean(), .4, 1.8)
-    base = ht.srgb("#4a2a18")[None] * ((.45 + .55 * g + .35 * n1) * (.6 + .4 * l))[:, None]
+    g3 = c.noise(1500, "rg3", 3, stretch=(.012, 1, 1))
+    pore = ht.ss(c.noise(1900, "rgp", 2, stretch=(.03, 1, 1)), .62, .74)
+    base = ht.srgb("#4d3222")[None] * ((.40 + .30 * g + .40 * g3 + .35 * n1) * (.7 + .3 * l))[:, None]
     c.lay(k, base, .30 + .22 * n1 + .1 * g, 0)
-    c.h += k * ((g - .5) * .18 + (g2 - .5) * .08)
+    c.h += k * ((g - .5) * .18 + (g2 - .5) * .08 + (g3 - .5) * .05 - pore * .06)
+    c.tint(k * pore * .55, (.45, .40, .36))
     front = ht.ss(-c.N[:, 1], .4, .8)
     # varnish gone where beds and trolleys rub: edges and a band along the middle
     s = c.scratches(2600, "rs", .03, .5, .0011, axis=1, dev=.05)
-    v = n2 * .40 + g * .22 + n1 * .20 + c.edge * 1.8 + s * .22 * front
+    v = n2 * .40 + g * .22 + n1 * .20 + c.edge * 1.8 + s * .22 * front + ht.ss(c.z, .950, 1.0) * .27 + ht.ss(1 - c.aol, .08, .4) * .14 * front
+    gone = ht.ss(v, .52, .70) * k                                                    # varnish thins out softly before it is gone
+    c.lay(gone * .75, ht.srgb("#857260")[None] * (.55 + .5 * g3[:, None]), .55, 0)
     bare = ht.ss(v, .60, .72) * k
     c.lay(bare * .85, ht.srgb("#7d5c3e")[None] * (.5 + .7 * g[:, None]), .78, 0, -.06)
     c.lay(ht.ss(v, .74, .84) * k * .7, ht.srgb("#8f7c62")[None] * (.5 + .6 * g[:, None]), .85, 0, -.12)
     c.tint(s * k * .6, (.45, .42, .40))
-    ck = c.noise(120, "rc", 3, stretch=(.03, 1, 1), ridged=True)
-    c.lay(ht.ss(ck, .93, .97) * k * ht.ss(n1, .45, .6), ht.srgb("#0d0805"), .9, 0, -.6)      # drying checks
+    ck = c.noise(330, "rc", 2, stretch=(.012, 1, 1), ridged=True)
+    c.lay(ht.ss(ck, .988, .996) * k * .8 * ht.ss(c.noise(14, "rcm", 3, stretch=(.3, 1, 1)), .56, .66), ht.srgb("#22170f"), .9, 0, -.5)      # drying checks
     c.tint(k * ht.ss(c.noise(9, "rst", 4), .5, .7) * .6, (.45, .42, .40))
-    c.tint(k * ht.ss(1 - c.ao, .1, .6) * .8, (.35, .30, .26))
+    c.tint(k * ht.ss(1 - c.ao, .1, .7) * .55, (.50, .44, .38))
     st = (c.kind == STEEL).astype("f4")
     ht.chrome(c, st, "rst", 1.3, .8)
     ht.rust(c, st * ht.ss(n2 + (1 - c.ao) * .3, .42, .62), "rsr")
@@ -434,8 +440,9 @@ def lit():
         plane("ceil", [(-3, -3, 0), (-3, 3, 0), (3, 3, 0), (3, -3, 0)], "MI_Hos_Ceiling", [(0, 0), (0, 2.4), (2.4, 2.4), (2.4, 0)])
         _, m = bs.load_manifests()
         bs.build_materials(m)
-        area((0, 0, -.115), (0, 0, -3), 1.0, 20, (.93, 1, .55), size_y=.18)
-    stage(["SM_Hos_Fluoro", "SM_Hos_HangCable"], [None, T(.02, .07, 0)], (1000, 490), ((.15, -2.35, -1.05), (.38, 0, -.32)), "ref", 44, out="sv_lit.png", floor=False, setup=on, exposure=-.3)
+        area((.3, -.6, -2.4), (.3, 0, 0), 2.6, 200, (.95, 1, .55))                       # light coming back from floor and walls
+        area((-.1, -.55, -.10), (-.1, .3, -.02), .9, 10, (.95, 1, .5), size_y=.1)
+    stage(["SM_Hos_Fluoro", "SM_Hos_HangCable"], [None, T(.02, .07, 0)], (1000, 490), ((.15, -2.35, -1.05), (.38, 0, -.32)), "ref", 44, out="sv_lit.png", floor=False, setup=on, exposure=-3.2)
     side_by_side("REF1_corridor_207.png", (848, 64, 1181, 226), "sv_lit.png", "hero_fluoro.png", 490)
 
 
@@ -445,11 +452,12 @@ if __name__ == "__main__":
     steps = [q for q in a if q not in PROPS and q != "tube"] or ["geo", "bake", "tex", "export"]
     for w in who:
         for q in steps:
-            if w == "tube":
+            if q == "lit":
+                if w == who[0]:
+                    lit()
+            elif w == "tube":
                 if q == "tex":
                     tube_tex()
-            elif q == "lit":
-                lit()
             elif q == "look":
                 nm, cam, tgt, fov = CAM[w]
                 stage([nm], None, (1000, 800), (cam, tgt), out="sv_%s.png" % w, fov=fov, floor=False)

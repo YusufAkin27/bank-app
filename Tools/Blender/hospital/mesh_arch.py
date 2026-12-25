@@ -48,22 +48,26 @@ def wall_win(uo, m):
     """3.6 m bay: concrete pier (projects 14 cm), deep parapet, 2.6 m opening. Outer face y = -0.32."""
     def f(b):
         d, p = .32, .14
-        slab(b, 0, WX0, 0, HW, -d, 0, m, uo, "BR")
-        slab(b, WX1, BAY, 0, HW, -d, 0, m, uo, "BL")
+        slab(b, 0, WX0, 0, HW, -d, 0, m, uo, "B")
+        slab(b, 0, WX0, 0, HW, -d, 0, "MI_Hos_Reveal", uo, "R", step=.3)       # window reveals: soaked, grey, no clean paint left
+        slab(b, WX1, BAY, 0, HW, -d, 0, m, uo, "B")
+        slab(b, WX1, BAY, 0, HW, -d, 0, "MI_Hos_Reveal", uo, "L", step=.3)
         slab(b, WX0, WX1, 0, SILL - .05, -d, 0, m, uo, "FBT", step=.5)
-        slab(b, WX0, WX1, HEAD, HW, -d, 0, m, uo, "FBU")
+        slab(b, WX0, WX1, HEAD, HW, -d, 0, m, uo, "FB")
+        slab(b, WX0, WX1, HEAD, HW, -d, 0, "MI_Hos_Reveal", uo, "U")
         # piers straddle the module joint: half here, half in the neighbour
         for x0, x1, s in ((0, .36, 1), (BAY - .36, BAY, -1)):
-            slab(b, x0, x1, 0, HW, 0, p - .012, m, uo + .11, "R" if s > 0 else "L")
+            pu = 0 if s > 0 else 1 - BAY / 4.0                                  # both halves meet at u = 0 / 1, where all wall textures are alike: no seam
+            slab(b, x0, x1, 0, HW, 0, p - .012, m, pu, "R" if s > 0 else "L")
             a, c = (x0, x1 - .012) if s > 0 else (x0 + .012, x1)
-            slab(b, a, c, 0, HW, 0, p, m, uo + .11, "F")
-            edge_round(b, x1 if s > 0 else x0, p, 0, HW, s, 1, mat=m, uo=uo + .11)
+            slab(b, a, c, 0, HW, 0, p, m, pu, "F")
+            edge_round(b, x1 if s > 0 else x0, p, 0, HW, s, 1, mat=m, uo=pu)
             skirting(b, x0, x1, y=p)
             xs = x1 + .008 if s > 0 else x0 - .008
             b.box((.016, p + .016, .12), (xs, -(p + .016) / 2, .06), "MI_Hos_StoneDark", bevel=.003)
         add_flakes(b, m, uo, .37, BAY - .37, z1=.88, per_m2=9)
         for x0, x1 in ((0, .35), (BAY - .35, BAY)):
-            add_flakes(b, m, uo + .11, x0, x1, z1=2.6, y=.14)
+            add_flakes(b, m, 0 if x0 == 0 else 1 - BAY / 4.0, x0, x1, z1=2.6, y=.14)
         slab(b, .36, WX0, 0, HW, -.01, 0, m, uo, "F")
         slab(b, WX1, BAY - .36, 0, HW, -.01, 0, m, uo, "F")
         skirting(b, .36, BAY - .36)

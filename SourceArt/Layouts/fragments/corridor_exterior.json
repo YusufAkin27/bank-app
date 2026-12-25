@@ -31,6 +31,54 @@
    "cast_shadow": false
   },
   {
+   "id": "Ext_SillWet_01",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_01",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
    "id": "Ext_WindowGlass_02",
    "asset": "SM_Ext_WindowGlass_A",
    "loc": [
@@ -54,6 +102,54 @@
    "tags": [
     "Window.Glass"
    ],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_SillWet_02",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    360.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_02",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    360.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
    "cast_shadow": false
   },
   {
@@ -83,6 +179,54 @@
    "cast_shadow": false
   },
   {
+   "id": "Ext_SillWet_03",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    720.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_03",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    720.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
    "id": "Ext_WindowGlass_04",
    "asset": "SM_Ext_WindowGlass_C",
    "loc": [
@@ -106,6 +250,54 @@
    "tags": [
     "Window.Glass"
    ],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_SillWet_04",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    1080.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_04",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    1080.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
    "cast_shadow": false
   },
   {
@@ -135,6 +327,54 @@
    "cast_shadow": false
   },
   {
+   "id": "Ext_SillWet_05",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    1440.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_05",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    1440.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
    "id": "Ext_WindowGlass_06",
    "asset": "SM_Ext_WindowGlass_B",
    "loc": [
@@ -158,6 +398,54 @@
    "tags": [
     "Window.Glass"
    ],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_SillWet_06",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    1800.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_06",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    1800.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
    "cast_shadow": false
   },
   {
@@ -187,6 +475,54 @@
    "cast_shadow": false
   },
   {
+   "id": "Ext_SillWet_07",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    2160.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_07",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    2160.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
    "id": "Ext_WindowGlass_08",
    "asset": "SM_Ext_WindowGlass_A",
    "loc": [
@@ -210,6 +546,54 @@
    "tags": [
     "Window.Glass"
    ],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_SillWet_08",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    2520.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_08",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    2520.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
    "cast_shadow": false
   },
   {
@@ -239,6 +623,54 @@
    "cast_shadow": false
   },
   {
+   "id": "Ext_SillWet_09",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    2880.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_09",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    2880.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
    "id": "Ext_WindowGlass_10",
    "asset": "SM_Ext_WindowGlass_D",
    "loc": [
@@ -262,6 +694,54 @@
    "tags": [
     "Window.Glass"
    ],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_SillWet_10",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    3240.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_10",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    3240.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
    "cast_shadow": false
   },
   {
@@ -291,6 +771,54 @@
    "cast_shadow": false
   },
   {
+   "id": "Ext_SillWet_11",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    3600.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_11",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    3600.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
    "id": "Ext_WindowGlass_12",
    "asset": "SM_Ext_WindowGlass_A",
    "loc": [
@@ -314,6 +842,54 @@
    "tags": [
     "Window.Glass"
    ],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_SillWet_12",
+   "asset": "SM_Ext_SillWet",
+   "loc": [
+    3960.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_WindowLedge_12",
+   "asset": "SM_Ext_WindowLedge",
+   "loc": [
+    3960.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [],
    "cast_shadow": false
   },
   {
@@ -584,21 +1160,21 @@
   },
   {
    "id": "Ext_Spray_02",
-   "asset": "SM_Ext_Spray_C",
+   "asset": "SM_Ext_Spray_A",
    "loc": [
-    1150.0,
-    -84.0,
-    170.0
+    1160.0,
+    -78.0,
+    196.0
    ],
    "rot": [
-    2.0,
-    4.0,
+    0.0,
+    5.0,
     10.0
    ],
    "scale": [
-    1.0,
-    1.0,
-    1.0
+    0.95,
+    0.95,
+    0.95
    ],
    "movable": false,
    "physics": false,
@@ -610,16 +1186,42 @@
   },
   {
    "id": "Ext_Spray_03",
-   "asset": "SM_Ext_Spray_A",
+   "asset": "SM_Ext_Spray_B",
    "loc": [
-    1150.0,
-    -78.0,
-    128.0
+    1165.0,
+    -72.0,
+    166.0
    ],
    "rot": [
-    0.0,
+    4.0,
     3.0,
     -8.0
+   ],
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [
+    "Wind"
+   ],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_Spray_04",
+   "asset": "SM_Ext_Spray_C",
+   "loc": [
+    1150.0,
+    -80.0,
+    140.0
+   ],
+   "rot": [
+    4.0,
+    2.0,
+    12.0
    ],
    "scale": [
     1.0,
@@ -635,7 +1237,33 @@
    "cast_shadow": false
   },
   {
-   "id": "Ext_Spray_04",
+   "id": "Ext_Spray_05",
+   "asset": "SM_Ext_Spray_D",
+   "loc": [
+    1140.0,
+    -74.0,
+    104.0
+   ],
+   "rot": [
+    12.0,
+    5.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "movable": false,
+   "physics": false,
+   "variant": "",
+   "tags": [
+    "Wind"
+   ],
+   "cast_shadow": false
+  },
+  {
+   "id": "Ext_Spray_06",
    "asset": "SM_Ext_Spray_D",
    "loc": [
     1140.0,
@@ -661,7 +1289,7 @@
    "cast_shadow": false
   },
   {
-   "id": "Ext_Spray_05",
+   "id": "Ext_Spray_07",
    "asset": "SM_Ext_Spray_B",
    "loc": [
     520.0,
@@ -687,7 +1315,7 @@
    "cast_shadow": false
   },
   {
-   "id": "Ext_Spray_06",
+   "id": "Ext_Spray_08",
    "asset": "SM_Ext_Spray_B",
    "loc": [
     2235.0,
@@ -713,7 +1341,7 @@
    "cast_shadow": false
   },
   {
-   "id": "Ext_Spray_07",
+   "id": "Ext_Spray_09",
    "asset": "SM_Ext_Spray_D",
    "loc": [
     2240.0,
@@ -739,7 +1367,7 @@
    "cast_shadow": false
   },
   {
-   "id": "Ext_Spray_08",
+   "id": "Ext_Spray_10",
    "asset": "SM_Ext_Spray_A",
    "loc": [
     3050.0,
@@ -1645,15 +2273,16 @@
  ],
  "sky": {
   "mesh": "SM_Ext_NightSky",
-  "moon_yaw": -32.0,
-  "moon_elevation": 13.3,
+  "moon_yaw": -33.2,
+  "moon_elevation": 13.75,
   "note": "The visible moon is painted into the dome at the REF1 position. The directional light 'Moon' stays in the hospital layout and is steeper on purpose."
  },
  "notes": {
   "rain": "SM_Ext_RainVolume_* is variant Previs (Blender only). Unreal: one Niagara GPU emitter outside the window wall, box 4300 x 600 x 500 cm at y -20..-620, streak sprites 10-34 cm x 0.1-0.16 cm, velocity (90, 60, -900) cm/s, spawn rate scaled by the weather RainIntensity, no collision.",
   "fog": "Ridges carry their mist in T_Ext_RidgeMist_E. Set the height fog cutoff distance to about 60 m in L_Hospital, otherwise UE fog covers sky and ridges a second time.",
+  "sill": "SM_Ext_SillWet lies 1 mm above SM_Hos_Sill_260 and the lower rail of SM_Hos_WindowSteel_260; move it if their heights change. SM_Ext_WindowLedge is the outer zinc ledge.",
   "wind": "Leaves use M_Foliage (WindSway, WindFlutter). Spray pivots are at the attachment point.",
-  "glass": "MI_Hos_WindowGlass (drops, rivulets; Streaks slot = T_Ext_RainGlass_M drives the running water) and MI_Hos_GlassHaze (edge condensation, dirt, cracks). Panes must not cast shadows in Unreal; a moon source angle of 1.1-1.6 deg stands for the scattering of the wet glass.",
+  "glass": "MI_Hos_WindowGlass holds drops, rivulets, edge condensation, dirt and cracks in one layer; the Streaks slot (T_Ext_RainGlass_M) drives the running water. Panes must not cast shadows in Unreal; a moon source angle of 1.1-1.6 deg stands for the scattering of the wet glass.",
   "preview": "Set bs.TEX_LIMIT = 4096 before loading, otherwise the moon is blurred."
  }
 }

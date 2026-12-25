@@ -31,9 +31,9 @@
   },
   "vectors": {
    "Tint": [
-    0.07,
-    0.085,
-    0.085
+    0.05,
+    0.065,
+    0.06
    ]
   },
   "surface": "Dirt"
@@ -327,7 +327,7 @@
   },
   "scalars": {
    "Tiling": 1,
-   "RoughnessScale": 1.0,
+   "RoughnessScale": 1.15,
    "NormalStrength": 1.0,
    "Transmission": 0.4,
    "RainWet": 1.0,
@@ -336,12 +336,33 @@
   },
   "vectors": {
    "Tint": [
-    0.022,
-    0.028,
-    0.024
+    0.15,
+    0.19,
+    0.16
    ]
   },
   "surface": "Default"
+ },
+ "MI_Ext_LedgeWet": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Ext_PaintMetal_BC",
+   "N": "T_Ext_PaintMetal_N",
+   "ORM": "T_Ext_PaintMetal_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 0.6,
+   "NormalStrength": 1.0
+  },
+  "vectors": {
+   "Tint": [
+    0.1,
+    0.11,
+    0.12
+   ]
+  },
+  "surface": "Metal"
  },
  "MI_Ext_NightSky": {
   "master": "M_Emissive",
@@ -352,7 +373,7 @@
    "Tiling": 1,
    "RoughnessScale": 1.0,
    "NormalStrength": 1.0,
-   "EmissiveStrength": 150.0,
+   "EmissiveStrength": 120.0,
    "Roughness": 1.0,
    "Metallic": 1.0
   },
@@ -506,7 +527,7 @@
    "Tiling": 1,
    "RoughnessScale": 1.0,
    "NormalStrength": 1.0,
-   "EmissiveStrength": 14.0,
+   "EmissiveStrength": 38.0,
    "Roughness": 1.0,
    "Metallic": 1.0
   },
@@ -564,6 +585,32 @@
    ]
   },
   "surface": "Metal"
+ },
+ "MI_Ext_SillWater": {
+  "master": "M_Glass",
+  "textures": {
+   "BC": "T_Ext_SillWet_BC",
+   "N": "T_Ext_SillWet_N",
+   "ORM": "T_Ext_SillWet_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1.0,
+   "NormalStrength": 1.0,
+   "Opacity": 0.0,
+   "GlassTint": 1.0,
+   "RainAmount": 0.0,
+   "UseBC": 1.0,
+   "UseORM": 1.0
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Glass"
  },
  "MI_Ext_Wood": {
   "master": "M_Surface",
@@ -902,34 +949,6 @@
   },
   "surface": "Wood"
  },
- "MI_Hos_GlassHaze": {
-  "master": "M_Glass",
-  "textures": {
-   "BC": "T_Ext_GlassHaze_BC",
-   "N": "T_Ext_GlassHaze_N",
-   "ORM": "T_Ext_GlassHaze_ORM",
-   "E": "T_Ext_GlassHaze_E"
-  },
-  "scalars": {
-   "Tiling": 1,
-   "RoughnessScale": 1.0,
-   "NormalStrength": 1.0,
-   "Opacity": 0.0,
-   "GlassTint": 1.0,
-   "EmissiveStrength": 50.0,
-   "RainAmount": 0.0,
-   "UseBC": 1.0,
-   "UseORM": 1.0
-  },
-  "vectors": {
-   "Tint": [
-    1,
-    1,
-    1
-   ]
-  },
-  "surface": "Glass"
- },
  "MI_Hos_WindowGlass": {
   "master": "M_Glass",
   "textures": {
@@ -945,10 +964,10 @@
    "NormalStrength": 1.0,
    "Opacity": 0.02,
    "GlassTint": 0.95,
-   "EmissiveStrength": 100.0,
+   "EmissiveStrength": 85.0,
    "RainAmount": 0.45,
    "RainFromWeather": 1.0,
-   "DropTiling": 1.0,
+   "DropTiling": 1.5,
    "StreakSpeed": 0.22,
    "DropRefraction": 0.05,
    "UseBC": 1.0,

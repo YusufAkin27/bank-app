@@ -6,6 +6,7 @@
 #include "Components/RectLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Engine/World.h"
+#include "Environment/BSExposureSubsystem.h"
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
 #include "UObject/UObjectIterator.h"
@@ -26,6 +27,7 @@ UBSLightSensorComponent::UBSLightSensorComponent()
 void UBSLightSensorComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	LuxScale = UBSExposureSubsystem::DarkScale(this);
 	GetWorld()->GetTimerManager().SetTimer(SampleTimer, this, &UBSLightSensorComponent::Sample, BSLightSensor::Interval, true);
 }
 
@@ -54,7 +56,7 @@ float UBSLightSensorComponent::IlluminanceFrom(const ULightComponent& Light, con
 
 	if (const UDirectionalLightComponent* Moon = Cast<UDirectionalLightComponent>(&Light))
 	{
-		if (Moon->Intensity < BSLightSensor::IgnoreBelowLux) { return 0.f; }
+		if (Moon->Intensity < BSLightSensor::IgnoreBelowLux * LuxScale) { return 0.f; }
 		return IsBlocked(Point, Point - Moon->GetForwardVector() * BSLightSensor::SkyTraceCm) ? 0.f : Moon->Intensity;
 	}
 
@@ -83,7 +85,7 @@ float UBSLightSensorComponent::IlluminanceFrom(const ULightComponent& Light, con
 	const float Candela = Local->Intensity * ULocalLightComponent::GetUnitsConversionFactor(Local->IntensityUnits, ELightUnits::Candelas, CosHalfCone);
 	const double Metres2 = FMath::Max(DistanceSquared * 1e-4, 0.04);
 	const float Result = static_cast<float>(Candela * Shape / Metres2);
-	return Result < BSLightSensor::IgnoreBelowLux || IsBlocked(Point, Position) ? 0.f : Result;
+	return Result < BSLightSensor::IgnoreBelowLux * LuxScale || IsBlocked(Point, Position) ? 0.f : Result;
 }
 
 void UBSLightSensorComponent::Sample()
@@ -101,11 +103,11 @@ void UBSLightSensorComponent::Sample()
 	{
 		if (const ULightComponent* Component = Light.Get()) { Total += IlluminanceFrom(*Component, Point); }
 		// Bright enough to be certain; save the remaining traces.
-		if (Total > LitAboveLux * 4.f) { break; }
+		if (Total > LitAboveLux * LuxScale * 4.f) { break; }
 	}
 	Lux = Total;
 
 	const bool bOwnLight = OwnLight > 0.2f;
-	bDark = !bOwnLight && Lux < (bDark ? LitAboveLux : DarkBelowLux);
+	bDark = !bOwnLight && Lux < (bDark ? LitAboveLux : DarkBelowLux) * LuxScale;
 	DarkSeconds = bDark ? DarkSeconds + BSLightSensor::Interval : 0.f;
 }

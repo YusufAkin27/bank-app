@@ -126,8 +126,8 @@ dd, i = cKDTree(hV).query(lV, k=3); w = 1 / (dd + 1e-4); w /= w.sum(1, keepdims=
 be = boundary_loops(lT)[1]; hN = vnormals(lV, lT); tV, tT, tU, tW = [], [], [], []; o = len(lV); uvof = {int(a): b for t, u in zip(lT, lU) for a, b in zip(t, u)}
 tb_ = lV[be].mean(1)[:, 2] > 1.42
 for a, b in np.concatenate([be[(rng.rand(len(be)) < .38) & ~tb_], be[tb_]]):
-    r_ = rng.rand(); p = lV[a] * r_ + lV[b] * (1 - r_); ed = norm(lV[b] - lV[a]); up_t = lV[a, 2] > 1.42; L = rng.gamma(1.4, .0032) + .003 if up_t else rng.gamma(1.4, .0095) + .003
-    dn = norm(np.array([0, 0, -1.]) * (.25 if up_t else 1) + rng.normal(0, .60 if up_t else .45, 3) + (.8 if up_t else .35) * hN[a]); wd = ed * rng.uniform(.00018, .00045); q1 = p + dn * L * .55; q2 = q1 + norm(dn + rng.normal(0, .35, 3) + [0, 0, -.4]) * L * .45
+    r_ = rng.rand(); p = lV[a] * r_ + lV[b] * (1 - r_); ed = norm(lV[b] - lV[a]); up_t = lV[a, 2] > 1.42; L = rng.gamma(1.8, .0042) + .005 if up_t else rng.gamma(1.4, .0095) + .003
+    dn = norm(np.array([0, 0, -1.]) * (.25 if up_t else 1) + rng.normal(0, .60 if up_t else .45, 3) + (.8 if up_t else .35) * hN[a]); wd = ed * (rng.uniform(.00030, .00065) if up_t else rng.uniform(.00018, .00045)); q1 = p + dn * L * .55; q2 = q1 + norm(dn + rng.normal(0, .35, 3) + [0, 0, -.4]) * L * .45
     tV += [p - wd - dn * .002, p + wd - dn * .002, q1 - wd * .8, q1 + wd * .8, q2]; tT += [[o, o + 1, o + 3], [o, o + 3, o + 2], [o + 2, o + 3, o + 4]]; tU += [[uvof[int(a)]] * 3] * 3; tW += [lW[a]] * 5; o += 5
 nthr = len(tT); lE = boundary_loops(lT)[1]; adj = {}
 for a, b in lE: adj.setdefault(int(a), []).append(int(b)); adj.setdefault(int(b), []).append(int(a))

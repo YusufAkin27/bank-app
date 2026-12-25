@@ -224,7 +224,7 @@ def paint(cs):
     k = K(IRON, PIPE)
     low = ht.ss(c.z, .24, .08)
     c.edge = np.clip(c.edge + .02 * low, 0, 1)
-    v, lv, halo = ht.painted(c, k, "rad", "#918a78", "#6a6a5b", "#4a2d21", 1.0, .8, .36, 1.2, chip_f=44, orange=1.8, bias=-.12)
+    v, lv, halo = ht.painted(c, k, "rad", "#8b877b", "#67675c", "#4a2d21", 1.0, .8, .36, 1.2, chip_f=44, orange=1.8, bias=-.12)
     # cast skin under the paint, thick sagging coats
     c.h += K(IRON) * (c.noise(420, "cast", 3) - .5) * .11
     sag = c.noise(60, "sag", 4, stretch=(1, 1, .25))
@@ -241,14 +241,16 @@ def paint(cs):
     c.lay(nk, ht.srgb("#2a1c14"), .75, 0, -.10)
     c.lay(nk * (cr > .9), ht.RUST_M, .82)
     gr = c.noise(70, "gr", 4, stretch=(1, 1, .06))
-    c.tint(k * ht.ss(gr, .48, .74) * .75, (.56, .49, .38))
+    c.tint(k * ht.ss(gr, .48, .74) * .70, (.58, .54, .46))
     c.h -= m * .10
     ht.rust(c, m, "rf", dh=.10)
     # water: brown weeps out of joints and from the unions
     src = ht.ss(1 - c.ao, .35, .75) * ht.ss(c.noise(38, "ws", 3), .52, .66) * ht.ss(c.z, .55, .66) + m * .9
-    ht.runs(c, k, np.clip(src, 0, 1), "rw", .11, (.47, .28, .15), .75)
+    ht.runs(c, k, np.clip(src, 0, 1), "rw", .11, (.47, .28, .15), .55)
     ht.rust(c, k * ht.ss(low * .55 + c.noise(45, "lr", 4) * .6, .80, .92), "lr", dh=.2)
-    c.tint(k * ht.ss(1 - c.aol, .22, .80) * .85, (.30, .25, .19))
+    c.tint(k * ht.ss(1 - c.aol, .22, .80) * .85, (.32, .28, .23))
+    dt = ht.ss(c.up, .45, .95) * K(IRON, PIPE) * (.35 + .8 * c.noise(24, "dtp", 4))     # dust felt on the tops
+    c.lay(np.clip(dt, 0, 1) * .65, ht.srgb("#686255")[None] * (.7 + .5 * c.noise(300, "dt2", 2)[:, None]), .92, 0, .03)
     # brass, bakelite, bare clips
     b = K(BRASS)
     n = c.noise(60, "br", 4)
@@ -260,7 +262,7 @@ def paint(cs):
     r = K(RUSTY)
     c.lay(r, ht.srgb("#5b554c"), .5, .8)
     ht.rust(c, r * ht.ss(n + (1 - c.ao) * .3, .36, .6), "rc")
-    ht.dust(c, np.ones(len(k)), .65, "rd", "#6b6252")
+    ht.dust(c, np.ones(len(k)), .65, "rd", "#5d5443")
     c.save("T_Hero_Radiator")
 
 

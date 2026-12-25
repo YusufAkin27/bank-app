@@ -449,6 +449,20 @@ _LIB, _IMG = {}, {}
 TEX_LIMIT = 2048
 
 
+def _wait_png(p, limit=90):
+    """Other scripts may be writing the file right now: wait until the PNG has its end chunk."""
+    for _ in range(limit):
+        try:
+            with open(p, "rb") as f:
+                f.seek(-12, 2)
+                if f.read(12)[4:8] == b"IEND":
+                    return
+        except OSError:
+            pass
+        time.sleep(1)
+    print("INCOMPLETE PNG", p)
+
+
 def _img(name, color):
     if not name:
         return None
@@ -460,6 +474,7 @@ def _img(name, color):
         print("MISSING TEXTURE", name)
         _IMG[key] = None
         return None
+    _wait_png(p)
     im = bpy.data.images.load(p)
     if max(im.size) > TEX_LIMIT:
         k = TEX_LIMIT / max(im.size)
@@ -611,6 +626,28 @@ def make_material(name, spec, mat=None):
         L.new(sp.outputs[0], cb.inputs[0])
         L.new(math_('SUBTRACT', 1.0, sp.outputs[1]), cb.inputs[1])
         L.new(sp.outputs[2], cb.inputs[2])
+        ncol = cb.outputs[0]
+        det = os.path.join(ROOT, "Tools", "Editor", "DefaultTextures", "T_BS_DetailN.png")
+        if sc.get("DetailStrength") and master == "M_Surface" and os.path.exists(det):      # fine grain, added like in the UE master (only when set explicitly)
+            dim = bpy.data.images.load(det, check_existing=True)
+            dim.colorspace_settings.name = 'Non-Color'
+            dt = N.new("ShaderNodeTexImage")
+            dt.image = dim
+            dm = N.new("ShaderNodeVectorMath")
+            dm.operation = 'SCALE'
+            dm.inputs[3].default_value = sc.get("DetailTiling", 6)
+            L.new(mp.outputs[0], dm.inputs[0])
+            L.new(dm.outputs[0], dt.inputs[0])
+            ds = N.new("ShaderNodeSeparateColor")
+            L.new(dt.outputs[0], ds.inputs[0])
+            ks = sc["DetailStrength"]
+            add = N.new("ShaderNodeCombineColor")
+            src = (sp.outputs[0], math_('SUBTRACT', 1.0, sp.outputs[1]))
+            dsr = (ds.outputs[0], math_('SUBTRACT', 1.0, ds.outputs[1]))
+            for i in range(2):
+                L.new(math_('ADD', src[i], math_('MULTIPLY', math_('SUBTRACT', dsr[i], .5), ks)), add.inputs[i])
+            L.new(sp.outputs[2], add.inputs[2])
+            ncol = add.outputs[0]
         nn = N.new("ShaderNodeNormalMap")
         ns = sc.get("NormalStrength", 1)
         if film or pud:                     # water levels the surface
@@ -619,7 +656,7 @@ def make_material(name, spec, mat=None):
             L.new(q, nn.inputs["Strength"])
         else:
             nn.inputs["Strength"].default_value = ns
-        L.new(cb.outputs[0], nn.inputs["Color"])
+        L.new(ncol, nn.inputs["Color"])
         L.new(nn.outputs[0], bsdf.inputs["Normal"])
     em = _img(tex.get("E"), True)
     if master == "M_Emissive" or em:
@@ -928,7 +965,7 @@ def fog_box(lo, hi, density=.02, color=(.8, .85, .9), aniso=.35):
 
 
 def render(path, res=(960, 540), samples=48, exposure=0.0, look="AgX - Medium High Contrast", bounces=4, threads=2, clamp=4.0,
-           time_limit=0, noise=.03, volume_bounces=0, transparent=12, grade=True, vignette=.35, grain=.018, sat=.85):
+           time_limit=0, noise=.03, volume_bounces=0, transparent=12, bracket=(), grade=True, vignette=.08, grain=0.0, sat=.85):
     """Cycles CPU render, OIDN denoised, optional light grade. Returns seconds."""
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
@@ -970,6 +1007,12 @@ def render(path, res=(960, 540), samples=48, exposure=0.0, look="AgX - Medium Hi
     s.render.filepath = path
     t = time.time()
     bpy.ops.render.render(write_still=True)
+    for ev in bracket:                      # same render at other exposures: <path>_ev+0.5.png
+        s.view_settings.exposure = exposure + ev
+        p = f"{path[:-4]}_ev{ev:+.1f}.png"
+        bpy.data.images["Render Result"].save_render(p, scene=s)
+        if grade:
+            _grade(p, vignette, grain, sat)
     if grade:
         _grade(path, vignette, grain, sat)
     dt = time.time() - t

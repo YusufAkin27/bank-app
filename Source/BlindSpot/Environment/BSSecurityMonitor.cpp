@@ -10,6 +10,7 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
 #include "Environment/BSCaptureFigure.h"
+#include "Environment/BSExposureSubsystem.h"
 #include "Environment/BSPowerSubsystem.h"
 #include "Environment/BSSecurityCamera.h"
 #include "Horror/BSSceneIndex.h"
@@ -118,12 +119,15 @@ void ABSSecurityMonitor::OnConstruction(const FTransform& Transform)
 	ScreenPlane->SetRelativeRotation(FRotationMatrix::MakeFromXZ(FVector::ForwardVector, FVector::RightVector).Rotator());
 	ScreenPlane->SetRelativeScale3D(FVector(ScreenSize.X / 100.0, ScreenSize.Y / 100.0, 1.0));
 	ScreenGlow->SetRelativeLocation(ScreenOffset + FVector(0.0, 16.0, 0.0));
-	ScreenGlow->SetIntensity(BSMonitorTuning::GlowLumens);
+	ScreenGlow->SetIntensity(BSMonitorTuning::GlowLumens * UBSExposureSubsystem::LitScale(this));
 }
 
 void ABSSecurityMonitor::BeginPlay()
 {
 	Super::BeginPlay();
+	const float ExposureScale = UBSExposureSubsystem::LitScale(this);
+	ScreenGlow->SetIntensity(BSMonitorTuning::GlowLumens * ExposureScale);
+	bool bProjectScreen = false;
 	Screen = BSWorld::FindTextureMaterial(MeshComponent, BSMonitorTuning::TextureParameter);
 	if (Screen) { ScreenTextureParameter = BSMonitorTuning::TextureParameter; }
 	else { UseEmissiveSlot(); }
@@ -133,6 +137,7 @@ void ABSSecurityMonitor::BeginPlay()
 		{
 			ScreenPlane->SetMaterial(0, Material);
 			ScreenPlane->SetVisibility(true);
+			bProjectScreen = true;
 			Screen = ScreenPlane->CreateAndSetMaterialInstanceDynamic(0);
 			UTexture* Unused = nullptr;
 			const bool bOwnParameter = Material->GetTextureParameterValue(FHashedMaterialParameterInfo(BSMonitorTuning::TextureParameter), Unused);
@@ -140,6 +145,8 @@ void ABSSecurityMonitor::BeginPlay()
 		}
 	}
 	if (Screen) { Screen->GetScalarParameterValue(FHashedMaterialParameterInfo(BSMonitorTuning::EmissiveParameter), ScreenEmissive); }
+	// A screen material on the mesh was made for its map; the shared master is not.
+	if (bProjectScreen) { ScreenEmissive *= ExposureScale; }
 
 	for (int32 Button = 0; Button < ButtonCount; ++Button)
 	{

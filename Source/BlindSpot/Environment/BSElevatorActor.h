@@ -55,6 +55,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Elevator") FVector CallButtonOffset = FVector(88.0, 128.0, 112.0);
 	/** Relative to the cabin floor; faces the doorway's opposite. */
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Elevator") FVector CabinButtonOffset = FVector(74.0, 98.0, 118.0);
+	/** The default is matched to the exposure of the map, any other value is used as it is. */
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Elevator") float CabinLumens = 260.f;
 
 	UPROPERTY(BlueprintAssignable, Category = "BlindSpot") FBSElevatorArrived OnArrived;
@@ -90,6 +91,7 @@ private:
 	UFUNCTION()
 	void HandleCircuitChanged(FName ChangedCircuit, bool bPowered);
 	void PlaceAtStart();
+	void ApplyCabinLight();
 	bool HasGate() const { return !GateMesh.IsNull(); }
 	void PlaceDoors(UStaticMeshComponent* Left, UStaticMeshComponent* Right, const FVector& Center, double Travel) const;
 	bool IsPowered() const;

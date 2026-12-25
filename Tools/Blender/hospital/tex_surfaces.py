@@ -70,6 +70,34 @@ def Hos_Terrazzo():
     save_orm("T_" + N, ao_from(H, px, 4, .5), np.clip(rough, .14, .9))
 
 
+def puddle(N, thr, stretch):
+    """Standing water on terrazzo as a decal: dark film, mirror-smooth, slow ripples (3-15 cm, under 0.2 mm high) that pull reflections into streaks."""
+    S = (1024, 1024)
+    n = lambda s, **k: fbm(S, N + s, **k)
+    y, x = np.mgrid[0:1024, 0:1024] / 511.5 - 1
+    r = np.sqrt(x * x + y * y)
+    f = (1 - r) * 1.15 + (n("a", lo=1, hi=5, beta=1.8, ax=stretch) - .5) * 1.5 + (n("b", lo=4, hi=13, beta=1.8) - .5) * .34 - thr
+    f = f - ss(r, .80, .98) * 2
+    a = ss(f, 0, .16)                                       # thin damp rim, then a closed film
+    rim = np.exp(-((f - .05) / .05) ** 2)
+    col = lerp(srgb("#26231f"), srgb("#3a342b"), n("c", lo=2, hi=40))
+    H = (n("r1", lo=5, hi=22, beta=1.2) - .5) * .30 + (n("r2", lo=18, hi=60, beta=1.0) - .5) * .07 + rim * .10
+    silt = ss(n("s", lo=30, hi=400, beta=.8), .72, .95) * .10
+    save_bc("T_" + N, col, a * (.50 + .10 * n("d", lo=2, hi=12)) + rim * .08)
+    save_n("T_" + N, H, 640, 1.0, wrap=False)
+    save_orm("T_" + N, np.ones(S, "f4"), np.clip(.035 + silt + rim * .12 + (1 - a) * .25, .02, .5))
+
+
+@tex
+def Decal_PuddleA():
+    puddle("Decal_PuddleA", .62, 1.0)
+
+
+@tex
+def Decal_PuddleB():
+    puddle("Decal_PuddleB", .56, 1.7)
+
+
 @tex
 def Hos_Ceiling():
     """4 x 4 m: distempered plaster ceiling, water stains with tide rings, rotted patches where it has come down to the concrete.

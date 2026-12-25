@@ -224,6 +224,34 @@
   "status": "final",
   "triangles": 167506
  },
+ "SM_Ext_SillWet": {
+  "file": "Meshes/Exterior/SM_Ext_SillWet.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   256.0,
+   26.45,
+   6.3
+  ],
+  "min_cm": [
+   52.0,
+   -20.15,
+   94.34
+  ],
+  "max_cm": [
+   308.0,
+   6.3,
+   100.64
+  ],
+  "nanite": false,
+  "collision": "none",
+  "slots": [
+   "MI_Ext_SillWater"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 6
+ },
  "SM_Ext_Spray_A": {
   "file": "Meshes/Exterior/SM_Ext_Spray_A.fbx",
   "category": "Exterior",
@@ -373,7 +401,7 @@
   "category": "Exterior",
   "bounds_cm": [
    260.0,
-   0.82,
+   0.47,
    191.0
   ],
   "min_cm": [
@@ -383,26 +411,25 @@
   ],
   "max_cm": [
    310.0,
-   -19.96,
+   -20.31,
    286.0
   ],
   "nanite": false,
   "collision": "box",
   "slots": [
-   "MI_Hos_WindowGlass",
-   "MI_Hos_GlassHaze"
+   "MI_Hos_WindowGlass"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 48
+  "triangles": 24
  },
  "SM_Ext_WindowGlass_B": {
   "file": "Meshes/Exterior/SM_Ext_WindowGlass_B.fbx",
   "category": "Exterior",
   "bounds_cm": [
    260.0,
-   0.9,
+   0.55,
    191.0
   ],
   "min_cm": [
@@ -412,26 +439,25 @@
   ],
   "max_cm": [
    310.0,
-   -19.93,
+   -20.28,
    286.0
   ],
   "nanite": false,
   "collision": "box",
   "slots": [
-   "MI_Hos_WindowGlass",
-   "MI_Hos_GlassHaze"
+   "MI_Hos_WindowGlass"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 48
+  "triangles": 24
  },
  "SM_Ext_WindowGlass_C": {
   "file": "Meshes/Exterior/SM_Ext_WindowGlass_C.fbx",
   "category": "Exterior",
   "bounds_cm": [
    260.0,
-   0.85,
+   0.5,
    191.0
   ],
   "min_cm": [
@@ -441,26 +467,25 @@
   ],
   "max_cm": [
    310.0,
-   -20.0,
+   -20.35,
    286.0
   ],
   "nanite": false,
   "collision": "box",
   "slots": [
-   "MI_Hos_WindowGlass",
-   "MI_Hos_GlassHaze"
+   "MI_Hos_WindowGlass"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 48
+  "triangles": 24
  },
  "SM_Ext_WindowGlass_D": {
   "file": "Meshes/Exterior/SM_Ext_WindowGlass_D.fbx",
   "category": "Exterior",
   "bounds_cm": [
    260.0,
-   0.87,
+   0.52,
    191.0
   ],
   "min_cm": [
@@ -470,19 +495,46 @@
   ],
   "max_cm": [
    310.0,
-   -20.02,
+   -20.37,
    286.0
   ],
   "nanite": false,
   "collision": "box",
   "slots": [
-   "MI_Hos_WindowGlass",
-   "MI_Hos_GlassHaze"
+   "MI_Hos_WindowGlass"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 48
+  "triangles": 24
+ },
+ "SM_Ext_WindowLedge": {
+  "file": "Meshes/Exterior/SM_Ext_WindowLedge.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   266.0,
+   16.77,
+   9.76
+  ],
+  "min_cm": [
+   47.0,
+   -37.49,
+   91.21
+  ],
+  "max_cm": [
+   313.0,
+   -20.72,
+   100.97
+  ],
+  "nanite": false,
+  "collision": "none",
+  "slots": [
+   "MI_Ext_LedgeWet"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 312
  },
  "SM_Ext_WindowTree_A": {
   "file": "Meshes/Exterior/SM_Ext_WindowTree_A.fbx",

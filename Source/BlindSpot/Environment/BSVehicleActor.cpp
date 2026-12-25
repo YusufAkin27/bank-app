@@ -24,6 +24,7 @@ namespace BSVehicleTuning
 	constexpr float SteeringRatio = 15.f;
 	constexpr float TrunkAngle = 72.f;
 	constexpr float DoorAngle = 66.f;
+	constexpr float DashLumens = 3.f;
 	const FName WiperParameter(TEXT("WiperPhase"));
 	/** M_Glass: 1 keeps the swept arc free of drops. */
 	const FName ClearParameter(TEXT("WiperClear"));
@@ -98,7 +99,7 @@ ABSVehicleActor::ABSVehicleActor()
 	DashLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("DashLight"));
 	DashLight->SetupAttachment(BodyRoot);
 	DashLight->SetIntensityUnits(ELightUnits::Lumens);
-	DashLight->SetIntensity(3.f);
+	DashLight->SetIntensity(BSVehicleTuning::DashLumens);
 	DashLight->SetAttenuationRadius(110.f);
 	DashLight->SetUseTemperature(true);
 	DashLight->SetTemperature(2200.f);
@@ -144,6 +145,7 @@ void ABSVehicleActor::OnConstruction(const FTransform& Transform)
 void ABSVehicleActor::BeginPlay()
 {
 	Super::BeginPlay();
+	DashLight->SetIntensity(BSVehicleTuning::DashLumens * UBSExposureSubsystem::DarkScale(this));
 	FinalTransform = GetActorTransform();
 	WiperLeftBase = WiperLeft->GetRelativeTransform();
 	WiperRightBase = WiperRight->GetRelativeTransform();
@@ -445,9 +447,10 @@ void ABSVehicleActor::SetWipers(bool bOn)
 void ABSVehicleActor::SetHeadlights(bool bOn)
 {
 	bHeadlightsOn = bOn;
+	const float Lumens = UBSExposureSubsystem::IfDefault(HeadlightLumens, GetDefault<ABSVehicleActor>()->HeadlightLumens, UBSExposureSubsystem::DarkScale(this));
 	for (USpotLightComponent* Lamp : { HeadlightLeft.Get(), HeadlightRight.Get() })
 	{
-		Lamp->SetIntensity(HeadlightLumens);
+		Lamp->SetIntensity(Lumens);
 		Lamp->SetTemperature(HeadlightTemperature);
 		Lamp->SetVisibility(bOn);
 	}

@@ -263,6 +263,9 @@ UWidgetComponent* ABSPuzzleBase::AddScreen(const FVector& Offset, FVector2D Size
 	Screen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Screen->SetWidgetClass(UBSPuzzleScreen::StaticClass());
 	Screen->SetTickMode(ETickMode::Automatic);
+	// Unlit: the widget's colours are luminances.
+	const float Bright = UBSExposureSubsystem::LitScale(this);
+	Screen->SetTintColorAndOpacity(FLinearColor(Bright, Bright, Bright, 1.f));
 	if (bTransparent)
 	{
 		Screen->SetBlendMode(EWidgetBlendMode::Transparent); // VERIFY-UE58

@@ -32,7 +32,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot", meta = (Units = "s")) float MaxLightning = 70.f;
 
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Wind", meta = (Units = "deg")) float WindYaw = 35.f;
-	/** Illuminance of a bolt right overhead. */
+	/** Illuminance of a bolt right overhead. This and MoonLux: the default is matched to the exposure of the map, any other value is used as it is. */
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Lightning", meta = (Units = "lux")) float LightningLux = 18.f;
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Lightning", meta = (Units = "m")) float NearestBolt = 500.f;
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Lightning", meta = (Units = "m")) float FarthestBolt = 3200.f;
@@ -74,6 +74,7 @@ private:
 	void PublishWeather(float Gust) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<USceneComponent> SceneRoot;
+	float BoltLux = 0.f;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UDirectionalLightComponent> LightningLight;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UDirectionalLightComponent> MoonLight;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UNiagaraComponent> RainEffect;

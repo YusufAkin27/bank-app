@@ -60,7 +60,7 @@ AA, EE = np.meshgrid(ang, E); dl = np.abs((AA + 180) % 360 - 180); drr = np.abs(
 # armholes: deep ellipse on each side; neckline: wide low scoop in front, shallow behind
 isb = np.sin(np.radians(AA)) > 0; arm = ((sidea) / np.where(isb, 21., 33.)) ** 2 + ((EE - 26.) / np.where(EE > 26., 30., 27.)) ** 2 < 1
 front = np.cos(np.radians(AA - 270)); front = np.clip(front, -1, 1)
-neckE = np.interp(front, [-1, -.5, 0., .5, .8, 1], [74, 72, 65, 60, 50, 46])
+neckE = np.interp(front, [-1, -.5, 0., .5, .8, 1], [74, 71.5, 64, 58.5, 49, 46.5])
 cut = arm | (EE > neckE)
 F = grid_faces(nr, TC); keep = cut.ravel()[F].sum(1) < 2
 def prof(x): x = x - np.floor(x); return np.where(x < .60, .5 - .5 * np.cos(np.pi * x / .60), .5 + .5 * np.cos(np.pi * (x - .60) / .40))

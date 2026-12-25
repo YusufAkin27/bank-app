@@ -5,8 +5,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 H = os.path.dirname(os.path.abspath(__file__))
 CAMS = {"Cam_REF1": [], "Cam_Back": [], "Cam_Mid": [], "Cam_WallClose": [], "Cam_FloorLow": [], "Cam_Flashlight": ["--flash"]}
-EXP = {"Cam_Mid": "1.3", "Cam_WallClose": "1.3", "Cam_Flashlight": "0.7"}
-SPP, W, FOG = "28", "800", "0.0018"
+EXP = {"Cam_Mid": "0.65", "Cam_WallClose": "0.65"}                 # inside the auto exposure range of the map (EV100 4.7-5.2)
+SPP, W, FOG = "24", "800", "0.0014"
 
 if __name__ == "__main__":
     v = sys.argv[1]
@@ -15,7 +15,7 @@ if __name__ == "__main__":
     if "--only-sheet" not in sys.argv:
         for c in want:
             if not os.path.exists(out(c)):
-                subprocess.run([sys.executable, os.path.join(H, "preview.py"), "L_Hospital", c, out(c), SPP, "--exp", EXP.get(c, "1.05"), "--fog", FOG, "--w", W, *CAMS[c]],
+                subprocess.run([sys.executable, os.path.join(H, "preview.py"), "L_Hospital", c, out(c), SPP, "--exp", EXP.get(c, "0.3"), "--fog", FOG, "--w", W, *CAMS[c]],
                                stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
                 print(c, os.path.exists(out(c)), flush=True)
     w, h = 800, 450
