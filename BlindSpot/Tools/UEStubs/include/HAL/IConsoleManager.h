@@ -1,7 +1,0 @@
-// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
-#pragma once
-#include "CoreMinimal.h"
-enum EConsoleVariableFlags { ECVF_Default = 0, ECVF_Cheat = 1, ECVF_ReadOnly = 4, ECVF_RenderThreadSafe = 0x20, ECVF_Scalability = 0x40, ECVF_SetByConstructor = 0, ECVF_SetByScalability = 0x01000000, ECVF_SetByGameSetting = 0x02000000, ECVF_SetByCode = 0x09000000, ECVF_SetByConsole = 0x0A000000 };
-class IConsoleVariable { public: virtual void Set(const TCHAR*, EConsoleVariableFlags = ECVF_SetByCode, FName Tag = NAME_None) = 0; void Set(bool, EConsoleVariableFlags = ECVF_SetByCode, FName Tag = NAME_None); void Set(int32, EConsoleVariableFlags = ECVF_SetByCode, FName Tag = NAME_None); void Set(float, EConsoleVariableFlags = ECVF_SetByCode, FName Tag = NAME_None); void SetWithCurrentPriority(int32, FName Tag = NAME_None); virtual int32 GetInt() const = 0; virtual float GetFloat() const = 0; virtual bool GetBool() const = 0; virtual FString GetString() const = 0; };
-class IConsoleManager { public: static IConsoleManager& Get(); virtual IConsoleVariable* FindConsoleVariable(const TCHAR*, bool bTrackFrequentCalls = true) const = 0; };
-template<class T> class TAutoConsoleVariable { public: TAutoConsoleVariable(const TCHAR* Name, const T& Default, const TCHAR* Help, uint32 Flags = ECVF_Default); T GetValueOnGameThread() const; T GetValueOnAnyThread() const; T GetValueOnRenderThread() const; IConsoleVariable* operator->(); IConsoleVariable* AsVariable(); };

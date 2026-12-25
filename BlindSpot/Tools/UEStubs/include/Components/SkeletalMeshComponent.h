@@ -1,6 +1,0 @@
-// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
-#pragma once
-#include "Components/SkinnedMeshComponent.h"
-class UAnimInstance; class UAnimationAsset; class USkeleton;
-namespace EAnimationMode { enum Type : int { AnimationBlueprint, AnimationSingleNode, AnimationCustomMode }; }
-class USkeletalMeshComponent : public USkinnedMeshComponent { UE_STUB_CLASS(USkeletalMeshComponent, USkinnedMeshComponent) void SetAnimInstanceClass(UClass*); void SetAnimClass(UClass*); UAnimInstance* GetAnimInstance() const; TSubclassOf<UAnimInstance> AnimClass; void PlayAnimation(UAnimationAsset* NewAnimToPlay, bool bLooping); void SetAnimationMode(EAnimationMode::Type, bool = true); void SetAnimation(UAnimationAsset*); void Play(bool); void Stop(); void SetPosition(float, bool = true); void SetPlayRate(float); void SetSkeletalMesh(USkeletalMesh*, bool bReinitPose = true); void SetSkeletalMeshAsset(USkeletalMesh*); USkeletalMesh* GetSkeletalMeshAsset() const; void InitAnim(bool); void SetEnableAnimation(bool); void TickAnimation(float, bool); void RefreshBoneTransforms(FActorComponentTickFunction* = nullptr); void SetAllBodiesSimulatePhysics(bool); uint8 bPauseAnims : 1; uint8 bNoSkeletonUpdate : 1; float GlobalAnimRateScale; };

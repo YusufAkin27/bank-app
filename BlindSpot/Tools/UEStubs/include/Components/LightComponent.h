@@ -1,6 +1,0 @@
-// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
-#pragma once
-#include "Components/LightComponentBase.h"
-#include "Engine/EngineTypes.h"
-class UTextureLightProfile;
-class ULightComponent : public ULightComponentBase { UE_STUB_CLASS(ULightComponent, ULightComponentBase) float Temperature; uint32 bUseTemperature : 1; float MaxDrawDistance; float MaxDistanceFadeRange; float ShadowResolutionScale; float ShadowBias; float ShadowSlopeBias; float ContactShadowLength; float SpecularScale; FLightingChannels LightingChannels; TObjectPtr<UTextureLightProfile> IESTexture; uint32 bUseIESBrightness : 1; float IESBrightnessScale; TObjectPtr<UMaterialInterface> LightFunctionMaterial; void SetIntensity(float); void SetIndirectLightingIntensity(float); void SetVolumetricScatteringIntensity(float); void SetLightColor(FLinearColor, bool bSRGB = true); void SetLightFColor(FColor); void SetTemperature(float); void SetUseTemperature(bool); void SetIESTexture(UTextureLightProfile*); void SetUseIESBrightness(bool); void SetIESBrightnessScale(float); void SetLightFunctionMaterial(UMaterialInterface*); void SetAffectTranslucentLighting(bool); void SetShadowBias(float); void SetSpecularScale(float); void SetLightingChannels(bool, bool, bool); };

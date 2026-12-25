@@ -1,4 +1,0 @@
-// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
-#pragma once
-#include "Components/LightComponent.h"
-class UDirectionalLightComponent : public ULightComponent { UE_STUB_CLASS(UDirectionalLightComponent, ULightComponent) float DynamicShadowDistanceMovableLight; float DynamicShadowDistanceStationaryLight; int32 DynamicShadowCascades; float LightSourceAngle; float LightSourceSoftAngle; int32 ForwardShadingPriority; int32 AtmosphereSunLightIndex; uint32 bAtmosphereSunLight : 1; void SetDynamicShadowDistanceMovableLight(float); void SetDynamicShadowDistanceStationaryLight(float); void SetDynamicShadowCascades(int32); void SetLightSourceAngle(float); void SetLightSourceSoftAngle(float); void SetForwardShadingPriority(int32); void SetAtmosphereSunLight(bool); void SetAtmosphereSunLightIndex(int32); };

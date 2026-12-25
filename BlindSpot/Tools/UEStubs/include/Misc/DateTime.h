@@ -1,5 +1,0 @@
-// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
-#pragma once
-#include "Containers/UnrealString.h"
-struct FTimespan { FTimespan(); explicit FTimespan(int64); double GetTotalSeconds() const; double GetTotalDays() const; double GetTotalHours() const; static FTimespan FromSeconds(double); int32 GetHours() const; int32 GetMinutes() const; int32 GetSeconds() const; int64 GetTicks() const; FString ToString() const; };
-struct FDateTime { FDateTime(); explicit FDateTime(int64 Ticks); FDateTime(int32 Y, int32 M, int32 D, int32 H = 0, int32 Mi = 0, int32 S = 0, int32 Ms = 0); static FDateTime Now(); static FDateTime UtcNow(); static FDateTime MinValue(); int64 GetTicks() const; FString ToString() const; FString ToString(const TCHAR*) const; FTimespan operator-(const FDateTime&) const; auto operator<=>(const FDateTime&) const = default; int32 GetYear() const; int32 GetMonth() const; int32 GetDay() const; int32 GetHour() const; int32 GetMinute() const; int32 GetSecond() const; int64 ToUnixTimestamp() const; int64 T = 0; };

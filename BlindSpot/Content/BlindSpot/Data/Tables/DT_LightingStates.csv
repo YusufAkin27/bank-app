@@ -1,5 +1,0 @@
-Name,CircuitsOff,MoonShare,LightningMeters
-Normal,(),1.0,0.0
-PowerCut,"(""Ward"",""Lobby"",""Security"")",1.0,0.0
-Blackout,"(""Ward"",""Lobby"",""Security"",""Emergency"")",0.06,0.0
-Lightning,(),1.0,500.0
