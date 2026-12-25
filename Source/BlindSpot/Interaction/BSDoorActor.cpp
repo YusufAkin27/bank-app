@@ -7,6 +7,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/OverlapResult.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -29,6 +30,7 @@ namespace BSDoorTuning
 	constexpr float TapDrag = 1.5f;
 	constexpr float HandlePress = 38.f;
 	constexpr float RattleSeconds = 0.9f;
+	constexpr float PushFromDegrees = 8.f;
 	constexpr float PeekRange = 115.f;
 	constexpr float PeekLimitDegrees = 22.f;
 }
@@ -428,6 +430,8 @@ void ABSDoorActor::BeginInteract_Implementation(APawn* InstigatorPawn, const FHi
 	}
 	bAIDriven = false;
 	bDragging = true;
+	bHandPushes = false;
+	if (ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(InstigatorPawn)) { Player->PlayHands(EBSPlayerAnim::DoorGrip); }
 	BlockedTime = 0.f;
 	DragAmount = 0.f;
 	DragStartTime = GetWorld()->GetTimeSeconds();
@@ -437,8 +441,11 @@ void ABSDoorActor::BeginInteract_Implementation(APawn* InstigatorPawn, const FHi
 void ABSDoorActor::TryUnlock(APawn* User)
 {
 	const UBSInventoryComponent* Inventory = InventoryOf(User);
+	ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(User);
 	if (Inventory && !RequiredKey.IsNone() && Inventory->HasItem(RequiredKey))
 	{
+		const FBSItemRow* Key = UBSInventoryComponent::FindItem(RequiredKey);
+		if (Player) { Player->PlayHands(EBSPlayerAnim::KeyUse, Key ? Key->Mesh.LoadSynchronous() : nullptr); }
 		SetLocked(false);
 		HandleAngle = BSDoorTuning::HandlePress * 0.5f;
 		BSWorld::PlayCueAttached(this, TEXT("Door_Unlock"), HandleComponent);
@@ -446,6 +453,7 @@ void ABSDoorActor::TryUnlock(APawn* User)
 		Wake();
 		return;
 	}
+	if (Player) { Player->PlayHands(EBSPlayerAnim::DoorGrip); }
 	RattleTime = BSDoorTuning::RattleSeconds * 0.5f;
 	BSWorld::PlayCueAttached(this, TEXT("Door_Locked"), HandleComponent);
 	BSWorld::MakeNoise(this, HandleComponent->GetComponentLocation(), 0.22f, EBSNoiseType::Door, User);
@@ -472,6 +480,12 @@ void ABSDoorActor::DragInteract_Implementation(APawn* InstigatorPawn, FVector2D 
 	DragAmount += static_cast<float>(FMath::Abs(Along));
 	Model.Push(static_cast<float>(Along) * DragGain);
 	Wake();
+	// Unlatched and moving: from the handle to the leaf.
+	if (!bHandPushes && Model.GetTravel() > BSDoorTuning::PushFromDegrees)
+	{
+		bHandPushes = true;
+		if (ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(InstigatorPawn)) { Player->PlayHands(EBSPlayerAnim::DoorPush); }
+	}
 }
 
 void ABSDoorActor::EndInteract_Implementation(APawn* InstigatorPawn)
@@ -481,13 +495,19 @@ void ABSDoorActor::EndInteract_Implementation(APawn* InstigatorPawn)
 		StopPeek();
 		return;
 	}
+	ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(InstigatorPawn);
+	if (Player) { Player->ReleaseHands(); }
 	if (!bDragging) { return; }
 	bDragging = false;
 	const bool bTap = GetWorld()->GetTimeSeconds() - DragStartTime < BSDoorTuning::TapSeconds && DragAmount < BSDoorTuning::TapDrag;
 	if (!bTap) { return; }
-	const ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(InstigatorPawn);
 	const bool bShove = Player && Player->IsRunning();
 	if (IsOpen()) { Close(bShove); } else { Open(bShove); }
+	if (Player)
+	{
+		Player->PlayHands(EBSPlayerAnim::DoorPush);
+		Player->ReleaseHands();
+	}
 }
 
 bool ABSDoorActor::GetHandTarget_Implementation(FTransform& OutTransform) const

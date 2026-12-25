@@ -24,6 +24,7 @@ public:
 	UFUNCTION(Exec) void BSFlag(FName Flag, int32 Value = 1);
 	UFUNCTION(Exec) void BSObjective(FName ObjectiveId);
 	UFUNCTION(Exec) void BSPower(FName Circuit, bool bOn);
+	UFUNCTION(Exec) void BSLighting(FName State, float Seconds = 4.f);
 	UFUNCTION(Exec) void BSVariant(FName Variant, bool bActive);
 	UFUNCTION(Exec) void BSGoto(FName StartTag);
 	UFUNCTION(Exec) void BSMap(FName Map, FName StartTag);

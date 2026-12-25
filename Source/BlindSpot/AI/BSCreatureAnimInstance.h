@@ -30,6 +30,7 @@ private:
 		float Rate = 1.f;
 		bool bLoop = true;
 		bool bLocomotion = false;
+		float StepPairs = 1.f;
 	};
 
 	static void EvaluateLayer(const FLayer& Layer, FPoseContext& Output);
@@ -44,6 +45,7 @@ private:
 	float WantedFade = 0.25f;
 	bool bWantedLoop = true;
 	bool bWantedLocomotion = false;
+	float WantedStepPairs = 1.f;
 	uint32 WantedSerial = 0;
 	uint32 PlayedSerial = 0;
 	/** Yaw/pitch of the head relative to the body, degrees. */
@@ -58,9 +60,6 @@ class BLINDSPOT_API UBSCreatureAnimInstance : public UAnimInstance
 {
 	GENERATED_BODY()
 public:
-	/** Ground speeds the locomotion clips were authored for (cm/s). */
-	UPROPERTY(EditAnywhere, Category = "BlindSpot") float WalkClipSpeed = 105.f;
-	UPROPERTY(EditAnywhere, Category = "BlindSpot") float RunClipSpeed = 385.f;
 	UPROPERTY(EditAnywhere, Category = "BlindSpot") FName NeckBone = TEXT("neck_01");
 	UPROPERTY(EditAnywhere, Category = "BlindSpot") FName HeadBone = TEXT("head");
 
@@ -68,7 +67,8 @@ public:
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
 	EBSCreatureAnim GetCurrent() const { return Current; }
-	bool HasClip(EBSCreatureAnim Anim) const { return Clips.Contains(Anim); }
+	/** Length of this very clip, 0 when it is missing. */
+	float GetClipSeconds(EBSCreatureAnim Anim) const;
 
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
@@ -77,12 +77,20 @@ private:
 	friend struct FBSCreatureAnimProxy;
 
 	void LoadClips();
+	/** What the body should do, before missing clips are replaced. */
 	EBSCreatureAnim Choose(const ABSCreatureCharacter& Creature, float Speed) const;
+	/** The clip itself or the nearest one that exists. */
+	EBSCreatureAnim Resolve(EBSCreatureAnim Wanted) const;
+	/** Now and then another way of standing still. */
+	EBSCreatureAnim NextIdle(float DeltaSeconds);
 
 	UPROPERTY(Transient) TMap<EBSCreatureAnim, TObjectPtr<UAnimSequence>> Clips;
 	EBSCreatureAnim Current = EBSCreatureAnim::Auto;
+	EBSCreatureAnim IdleVariant = EBSCreatureAnim::Idle;
+	float IdleLeft = 0.f;
 	float Rate = 1.f;
 	float Fade = 0.25f;
 	uint32 Serial = 0;
+	uint32 SeenAction = 0;
 	FVector2D HeadAngles = FVector2D::ZeroVector;
 };

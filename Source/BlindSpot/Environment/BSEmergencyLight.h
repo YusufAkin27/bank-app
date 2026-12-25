@@ -8,7 +8,10 @@ class UMaterialInstanceDynamic;
 class UPointLightComponent;
 class UStaticMeshComponent;
 
-/** Battery lamp that comes on when its circuit fails, or a small lamp that is always on. */
+/**
+ * Lamp with a battery. It comes on when its circuit fails; one that hangs on the battery circuit itself, or has bAlwaysOn, is always lit.
+ * Switching the battery circuit off (a complete blackout) puts out all of them.
+ */
 UCLASS()
 class BLINDSPOT_API ABSEmergencyLight : public ABSSaveableActor
 {
@@ -21,7 +24,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot") FName Circuit;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot", meta = (Units = "lm")) float Lumens = 90.f;
 
-	/** Lit whatever the circuit does (the red lamp at the end of the ward corridor). */
+	/** The batteries. Never part of a normal power cut. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot") FName BatteryCircuit = TEXT("Emergency");
+	/** Lit whatever the mains circuit does (the red lamp at the end of the ward corridor). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot") bool bAlwaysOn = false;
 	/** Used unless bCaged. */
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Light") FLinearColor LightColor = FLinearColor(1.f, 0.045f, 0.02f);
@@ -46,6 +51,8 @@ protected:
 private:
 	UFUNCTION()
 	void HandleCircuitChanged(FName ChangedCircuit, bool bPowered);
+	/** What the supplies call for right now. */
+	bool ShouldBeLit() const;
 	void LightUp();
 	void GoDark();
 	void ApplyLevel();

@@ -9,6 +9,7 @@
 #include "GameFramework/Pawn.h"
 #include "Interaction/BSPhysicsProp.h"
 #include "Interaction/BSWorldHelpers.h"
+#include "Player/BSPlayerCharacter.h"
 #include "TimerManager.h"
 
 ABSDrawerActor::ABSDrawerActor()
@@ -188,6 +189,7 @@ void ABSDrawerActor::BeginInteract_Implementation(APawn* InstigatorPawn, const F
 	GetWorldTimerManager().ClearTimer(FrontDoorTimer);
 	bAimedAtFrontDoor = HasFrontDoor() && Hit.GetComponent() == FrontDoorComponent;
 	bDragging = true;
+	if (ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(InstigatorPawn)) { Player->PlayHands(EBSPlayerAnim::DrawerOpen); }
 	DragAmount = 0.f;
 	DragStartTime = GetWorld()->GetTimeSeconds();
 	SetActorTickEnabled(true);
@@ -208,6 +210,7 @@ void ABSDrawerActor::EndInteract_Implementation(APawn* InstigatorPawn)
 {
 	if (!bDragging) { return; }
 	bDragging = false;
+	if (ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(InstigatorPawn)) { Player->ReleaseHands(); }
 	if (GetWorld()->GetTimeSeconds() - DragStartTime < 0.25 && DragAmount < 1.5f)
 	{
 		if (bAimedAtFrontDoor && Model.IsLatched()) { DriveFrontDoor(false); }

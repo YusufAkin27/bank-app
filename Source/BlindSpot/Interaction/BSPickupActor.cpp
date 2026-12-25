@@ -8,6 +8,7 @@
 #include "Inventory/BSInventoryComponent.h"
 #include "Player/BSFlashlightComponent.h"
 #include "Player/BSPlayerCharacter.h"
+#include "TimerManager.h"
 
 ABSItemActorBase::ABSItemActorBase()
 {
@@ -68,6 +69,40 @@ void ABSItemActorBase::RestoreState_Implementation(const FBSActorState& State)
 	if (bUsed) { OnUsedRestored(); }
 }
 
+void ABSItemActorBase::RaiseToEyes(APawn* User, EBSPlayerAnim Anim)
+{
+	FTimerManager& Timers = GetWorldTimerManager();
+	if (Timers.IsTimerActive(RaiseTimer)) { return; }
+	constexpr float RaiseSeconds = 0.8f;
+	constexpr float LargestHeldRadius = 24.f;
+	// Binders and ledgers are read where they lie.
+	const bool bLiftable = MeshComponent->GetStaticMesh() && MeshComponent->Bounds.SphereRadius < LargestHeldRadius;
+	ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(User);
+	const float Seconds = Player && bLiftable ? Player->PlayHands(Anim, MeshComponent->GetStaticMesh(), this) : 0.f;
+	if (Seconds <= 0.f)
+	{
+		OnRaised();
+		return;
+	}
+	Reader = User;
+	RaiseAnim = Anim;
+	MeshComponent->SetVisibility(false);
+	Timers.SetTimer(RaiseTimer, this, &ABSItemActorBase::FinishRaise, FMath::Min(RaiseSeconds, Seconds), false);
+	Timers.SetTimer(PutBackTimer, this, &ABSItemActorBase::PutBack, Seconds, false);
+}
+
+void ABSItemActorBase::FinishRaise()
+{
+	// Hit, or doing something else by now: not read.
+	const ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(Reader.Get());
+	if (Player && Player->GetHandAction() == RaiseAnim) { OnRaised(); }
+}
+
+void ABSItemActorBase::PutBack()
+{
+	MeshComponent->SetVisibility(true);
+}
+
 bool ABSPickupActor::CanInteract_Implementation(APawn* InstigatorPawn) const
 {
 	return !bUsed && !ItemId.IsNone() && Super::CanInteract_Implementation(InstigatorPawn);
@@ -88,7 +123,8 @@ void ABSPickupActor::BeginInteract_Implementation(APawn* InstigatorPawn, const F
 		return;
 	}
 	bUsed = true;
-	const ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(InstigatorPawn);
+	ABSPlayerCharacter* Player = Cast<ABSPlayerCharacter>(InstigatorPawn);
+	if (Player) { Player->PlayHands(EBSPlayerAnim::Pickup, MeshComponent->GetStaticMesh(), this); }
 	if (ItemId == TEXT("Flashlight") && Player && Player->GetFlashlight()) { Player->GetFlashlight()->SetOwned(true); }
 	BSWorld::PlayCueAt(this, TEXT("Pickup"), GetActorLocation());
 	HidePickup();

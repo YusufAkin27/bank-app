@@ -143,6 +143,7 @@ private:
 	double NextNoiseTime = 0.0;
 	double NextCreakTime = 0.0;
 	bool bDragging = false;
+	bool bHandPushes = false;
 	bool bPeeking = false;
 	bool bReportedOpen = false;
 	bool bAIDriven = false;

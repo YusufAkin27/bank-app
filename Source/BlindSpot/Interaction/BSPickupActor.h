@@ -1,7 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/TimerHandle.h"
 #include "Interaction/BSInteractableActor.h"
+#include "Player/BSPlayerAnimInstance.h"
 #include "BSPickupActor.generated.h"
 
 class UBoxComponent;
@@ -28,10 +30,22 @@ public:
 
 protected:
 	virtual void OnUsedRestored() {}
+	/** The player lifts the thing to his eyes, then OnRaised follows; at once when there is no clip for it. */
+	void RaiseToEyes(APawn* User, EBSPlayerAnim Anim);
+	virtual void OnRaised() {}
 
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UStaticMeshComponent> MeshComponent;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UBoxComponent> QueryBox;
 	bool bUsed = false;
+
+private:
+	void FinishRaise();
+	void PutBack();
+
+	TWeakObjectPtr<APawn> Reader;
+	EBSPlayerAnim RaiseAnim = EBSPlayerAnim::None;
+	FTimerHandle RaiseTimer;
+	FTimerHandle PutBackTimer;
 };
 
 UCLASS()

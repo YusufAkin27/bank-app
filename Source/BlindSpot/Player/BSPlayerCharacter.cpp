@@ -8,11 +8,13 @@
 #include "Components/AudioComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Core/BSGameplayTags.h"
 #include "Core/BSProjectSettings.h"
 #include "Core/Logic/WadingModel.h"
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EnhancedInputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -47,6 +49,11 @@ namespace BSPlayerTuning
 	const FName UILock(TEXT("UI"));
 	const FName DeathLock(TEXT("Dead"));
 	const FName FlashlightItem(TEXT("Flashlight"));
+	/** Time for the left hand to reach and close. */
+	constexpr float GraspSeconds = 0.4f;
+	constexpr float HandFadeSeconds = 0.18f;
+	const FName BatteryItem(TEXT("Battery"));
+	const FName HeldSocket(TEXT("prop_l"));
 
 	/** Critically damped, frame-rate independent. */
 	float SmoothDamp(float Current, float Target, float& Velocity, float SmoothTime, float DeltaSeconds)
@@ -138,6 +145,14 @@ ABSPlayerCharacter::ABSPlayerCharacter(const FObjectInitializer& ObjectInitializ
 	ArmsMesh->SetOnlyOwnerSee(true);
 	ArmsMesh->SetCastShadow(false);
 	ArmsMesh->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
+
+	HeldMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeldMesh"));
+	HeldMesh->SetupAttachment(ArmsMesh, BSPlayerTuning::HeldSocket);
+	HeldMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	HeldMesh->SetOnlyOwnerSee(true);
+	HeldMesh->SetCastShadow(false);
+	HeldMesh->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
+	HeldMesh->SetVisibility(false);
 
 	Flashlight = CreateDefaultSubobject<UBSFlashlightComponent>(TEXT("Flashlight"));
 	Flashlight->SetupAttachment(Camera);
@@ -424,12 +439,17 @@ void ABSPlayerCharacter::InputUseEnd()
 
 void ABSPlayerCharacter::InputFlashlight()
 {
-	if (CanAct()) { Flashlight->Toggle(); }
+	if (!CanAct()) { return; }
+	const bool bWasOn = Flashlight->IsOn();
+	Flashlight->Toggle();
+	if (Flashlight->IsOn() != bWasOn) { PlayHands(EBSPlayerAnim::FlashlightToggle); }
 }
 
 void ABSPlayerCharacter::InputBattery()
 {
-	if (CanAct()) { Flashlight->ReloadBattery(); }
+	if (!CanAct() || !Flashlight->ReloadBattery(GetHandClipSeconds(EBSPlayerAnim::BatteryChange))) { return; }
+	const FBSItemRow* Row = UBSInventoryComponent::FindItem(BSPlayerTuning::BatteryItem);
+	PlayHands(EBSPlayerAnim::BatteryChange, Row ? Row->Mesh.LoadSynchronous() : nullptr);
 }
 
 void ABSPlayerCharacter::ReleaseHeldInput()
@@ -679,7 +699,8 @@ void ABSPlayerCharacter::UpdateHands(float DeltaSeconds)
 	Flashlight->SetHandMotion(Motion, FRotator(-7.f * WallProximity - 6.f * RunAlpha + GaitOutput.Vertical * 0.35f, GaitOutput.Lateral * 0.7f, 0.f));
 	ArmsMesh->SetRelativeLocation(FVector(-4.f - 9.f * WallProximity, 0.f, -StandEyeHeight) + HandSway * 0.5);
 
-	const bool bReaching = Interaction->IsDragging() || GetWorld()->GetTimeSeconds() < HandReachUntil;
+	UpdateHandAction(DeltaSeconds);
+	const bool bReaching = Interaction->IsDragging() || HandAction == EBSPlayerAnim::KeyUse || GetWorld()->GetTimeSeconds() < HandReachUntil;
 	FTransform Target;
 	const bool bHasTarget = bReaching && IsFree() && !Interaction->IsCarrying() && Interaction->GetHandTarget(Target)
 		&& FVector::DistSquared(Target.GetLocation(), Eye) < FMath::Square(100.0);
@@ -687,6 +708,62 @@ void ABSPlayerCharacter::UpdateHands(float DeltaSeconds)
 	Hands.LeftAlpha = FMath::FInterpTo(Hands.LeftAlpha, bHasTarget ? 1.f : 0.f, DeltaSeconds, bHasTarget ? 11.f : 7.f);
 	const bool bHoldsLight = Flashlight->IsOwned() && IsFree() && !Health.IsDead();
 	Hands.RightAlpha = FMath::FInterpTo(Hands.RightAlpha, bHoldsLight ? 1.f : 0.f, DeltaSeconds, 10.f);
+}
+
+float ABSPlayerCharacter::GetHandClipSeconds(EBSPlayerAnim Anim) const
+{
+	const UBSPlayerAnimInstance* Arms = Cast<UBSPlayerAnimInstance>(ArmsMesh->GetAnimInstance());
+	return Arms ? Arms->GetClipSeconds(Anim) : 0.f;
+}
+
+float ABSPlayerCharacter::PlayHands(EBSPlayerAnim Anim, UStaticMesh* Held, const AActor* TakenFrom)
+{
+	const float Seconds = GetHandClipSeconds(Anim);
+	if (Seconds <= 0.f || Health.IsDead()) { return 0.f; }
+
+	StopHands();
+	HandAction = Anim;
+	++HandSerial;
+	HandTime = 0.f;
+	HandSeconds = Seconds;
+	bHandsHeld = Anim == EBSPlayerAnim::DoorGrip || Anim == EBSPlayerAnim::DoorPush || Anim == EBSPlayerAnim::DrawerOpen;
+	// A sheet comes to the eyes: the hand must not stay at the place where it lay.
+	const bool bLifts = Anim == EBSPlayerAnim::PhotoInspect || Anim == EBSPlayerAnim::DocumentRead;
+	if (bLifts) { HandReachUntil = GetWorld()->GetTimeSeconds() + BSPlayerTuning::GraspSeconds; }
+	// VERIFY-UE58: DoesSocketExist is also true for a bone name.
+	if (Held && ArmsMesh->DoesSocketExist(BSPlayerTuning::HeldSocket))
+	{
+		HandClosesAt = TakenFrom ? FMath::Min(BSPlayerTuning::GraspSeconds, Seconds * 0.4f) : 0.f;
+		HeldFrom = TakenFrom ? TakenFrom->GetActorTransform() : FTransform::Identity;
+		HeldMesh->SetStaticMesh(Held);
+		HeldMesh->SetVisibility(true);
+	}
+	UpdateHandAction(0.f);
+	return Seconds;
+}
+
+void ABSPlayerCharacter::StopHands()
+{
+	HandAction = EBSPlayerAnim::None;
+	bHandsHeld = false;
+	HeldMesh->SetVisibility(false);
+}
+
+void ABSPlayerCharacter::UpdateHandAction(float DeltaSeconds)
+{
+	if (HandAction == EBSPlayerAnim::None) { return; }
+	const float Before = HandTime;
+	HandTime += DeltaSeconds;
+	if (HandTime < HandClosesAt && HeldMesh->IsVisible())
+	{
+		HeldMesh->SetWorldTransform(HeldFrom);
+	}
+	else if (Before <= HandClosesAt)
+	{
+		HeldMesh->SetRelativeTransform(FTransform::Identity);
+	}
+	// The pose fades out over the last frames of the clip.
+	if (!bHandsHeld && HandTime >= HandSeconds - BSPlayerTuning::HandFadeSeconds) { StopHands(); }
 }
 
 FBSPlayerAnimState ABSPlayerCharacter::MakeAnimState() const
@@ -706,6 +783,8 @@ FBSPlayerAnimState ABSPlayerCharacter::MakeAnimState() const
 	Out.LeanAlpha = LeanAlpha;
 	Out.BagAlpha = BagAlpha;
 	Out.ViewPitch = static_cast<float>(GetControlRotation().GetNormalized().Pitch);
+	Out.Action = HandAction;
+	Out.ActionSerial = HandSerial;
 	Out.bSeated = bSeated;
 	Out.bDead = Health.IsDead();
 	return Out;
@@ -832,8 +911,11 @@ void ABSPlayerCharacter::ApplyCreatureHit(float Damage, AActor* Source)
 	if (Health.IsDead())
 	{
 		DeathRollSign = static_cast<float>(Side);
+		StopHands();
 		Die(Source);
+		return;
 	}
+	PlayHands(EBSPlayerAnim::Recoil);
 }
 
 void ABSPlayerCharacter::Die(AActor* Source)
@@ -874,6 +956,7 @@ void ABSPlayerCharacter::SetFree(bool bFree)
 		SetActorRotation(FRotator(0.0, GetControlRotation().Yaw, 0.0));
 		return;
 	}
+	StopHands();
 	Movement->StopMovementImmediately();
 	Movement->DisableMovement();
 	bRunLatched = false;
@@ -906,7 +989,8 @@ void ABSPlayerCharacter::EnterHiding(ABSHidingSpot* Spot)
 	HideVia = FVector(Approach.GetLocation().X, Approach.GetLocation().Y, (HideEye.Z + Inside.Z) * 0.5);
 	SetFree(false);
 	OwnerBody->SetVisibility(false);
-	ArmsMesh->SetVisibility(false);
+	// He is seen climbing in only when there is a clip for it.
+	ArmsMesh->SetVisibility(PlayHands(EBSPlayerAnim::LockerHide) > 0.f);
 	Spot->Enter(this);
 }
 
@@ -915,6 +999,8 @@ void ABSPlayerCharacter::ExitHiding()
 	if (HidePhase != EHidePhase::Entering && HidePhase != EHidePhase::Hidden) { return; }
 	HidePhase = EHidePhase::Exiting;
 	HideTime = 0.f;
+	StopHands();
+	ArmsMesh->SetVisibility(false);
 	HideFrom = FTransform(GetControlRotation(), Camera->GetComponentLocation());
 	if (!HidingSpot)
 	{
@@ -971,7 +1057,12 @@ void ABSPlayerCharacter::UpdateHiding(float DeltaSeconds)
 			Rotation.Roll = 0.0;
 			MyController->SetControlRotation(Rotation);
 		}
-		if (HideTime >= HideDuration) { HidePhase = EHidePhase::Hidden; }
+		if (HideTime >= HideDuration)
+		{
+			HidePhase = EHidePhase::Hidden;
+			StopHands();
+			ArmsMesh->SetVisibility(false);
+		}
 	}
 	else
 	{

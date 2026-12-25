@@ -21,6 +21,8 @@ class UBSStaminaComponent;
 class UBSVitalsAudioComponent;
 class UCameraComponent;
 class USkeletalMeshComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
 struct FBSUserSettings;
 struct FInputActionValue;
 
@@ -101,6 +103,16 @@ public:
 	/** Tab: he looks down at the bag and the left hand reaches for it. */
 	void SetBagGesture(bool bActive) { bBagGesture = bActive; }
 
+	/**
+	 * Plays an arm clip once. Returns its length, 0 when the clip is missing; the hands are then posed by code as before.
+	 * Held appears in the left hand (bone prop_l). With TakenFrom it lies where that actor is until the hand has closed.
+	 * Grips on doors and drawers stay closed at the end until ReleaseHands.
+	 */
+	float PlayHands(EBSPlayerAnim Anim, UStaticMesh* Held = nullptr, const AActor* TakenFrom = nullptr);
+	void ReleaseHands() { bHandsHeld = false; }
+	void StopHands();
+	EBSPlayerAnim GetHandAction() const { return HandAction; }
+
 	/** Pose input for the body and arms, with live hand targets. */
 	UFUNCTION(BlueprintPure, Category = "Player") FBSPlayerAnimState MakeAnimState() const;
 
@@ -150,6 +162,8 @@ private:
 	void UpdateSeat();
 	void UpdateCamera(float DeltaSeconds);
 	void UpdateHands(float DeltaSeconds);
+	void UpdateHandAction(float DeltaSeconds);
+	float GetHandClipSeconds(EBSPlayerAnim Anim) const;
 	void UpdateFeedback(float DeltaSeconds);
 	void UpdateBehaviour(float DeltaSeconds);
 
@@ -174,6 +188,8 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<USkeletalMeshComponent> OwnerBody;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<USkeletalMeshComponent> HeadMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<USkeletalMeshComponent> ArmsMesh;
+	/** What the left hand holds during a clip. */
+	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UStaticMeshComponent> HeldMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UBSInteractionComponent> Interaction;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UBSInventoryComponent> Inventory;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UBSFlashlightComponent> Flashlight;
@@ -244,6 +260,14 @@ private:
 	// Hands
 	FBSHandIK Hands;
 	double HandReachUntil = 0.0;
+	EBSPlayerAnim HandAction = EBSPlayerAnim::None;
+	int32 HandSerial = 0;
+	float HandTime = 0.f;
+	float HandSeconds = 0.f;
+	bool bHandsHeld = false;
+	/** Until then the held thing lies at its place in the world. */
+	float HandClosesAt = 0.f;
+	FTransform HeldFrom;
 	FVector HandSway = FVector::ZeroVector;
 	float WallProximity = 0.f;
 

@@ -1,14 +1,84 @@
 #include "Player/BSPlayerAnimInstance.h"
 
 #include "Animation/AnimNodeBase.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/Skeleton.h"
+#include "BlindSpot.h"
 #include "BoneContainer.h"
 #include "BonePose.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Core/BSAnimClips.h"
 #include "Core/Logic/LimbSolver.h"
+#include "Player/BSFlashlightComponent.h"
 #include "Player/BSPlayerCharacter.h"
 
 namespace
 {
+	/** Which arms a clip moves. */
+	enum EBSArms : uint8 { BSArmLeft = 1, BSArmRight = 2, BSArmBoth = 3 };
+
+	struct FBSArmClip
+	{
+		EBSPlayerAnim Anim;
+		const TCHAR* Name;
+		uint8 Arms;
+		/** The torch goes where the clip takes it. In all other clips the hand stays on the beam while the torch is held. */
+		bool bMovesTorch;
+	};
+
+	const FBSArmClip GBSArmClips[] =
+	{
+		{ EBSPlayerAnim::Idle, TEXT("Idle"), BSArmBoth, false },
+		{ EBSPlayerAnim::Walk, TEXT("Walk"), BSArmBoth, false },
+		{ EBSPlayerAnim::Run, TEXT("Run"), BSArmBoth, false },
+		{ EBSPlayerAnim::FlashlightHold, TEXT("Flashlight_Hold"), BSArmRight, false },
+		{ EBSPlayerAnim::FlashlightToggle, TEXT("Flashlight_Toggle"), BSArmRight, false },
+		{ EBSPlayerAnim::BatteryChange, TEXT("Battery_Change"), BSArmBoth, true },
+		{ EBSPlayerAnim::DoorGrip, TEXT("Door_Grip"), BSArmLeft, false },
+		{ EBSPlayerAnim::DoorPush, TEXT("Door_Push"), BSArmLeft, false },
+		{ EBSPlayerAnim::DrawerOpen, TEXT("Drawer_Open"), BSArmLeft, false },
+		{ EBSPlayerAnim::KeyUse, TEXT("Key_Use"), BSArmLeft, false },
+		{ EBSPlayerAnim::Pickup, TEXT("Pickup"), BSArmLeft, false },
+		{ EBSPlayerAnim::PhotoInspect, TEXT("Photo_Inspect"), BSArmBoth, false },
+		{ EBSPlayerAnim::DocumentRead, TEXT("Document_Read"), BSArmBoth, false },
+		{ EBSPlayerAnim::LockerHide, TEXT("Locker_Hide"), BSArmBoth, true },
+		{ EBSPlayerAnim::Recoil, TEXT("Recoil"), BSArmBoth, false }
+	};
+
+	const FBSArmClip* BSFindArmClip(EBSPlayerAnim Anim)
+	{
+		for (const FBSArmClip& Entry : GBSArmClips)
+		{
+			if (Entry.Anim == Anim) { return &Entry; }
+		}
+		return nullptr;
+	}
+
+	constexpr float GBSActionFade = 0.18f;
+
+	/** Takes over the arms of a clip, from the collar bones to the finger tips. */
+	void BSBlendArms(FCompactPose& Pose, const FCompactPose& Clip, uint8 Arms, float Alpha)
+	{
+		const FBoneContainer& Bones = Pose.GetBoneContainer();
+		const int32 LeftRoot = Bones.GetPoseBoneIndexForBoneName(TEXT("clavicle_l"));
+		const int32 RightRoot = Bones.GetPoseBoneIndexForBoneName(TEXT("clavicle_r"));
+		TArray<uint8, TInlineAllocator<160>> SideOf;
+		SideOf.SetNumZeroed(Pose.GetNumBones());
+		// Parents come before their children.
+		for (const FCompactPoseBoneIndex Bone : Pose.ForEachBoneIndex())
+		{
+			const int32 MeshIndex = Bones.MakeMeshPoseIndex(Bone).GetInt();
+			const FCompactPoseBoneIndex Parent = Bones.GetParentBoneIndex(Bone);
+			uint8& Side = SideOf[Bone.GetInt()];
+			Side = MeshIndex == LeftRoot ? BSArmLeft : (MeshIndex == RightRoot ? BSArmRight : (Parent.IsValid() ? SideOf[Parent.GetInt()] : 0));
+			if (Side & Arms)
+			{
+				const FTransform Before = Pose[Bone];
+				Pose[Bone].Blend(Before, Clip[Bone], Alpha);
+			}
+		}
+	}
+
 	BSLogic::Vec3 BSToLogic(const FVector& V) { return { V.X, V.Y, V.Z }; }
 	FVector BSFromLogic(const BSLogic::Vec3& V) { return FVector(V.X, V.Y, V.Z); }
 
@@ -150,6 +220,24 @@ namespace
 		}
 	}
 
+	/** Moves the hand of the hold clip so that the torch in prop_r lies on the beam. */
+	void BSHoldTorch(FBSPoseEditor& Editor, const FTransform& Grip, const FTransform& TorchInProp, float Alpha)
+	{
+		const FCompactPoseBoneIndex Upper = Editor.Find(TEXT("upperarm_r"));
+		const FCompactPoseBoneIndex Lower = Editor.Find(TEXT("lowerarm_r"));
+		const FCompactPoseBoneIndex Hand = Editor.Find(TEXT("hand_r"));
+		const FCompactPoseBoneIndex Prop = Editor.Find(TEXT("prop_r"));
+		if (!Upper.IsValid() || !Lower.IsValid() || !Hand.IsValid() || !Prop.IsValid()) { return; }
+
+		const FTransform HandNow = Editor.Component(Hand);
+		const FTransform PropInHand = Editor.Component(Prop).GetRelativeTransform(HandNow);
+		FTransform Goal = PropInHand.Inverse() * (TorchInProp.Inverse() * Grip);
+		// The elbow keeps to the side where the clip has it.
+		const FVector Pole = Editor.Location(Lower) - (Editor.Location(Upper) + HandNow.GetLocation()) * 0.5;
+		Editor.SolveLimb(TEXT("upperarm_r"), TEXT("lowerarm_r"), TEXT("hand_r"), Goal.GetLocation(), Pole, Alpha);
+		Editor.SetRotation(Hand, FQuat::Slerp(HandNow.GetRotation(), Goal.GetRotation(), Alpha));
+	}
+
 	void BSPoseRightHand(FBSPoseEditor& Editor, const FTransform& Grip, float Alpha)
 	{
 		const FCompactPoseBoneIndex Hand = Editor.Find(TEXT("hand_r"));
@@ -180,6 +268,39 @@ void FBSPlayerAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaSec
 	State = Source->State;
 	const USkeletalMeshComponent* Mesh = InAnimInstance->GetSkelMeshComponent();
 	ComponentToWorld = Mesh ? Mesh->GetComponentTransform() : FTransform::Identity;
+	for (const TPair<EBSPlayerAnim, TObjectPtr<UAnimSequence>>& Pair : Source->Clips) { Clips[static_cast<int32>(Pair.Key)] = Pair.Value; }
+}
+
+void FBSPlayerAnimProxy::Update(float DeltaSeconds)
+{
+	LoopTime += DeltaSeconds;
+	if (State.ActionSerial != SeenSerial)
+	{
+		SeenSerial = State.ActionSerial;
+		if (const UAnimSequence* Clip = FindClip(State.Action))
+		{
+			if (Layers.Num() >= 3) { Layers.RemoveAt(0); }
+			FLayer Next;
+			Next.Anim = State.Action;
+			Next.Clip = Clip;
+			Next.Serial = SeenSerial;
+			Layers.Add(Next);
+		}
+	}
+	for (int32 Index = Layers.Num() - 1; Index >= 0; --Index)
+	{
+		FLayer& Layer = Layers[Index];
+		const bool bOn = Layer.Serial == State.ActionSerial && State.Action == Layer.Anim;
+		Layer.Time = FMath::Min(Layer.Time + DeltaSeconds, Layer.Clip->GetPlayLength());
+		Layer.Alpha = FMath::FInterpConstantTo(Layer.Alpha, bOn ? 1.f : 0.f, DeltaSeconds, 1.f / GBSActionFade);
+		if (!bOn && Layer.Alpha <= 0.f) { Layers.RemoveAt(Index); }
+	}
+}
+
+bool FBSPlayerAnimProxy::GetTorchInProp(FTransform& OutTransform) const
+{
+	OutTransform = TorchInProp;
+	return bTorchKnown;
 }
 
 bool FBSPlayerAnimProxy::Evaluate(FPoseContext& Output)
@@ -242,11 +363,60 @@ bool FBSPlayerAnimProxy::Evaluate(FPoseContext& Output)
 		Editor.SolveLimb(Upper, Lower, Hand, Rest, ElbowPole);
 	}
 
+	// Arms of the clips that exist.
+	const auto Overlay = [&Output](const UAnimSequence* Clip, float Time, bool bLoop, uint8 Arms, float Alpha)
+	{
+		if (!Clip || Alpha <= 0.001f) { return; }
+		FPoseContext ClipPose(Output);
+		BSAnimClips::Sample(*Clip, Time, bLoop, ClipPose);
+		BSBlendArms(Output.Pose, ClipPose.Pose, Arms, Alpha);
+	};
+	const auto Looped = [this, &Overlay](EBSPlayerAnim Anim, float Phase, uint8 Arms, float Alpha)
+	{
+		const UAnimSequence* Clip = FindClip(Anim);
+		const float Length = Clip ? Clip->GetPlayLength() : 0.f;
+		// A negative phase means: runs by itself.
+		Overlay(Clip, Phase < 0.f ? (Length > 0.f ? FMath::Fmod(LoopTime, Length) : 0.f) : Phase * Length, true, Arms, Alpha);
+	};
+	if (!State.bSeated && !State.bDead)
+	{
+		const float Phase = FMath::Frac(State.LeftFootCycle);
+		// Without a walk clip the coded swing stays visible.
+		Looped(EBSPlayerAnim::Idle, -1.f, BSArmBoth, FindClip(EBSPlayerAnim::Walk) ? 1.f : 1.f - State.StrideWeight);
+		Looped(EBSPlayerAnim::Walk, Phase, BSArmBoth, State.StrideWeight);
+		Looped(EBSPlayerAnim::Run, Phase, BSArmBoth, State.StrideWeight * State.RunAlpha);
+	}
+	const UAnimSequence* Hold = FindClip(EBSPlayerAnim::FlashlightHold);
+	if (Hold && !bTorchKnown)
+	{
+		// In the first frame of the hold clip the torch points straight ahead; that gives its place in the bone, whatever the axes of the bone are.
+		FPoseContext First(Output);
+		BSAnimClips::Sample(*Hold, 0.0, true, First);
+		const FBSPoseEditor FirstEditor(First.Pose);
+		const FCompactPoseBoneIndex Prop = FirstEditor.Find(TEXT("prop_r"));
+		if (Prop.IsValid())
+		{
+			TorchInProp = FTransform(FirstEditor.Component(Prop).GetRotation().Inverse() * FRotationMatrix::MakeFromXZ(GBSForward, GBSUp).ToQuat());
+			bTorchKnown = true;
+		}
+	}
+	const bool bHoldClip = Hold && bTorchKnown;
+	if (bHoldClip) { Looped(EBSPlayerAnim::FlashlightHold, -1.f, BSArmRight, State.Hands.RightAlpha); }
+
 	// The left hand reaches down to the messenger bag on the left hip.
 	if (State.BagAlpha > 0.01f && Pelvis.IsValid())
 	{
 		const FVector Bag = Editor.Location(Pelvis) + GBSLeft * 24.0 + GBSForward * 14.0 + GBSUp * 2.0;
 		Editor.SolveLimb(TEXT("upperarm_l"), TEXT("lowerarm_l"), TEXT("hand_l"), Bag, -GBSForward + GBSLeft * 0.6, State.BagAlpha);
+	}
+
+	float TorchOnBeam = 1.f;
+	for (const FLayer& Layer : Layers)
+	{
+		const FBSArmClip* Info = BSFindArmClip(Layer.Anim);
+		const float Alpha = FMath::SmoothStep(0.f, 1.f, Layer.Alpha);
+		Overlay(Layer.Clip, Layer.Time, false, Info ? Info->Arms : 0, Alpha);
+		if (Info && Info->bMovesTorch) { TorchOnBeam *= 1.f - Alpha; }
 	}
 
 	if (!State.bDead)
@@ -256,13 +426,18 @@ bool FBSPlayerAnimProxy::Evaluate(FPoseContext& Output)
 			const FTransform Target = State.Hands.LeftTarget.GetRelativeTransform(ComponentToWorld);
 			Editor.SolveLimb(TEXT("upperarm_l"), TEXT("lowerarm_l"), TEXT("hand_l"), Target.GetLocation(), -GBSUp + GBSLeft * 0.6 - GBSForward * 0.3, State.Hands.LeftAlpha);
 		}
-		if (State.Hands.RightAlpha > 0.01f)
+		const float RightAlpha = State.Hands.RightAlpha * (bHoldClip ? TorchOnBeam : 1.f);
+		if (RightAlpha > 0.01f && bHoldClip)
+		{
+			BSHoldTorch(Editor, State.Hands.RightTarget.GetRelativeTransform(ComponentToWorld), TorchInProp, RightAlpha);
+		}
+		else if (RightAlpha > 0.01f)
 		{
 			const FTransform Grip = State.Hands.RightTarget.GetRelativeTransform(ComponentToWorld);
 			// One palm length back along the hand direction used in BSPoseRightHand.
 			const FVector Wrist = Grip.GetLocation() + Grip.GetRotation().RotateVector(FVector(-4.5, 7.2, -1.0));
-			Editor.SolveLimb(TEXT("upperarm_r"), TEXT("lowerarm_r"), TEXT("hand_r"), Wrist, -GBSUp - GBSLeft * 0.55 - GBSForward * 0.25, State.Hands.RightAlpha);
-			BSPoseRightHand(Editor, Grip, State.Hands.RightAlpha);
+			Editor.SolveLimb(TEXT("upperarm_r"), TEXT("lowerarm_r"), TEXT("hand_r"), Wrist, -GBSUp - GBSLeft * 0.55 - GBSForward * 0.25, RightAlpha);
+			BSPoseRightHand(Editor, Grip, RightAlpha);
 		}
 	}
 
@@ -273,6 +448,44 @@ bool FBSPlayerAnimProxy::Evaluate(FPoseContext& Output)
 FAnimInstanceProxy* UBSPlayerAnimInstance::CreateAnimInstanceProxy()
 {
 	return new FBSPlayerAnimProxy(this);
+}
+
+void UBSPlayerAnimInstance::NativeInitializeAnimation()
+{
+	Super::NativeInitializeAnimation();
+	RootMotionMode = ERootMotionMode::IgnoreRootMotion;
+	if (!Clips.IsEmpty() || !CurrentSkeleton) { return; }
+	FString Missing;
+	for (const FBSArmClip& Entry : GBSArmClips)
+	{
+		if (UAnimSequence* Clip = BSAnimClips::Load(TEXT("/Game/BlindSpot/Characters/Player"), FString::Printf(TEXT("A_Ply_%s"), Entry.Name), CurrentSkeleton))
+		{
+			Clips.Add(Entry.Anim, Clip);
+		}
+		else
+		{
+			Missing += FString::Printf(TEXT(" %s"), Entry.Name);
+		}
+	}
+	if (!Missing.IsEmpty()) { UE_LOG(LogBlindSpot, Log, TEXT("Arm clips without a file, posed by code:%s"), *Missing); }
+}
+
+float UBSPlayerAnimInstance::GetClipSeconds(EBSPlayerAnim Anim) const
+{
+	const TObjectPtr<UAnimSequence>* Clip = Clips.Find(Anim);
+	return Clip && *Clip ? (*Clip)->GetPlayLength() : 0.f;
+}
+
+void UBSPlayerAnimInstance::NativePostEvaluateAnimation()
+{
+	Super::NativePostEvaluateAnimation();
+	FTransform TorchInProp;
+	const ABSPlayerCharacter* Player = bTorchPlaced ? nullptr : Cast<ABSPlayerCharacter>(TryGetPawnOwner());
+	if (Player && GetSkelMeshComponent() == Player->GetArmsMesh() && GetProxyOnGameThread<FBSPlayerAnimProxy>().GetTorchInProp(TorchInProp))
+	{
+		bTorchPlaced = true;
+		Player->GetFlashlight()->HoldInHand(Player->GetArmsMesh(), TEXT("prop_r"), TorchInProp);
+	}
 }
 
 void UBSPlayerAnimInstance::GatherState()

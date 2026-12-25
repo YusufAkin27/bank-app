@@ -67,6 +67,17 @@ static void Stamina()
 	CHECK(Hit.CanRun() && Hit.GetStamina01() == 1.f);
 }
 
+static void BeamColour()
+{
+	// Defaults of UBSFlashlightComponent. 50 mired is a clear change of warmth; the old torch (4300 -> 2300 K) made about 130.
+	BatteryModel M;
+	const float Full = M.GetTemperature(3200.f, 2000.f);
+	M.SetCharge(0.0001f);
+	const float Dying = M.GetTemperature(3200.f, 2000.f);
+	std::printf("  torch %.0f K -> %.0f K, %.0f mired\n", Full, Dying, 1e6f / Dying - 1e6f / Full);
+	CHECK(Full == 3200.f && 1e6f / Dying - 1e6f / Full > 100.f);
+}
+
 static void Battery()
 {
 	const float Dt = 1.f / 60.f;
@@ -386,7 +397,7 @@ static void Exposure()
 
 int main()
 {
-	Stamina(); Battery(); HeadBob(); Stairs(); LookBack(); Health(); Wading(); Limbs(); Exposure();
+	Stamina(); Battery(); BeamColour(); HeadBob(); Stairs(); LookBack(); Health(); Wading(); Limbs(); Exposure();
 	std::printf("player logic: %d checks, %d failures\n", Checks, Failures);
 	return Failures ? 1 : 0;
 }

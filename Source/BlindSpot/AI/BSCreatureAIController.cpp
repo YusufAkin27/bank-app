@@ -40,7 +40,17 @@ namespace
 	constexpr float GStrikeDamage = 55.f;
 	constexpr float GInspectLookSeconds = 1.7f;
 	constexpr float GInspectSeconds = 3.2f;
+	/** The same moments of the clip that looks under a bed. */
+	constexpr float GUnderBedLookSeconds = 2.6f;
+	constexpr float GUnderBedSeconds = 6.f;
 	constexpr float GDoorTimeout = 3.5f;
+	/** Open_Door: the handle goes down, and the leaf has followed the hand. */
+	constexpr float GDoorHandleSeconds = 1.5f;
+	constexpr float GDoorPassSeconds = 2.9f;
+	/** Where it stops for that: with the radius of the sweep and the braking about 86 cm before the leaf, as in the clip. */
+	constexpr float GDoorReach = 72.f;
+	/** How often it goes down on hands and feet to stalk. */
+	constexpr float GCrawlChance = 0.35f;
 	constexpr float GSpotRadius = 900.f;
 
 	EBSCreatureState ToState(ECreature State) { return static_cast<EBSCreatureState>(static_cast<uint8>(State)); }
@@ -346,7 +356,7 @@ BSLogic::BrainSenses ABSCreatureAIController::GatherSenses(float Dt)
 	}
 	In.bArrived = bArrived || !bHasGoal;
 	In.bPathFailed = bPathFailed;
-	In.bAttackFinished = Brain.GetState() == ECreature::Attack && Brain.GetStateSeconds() >= GAttackSeconds;
+	In.bAttackFinished = Brain.GetState() == ECreature::Attack && Brain.GetStateSeconds() >= GAttackSeconds && Creature->GetAction() != EBSCreatureAnim::Grab;
 	In.bSpotChosen = ChosenSpot.IsValid();
 	In.bInspectionFinished = bInspectionFinished;
 	return In;
@@ -407,10 +417,15 @@ void ABSCreatureAIController::EnterState(ECreature NewState)
 	DoorWait = 0.f;
 	StuckSeconds = 0.f;
 	bListenAtDoor = false;
+	bReached = false;
+	bListened = false;
 	StuckAnchor = Creature->GetActorLocation();
+	const bool bWasLow = Creature->IsLow();
 	if (!Creature->IsPosed())
 	{
 		Creature->SetAnimOverride(EBSCreatureAnim::Auto);
+		Creature->StopAction();
+		Creature->SetLow(false);
 	}
 	Creature->ClearHeadLook();
 	if (NewState != ECreature::InspectHidingSpot)
@@ -422,6 +437,11 @@ void ABSCreatureAIController::EnterState(ECreature NewState)
 	if (NewState != ECreature::Attack)
 	{
 		OpenedSpot = nullptr;
+	}
+	// The hurried states rise in the first stride instead.
+	if (bWasLow && (NewState == ECreature::Idle || NewState == ECreature::Patrol || NewState == ECreature::Observe || NewState == ECreature::Search))
+	{
+		PauseLeft = Creature->PlayAction(EBSCreatureAnim::StandUp);
 	}
 
 	switch (NewState)
@@ -437,15 +457,16 @@ void ABSCreatureAIController::EnterState(ECreature NewState)
 		GoTo(LastKnown, 90.f);
 		break;
 	case ECreature::Stalk:
-	{
 		Creature->SetGait(EBSCreatureGait::Slow);
-		FVector Cover;
-		if (FindUnseenPoint(LastKnown, 500.f, 1100.f, Cover))
+		if (FMath::FRand() < GCrawlChance && Creature->SetLow(true))
 		{
-			GoTo(Cover, 60.f);
+			PauseLeft = Creature->GetClipSeconds(EBSCreatureAnim::Crouch);
+		}
+		else
+		{
+			GoToCover();
 		}
 		break;
-	}
 	case ECreature::Search:
 		Creature->SetGait(EBSCreatureGait::Walk);
 		SearchVisited = 0;
@@ -460,6 +481,11 @@ void ABSCreatureAIController::EnterState(ECreature NewState)
 	case ECreature::Attack:
 		bStrikeResolved = false;
 		FaceLocation(LastKnown);
+		// Out of a hiding place he is pulled, not struck.
+		if (OpenedSpot.IsValid())
+		{
+			Creature->PlayAction(EBSCreatureAnim::Grab);
+		}
 		Creature->PlayVoice(TEXT("Wit_Attack"));
 		break;
 	case ECreature::InspectHidingSpot:
@@ -471,32 +497,14 @@ void ABSCreatureAIController::EnterState(ECreature NewState)
 		}
 		break;
 	case ECreature::Retreat:
-	{
 		Creature->SetGait(EBSCreatureGait::Fast);
-		FVector Away;
-		UBSSceneIndex* Index = UBSSceneIndex::Get(this);
-		bool bGoing = false;
-		// Prefer the exits the level designer has marked.
-		TArray<AActor*> Exits = Index ? Index->FindAll(TEXT("Mark_Retreat")) : TArray<AActor*>();
-		Exits.Sort([Here = Creature->GetActorLocation()](const AActor& A, const AActor& B)
+		// Watched: it first withdraws backwards, facing the one who looks.
+		PauseLeft = !bWasLow && Creature->IsVisibleToPlayer() ? Creature->PlayAction(EBSCreatureAnim::Disappear) : 0.f;
+		if (PauseLeft <= 0.f)
 		{
-			return FVector::DistSquared(A.GetActorLocation(), Here) < FVector::DistSquared(B.GetActorLocation(), Here);
-		});
-		for (const AActor* Exit : Exits)
-		{
-			if (!UBSSceneIndex::IsFigureVisibleToPlayer(GetWorld(), Exit->GetActorLocation(), ABSCreatureCharacter::BodyHeight, Creature)
-				&& GoTo(Exit->GetActorLocation(), 80.f))
-			{
-				bGoing = true;
-				break;
-			}
-		}
-		if (!bGoing && FindUnseenPoint(Creature->GetActorLocation(), 400.f, 2500.f, Away))
-		{
-			GoTo(Away, 80.f);
+			LeaveScene();
 		}
 		break;
-	}
 	case ECreature::Disappear:
 		if (!Creature->IsPosed())
 		{
@@ -509,6 +517,42 @@ void ABSCreatureAIController::EnterState(ECreature NewState)
 	}
 }
 
+void ABSCreatureAIController::LeaveScene()
+{
+	const ABSCreatureCharacter* Creature = GetCreature();
+	FVector Away;
+	UBSSceneIndex* Index = UBSSceneIndex::Get(this);
+	bool bGoing = false;
+	// Prefer the exits the level designer has marked.
+	TArray<AActor*> Exits = Index ? Index->FindAll(TEXT("Mark_Retreat")) : TArray<AActor*>();
+	Exits.Sort([Here = Creature->GetActorLocation()](const AActor& A, const AActor& B)
+	{
+		return FVector::DistSquared(A.GetActorLocation(), Here) < FVector::DistSquared(B.GetActorLocation(), Here);
+	});
+	for (const AActor* Exit : Exits)
+	{
+		if (!UBSSceneIndex::IsFigureVisibleToPlayer(GetWorld(), Exit->GetActorLocation(), ABSCreatureCharacter::BodyHeight, Creature)
+			&& GoTo(Exit->GetActorLocation(), 80.f))
+		{
+			bGoing = true;
+			break;
+		}
+	}
+	if (!bGoing && FindUnseenPoint(Creature->GetActorLocation(), 400.f, 2500.f, Away))
+	{
+		GoTo(Away, 80.f);
+	}
+}
+
+void ABSCreatureAIController::GoToCover()
+{
+	FVector Cover;
+	if (FindUnseenPoint(LastKnown, 500.f, 1100.f, Cover))
+	{
+		GoTo(Cover, 60.f);
+	}
+}
+
 void ABSCreatureAIController::RunState(ECreature State, float Dt)
 {
 	ABSCreatureCharacter* Creature = GetCreature();
@@ -518,6 +562,11 @@ void ABSCreatureAIController::RunState(ECreature State, float Dt)
 		if (Brain.GetFlavor() == ECreatureFlavor::ListenStill && LastNoiseTime > 0.f && Now() - LastNoiseTime < 12.f)
 		{
 			Creature->SetHeadLook(LastNoise);
+			if (ListenedToNoise != LastNoiseTime && !Creature->IsActing())
+			{
+				ListenedToNoise = LastNoiseTime;
+				Creature->PlayAction(EBSCreatureAnim::Listen);
+			}
 		}
 		break;
 	case ECreature::Patrol:
@@ -526,6 +575,11 @@ void ABSCreatureAIController::RunState(ECreature State, float Dt)
 	case ECreature::Observe:
 		Creature->SetHeadLook(LastKnown);
 		FaceLocation(LastKnown);
+		if (!bReached && !Creature->IsActing() && FVector::DistSquared2D(LastKnown, Creature->GetActorLocation()) < FMath::Square(320.0))
+		{
+			bReached = true;
+			Creature->PlayAction(EBSCreatureAnim::Reach);
+		}
 		break;
 	case ECreature::Investigate:
 		// The lead may have been refreshed by a newer noise.
@@ -534,13 +588,14 @@ void ABSCreatureAIController::RunState(ECreature State, float Dt)
 			GoTo(LastKnown, 90.f);
 		}
 		Creature->SetHeadLook(LastKnown);
+		if (bArrived && !bListened)
+		{
+			bListened = true;
+			Creature->PlayAction(EBSCreatureAnim::Listen);
+		}
 		break;
 	case ECreature::Stalk:
-		Creature->SetHeadLook(LastKnown);
-		if (bArrived || bPathFailed)
-		{
-			FaceLocation(LastKnown);
-		}
+		RunStalk(Dt);
 		break;
 	case ECreature::Search:
 		RunSearch(Dt);
@@ -555,6 +610,15 @@ void ABSCreatureAIController::RunState(ECreature State, float Dt)
 		RunInspect(Dt);
 		break;
 	case ECreature::Retreat:
+		if (PauseLeft > 0.f)
+		{
+			PauseLeft -= Dt;
+			if (PauseLeft <= 0.f)
+			{
+				LeaveScene();
+			}
+			break;
+		}
 		if (bPathFailed || (!bHasGoal && Brain.GetStateSeconds() > 1.f))
 		{
 			FVector Away;
@@ -566,6 +630,25 @@ void ABSCreatureAIController::RunState(ECreature State, float Dt)
 		break;
 	default:
 		break;
+	}
+}
+
+void ABSCreatureAIController::RunStalk(float Dt)
+{
+	GetCreature()->SetHeadLook(LastKnown);
+	if (PauseLeft > 0.f)
+	{
+		// Going down first.
+		PauseLeft -= Dt;
+		if (PauseLeft <= 0.f)
+		{
+			GoToCover();
+		}
+		return;
+	}
+	if (bArrived || bPathFailed)
+	{
+		FaceLocation(LastKnown);
 	}
 }
 
@@ -585,7 +668,7 @@ void ABSCreatureAIController::RunPatrol(float Dt)
 	{
 		// It reached the door it chose: a while of breathing, then on.
 		bListenAtDoor = false;
-		PauseLeft = bArrived ? FMath::FRandRange(4.f, 8.f) : 0.5f;
+		PauseLeft = bArrived ? FMath::Max(FMath::FRandRange(4.f, 8.f), Creature->PlayAction(EBSCreatureAnim::Listen)) : 0.5f;
 		return;
 	}
 	const TArray<ABSPatrolPoint*> Route = ABSPatrolPoint::GetRoute(GetWorld(), Creature->Route);
@@ -697,6 +780,12 @@ void ABSCreatureAIController::RunSearch(float Dt)
 		// Arrived: stand, listen, sway the head.
 		bHasGoal = false;
 		++SearchVisited;
+		constexpr EBSCreatureAnim Looks[] = { EBSCreatureAnim::Listen, EBSCreatureAnim::LookDown, EBSCreatureAnim::LookUp };
+		PauseLeft = FMath::FRand() < 0.6f ? Creature->PlayAction(Looks[FMath::RandRange(0, 2)]) : 0.f;
+		if (PauseLeft > 0.f)
+		{
+			return;
+		}
 		PauseLeft = FMath::FRandRange(1.4f, 3.f);
 		const FVector2D Look = FMath::RandPointInCircle(400.f);
 		Creature->SetHeadLook(Creature->GetActorLocation() + FVector(Look.X, Look.Y, 40.0));
@@ -815,6 +904,10 @@ void ABSCreatureAIController::RunAttack()
 	if (bNear && bInFront && HasClearView(*Player))
 	{
 		Player->ApplyCreatureHit(GStrikeDamage, Creature);
+		if (Player->GetHealth() <= 0.f && Creature->GetAction() != EBSCreatureAnim::Grab)
+		{
+			Creature->PlayAction(EBSCreatureAnim::Grab);
+		}
 	}
 }
 
@@ -830,16 +923,18 @@ void ABSCreatureAIController::RunInspect(float Dt)
 	{
 		return;
 	}
+	const bool bUnderBed = ChosenSpot->HidingType == EBSHidingType::UnderBed && Creature->HasClip(EBSCreatureAnim::SearchUnderBed);
+	const float LookSeconds = bUnderBed ? GUnderBedLookSeconds : GInspectLookSeconds;
 	if (InspectSeconds <= 0.f)
 	{
 		Halt();
-		Creature->SetAnimOverride(EBSCreatureAnim::InspectLocker);
+		Creature->SetAnimOverride(bUnderBed ? EBSCreatureAnim::SearchUnderBed : EBSCreatureAnim::InspectLocker);
 		Creature->PlayVoice(TEXT("Wit_Joint"));
 	}
 	const float Before = InspectSeconds;
 	InspectSeconds += Dt;
 	FaceLocation(ChosenSpot->GetActorLocation());
-	if (Before < GInspectLookSeconds && InspectSeconds >= GInspectLookSeconds)
+	if (Before < LookSeconds && InspectSeconds >= LookSeconds)
 	{
 		// Now it looks inside; this is the first moment it learns whether somebody is there.
 		ABSPlayerCharacter* Player = GetPlayer();
@@ -857,7 +952,7 @@ void ABSCreatureAIController::RunInspect(float Dt)
 			return;
 		}
 	}
-	if (InspectSeconds >= GInspectSeconds)
+	if (InspectSeconds >= (bUnderBed ? GUnderBedSeconds : GInspectSeconds))
 	{
 		Creature->SetAnimOverride(EBSCreatureAnim::Auto);
 		bInspectionFinished = true;
@@ -934,9 +1029,18 @@ void ABSCreatureAIController::FaceLocation(const FVector& Location)
 	{
 		return;
 	}
+	const bool bAttacking = Brain.GetState() == ECreature::Attack;
+	if (!bAttacking && Creature->GetAnimOverride() == EBSCreatureAnim::Auto)
+	{
+		// A clip that is running owns the body; a wide turn is a clip of its own.
+		if (Creature->IsActing() || Creature->TurnTo(static_cast<float>(Delta.Rotation().Yaw)))
+		{
+			return;
+		}
+	}
 	// Called every think; the turn is slow and even.
 	const float Dt = ThinkInterval();
-	const float Speed = Brain.GetState() == ECreature::Attack ? 420.f : 95.f;
+	const float Speed = bAttacking ? 420.f : 95.f;
 	FRotator Rotation = Creature->GetActorRotation();
 	const double Step = static_cast<double>(Speed * Dt);
 	Rotation.Yaw += FMath::Clamp(FMath::FindDeltaAngleDegrees(Rotation.Yaw, Delta.Rotation().Yaw), -Step, Step);
@@ -956,18 +1060,26 @@ void ABSCreatureAIController::UpdateDoors(float Dt)
 	}
 	if (WaitingDoor.IsValid())
 	{
-		if (WaitingDoor->GetOpenAngle() > 60.f)
+		if (WaitingDoor->GetOpenAngle() > 60.f && (!Creature->IsActing() || DoorWait >= GDoorPassSeconds))
 		{
 			WaitingDoor = nullptr;
 			GoTo(Goal, 80.f);
 			return;
 		}
 		DoorWait += Dt;
-		if (DoorWait > GDoorTimeout)
+		bool bRefused = DoorWait > DoorHandleTime + GDoorTimeout;
+		if (!bDoorAsked && DoorWait >= DoorHandleTime)
+		{
+			bDoorAsked = true;
+			// The door rattles its own handle when it refuses.
+			bRefused = !WaitingDoor->AIRequestOpen();
+		}
+		if (bRefused)
 		{
 			// Locked or jammed: give up on it for a while.
 			BlockedDoors.Add(WaitingDoor, 20.f);
 			WaitingDoor = nullptr;
+			Creature->StopAction();
 			StopMovement();
 			bPathFailed = true;
 		}
@@ -991,8 +1103,23 @@ void ABSCreatureAIController::UpdateDoors(float Dt)
 		{
 			continue;
 		}
+		// In a hurry or on the floor it just pushes through.
+		const bool bByHand = !bRunning && !Creature->IsLow() && Creature->HasClip(EBSCreatureAnim::OpenDoor);
+		if (bByHand && Hit.Distance > GDoorReach)
+		{
+			// Walks up to the handle first.
+			continue;
+		}
 		DoorWait = 0.f;
-		if (Door->AIRequestOpen())
+		bDoorAsked = !bByHand || Creature->PlayAction(EBSCreatureAnim::OpenDoor) <= 0.f;
+		DoorHandleTime = bDoorAsked ? 0.f : GDoorHandleSeconds;
+		if (!bDoorAsked)
+		{
+			// Stands at the leaf; GoTo continues when it is open.
+			StopMovement();
+			WaitingDoor = Door;
+		}
+		else if (Door->AIRequestOpen())
 		{
 			WaitingDoor = Door;
 		}

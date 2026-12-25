@@ -32,7 +32,9 @@ namespace
 
 ABSCreatureCharacter::ABSCreatureCharacter()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	// Only while an action plays.
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 	AIControllerClass = ABSCreatureAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 	bUseControllerRotationYaw = false;
@@ -142,6 +144,8 @@ void ABSCreatureCharacter::SetPresenceMode(EBSCreaturePresence Mode)
 		return;
 	}
 	Presence = Mode;
+	StopAction();
+	bLow = false;
 
 	const bool bSolid = Mode == EBSCreaturePresence::Present;
 	SetActorHiddenInGame(Mode == EBSCreaturePresence::Hidden);
@@ -247,6 +251,98 @@ bool ABSCreatureCharacter::Emerge(const FTransform& Floor)
 	MovePosed(Floor);
 	SetPresenceMode(EBSCreaturePresence::Present);
 	return true;
+}
+
+UBSCreatureAnimInstance* ABSCreatureCharacter::GetClips() const
+{
+	return Cast<UBSCreatureAnimInstance>(GetMesh()->GetAnimInstance());
+}
+
+float ABSCreatureCharacter::GetClipSeconds(EBSCreatureAnim Anim) const
+{
+	const UBSCreatureAnimInstance* Clips = GetClips();
+	return Clips ? Clips->GetClipSeconds(Anim) : 0.f;
+}
+
+float ABSCreatureCharacter::PlayAction(EBSCreatureAnim Anim)
+{
+	const float Seconds = GetClipSeconds(Anim);
+	if (Seconds <= 0.f || Presence == EBSCreaturePresence::Hidden)
+	{
+		return 0.f;
+	}
+	Action = Anim;
+	ActionMotion = Anim == EBSCreatureAnim::OpenDoor ? BSLogic::EActionMotion::OpenDoor
+		: (Anim == EBSCreatureAnim::Disappear ? BSLogic::EActionMotion::Disappear : BSLogic::EActionMotion::None);
+	ActionYaw = 0.f;
+	ActionTime = 0.f;
+	ActionSeconds = Seconds;
+	++ActionSerial;
+	SetActorTickEnabled(true);
+	return Seconds;
+}
+
+void ABSCreatureCharacter::StopAction()
+{
+	Action = EBSCreatureAnim::Auto;
+	ActionMotion = BSLogic::EActionMotion::None;
+	SetActorTickEnabled(false);
+}
+
+bool ABSCreatureCharacter::TurnTo(float Yaw)
+{
+	const float Delta = static_cast<float>(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw, static_cast<double>(Yaw)));
+	const BSLogic::EActionMotion Turn = BSLogic::ActionMotion::TurnFor(Delta);
+	if (Turn == BSLogic::EActionMotion::None || bLow)
+	{
+		return false;
+	}
+	const EBSCreatureAnim Clip = Turn == BSLogic::EActionMotion::TurnLeft ? EBSCreatureAnim::TurnLeft
+		: (Turn == BSLogic::EActionMotion::TurnRight ? EBSCreatureAnim::TurnRight : EBSCreatureAnim::Turn180);
+	if (PlayAction(Clip) <= 0.f)
+	{
+		return false;
+	}
+	ActionMotion = Turn;
+	ActionYaw = BSLogic::ActionMotion::TurnDegrees(Turn, Delta);
+	return true;
+}
+
+void ABSCreatureCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!IsActing())
+	{
+		SetActorTickEnabled(false);
+		return;
+	}
+	const float Before = BSLogic::ActionMotion::Share(ActionMotion, ActionTime);
+	ActionTime += DeltaSeconds;
+	const float Step = BSLogic::ActionMotion::Share(ActionMotion, ActionTime) - Before;
+	if (Step > 0.f)
+	{
+		if (!FMath::IsNearlyZero(ActionYaw))
+		{
+			AddActorWorldRotation(FRotator(0.0, static_cast<double>(ActionYaw * Step), 0.0));
+		}
+		const float Forward = BSLogic::ActionMotion::ForwardCm(ActionMotion);
+		if (Forward != 0.f)
+		{
+			AddActorWorldOffset(GetActorForwardVector() * static_cast<double>(Forward * Step), true);
+		}
+	}
+	// The braking of the walk before it does not count.
+	const bool bWalksOff = ActionTime > 0.5f && GetVelocity().SizeSquared2D() > FMath::Square(40.0);
+	if (bWalksOff || ActionTime >= ActionSeconds)
+	{
+		StopAction();
+	}
+}
+
+bool ABSCreatureCharacter::SetLow(bool bNewLow)
+{
+	bLow = bNewLow && HasClip(EBSCreatureAnim::Crouch) && HasClip(EBSCreatureAnim::Crawl) && HasClip(EBSCreatureAnim::StandUp);
+	return bLow == bNewLow;
 }
 
 void ABSCreatureCharacter::SetGait(EBSCreatureGait InGait)

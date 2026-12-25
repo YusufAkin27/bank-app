@@ -18,4 +18,5 @@ public:
 
 protected:
 	virtual FName ResolvePromptKey(const APawn* InstigatorPawn) const override;
+	virtual void OnRaised() override;
 };

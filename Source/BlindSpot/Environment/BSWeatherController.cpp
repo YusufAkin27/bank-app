@@ -100,6 +100,11 @@ void ABSWeatherController::SetWindStrength(float NewStrength)
 	WindStrength = FMath::Clamp(NewStrength, 0.f, 1.f);
 }
 
+void ABSWeatherController::SetMoonShare(float NewShare, float BlendSeconds)
+{
+	MoonBlend.SetTarget(NewShare, BlendSeconds);
+}
+
 void ABSWeatherController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -117,7 +122,7 @@ void ABSWeatherController::Tick(float DeltaSeconds)
 	if (Moon.IsValid())
 	{
 		const float Cloud = FMath::PerlinNoise1D(NoiseTime * 0.045f + 13.f) * 0.5f + 0.5f;
-		Moon->SetIntensity(MoonBase * (1.f - CloudDimming * Cloud));
+		Moon->SetIntensity(MoonBase * MoonBlend.Advance(DeltaSeconds) * (1.f - CloudDimming * Cloud));
 	}
 	UpdateRainEffect();
 	if (Flash.IsActive()) { UpdateFlash(DeltaSeconds); }
@@ -218,6 +223,7 @@ void ABSWeatherController::CaptureState_Implementation(FBSActorState& OutState) 
 {
 	BSState::SetFloat(OutState, TEXT("Rain"), RainIntensity);
 	BSState::SetFloat(OutState, TEXT("Wind"), WindStrength);
+	BSState::SetFloat(OutState, TEXT("Moon"), MoonBlend.GetTarget());
 }
 
 void ABSWeatherController::RestoreState_Implementation(const FBSActorState& State)
@@ -225,4 +231,5 @@ void ABSWeatherController::RestoreState_Implementation(const FBSActorState& Stat
 	SetRainIntensity(BSState::GetFloat(State, TEXT("Rain"), RainIntensity));
 	SetWindStrength(BSState::GetFloat(State, TEXT("Wind"), WindStrength));
 	CurrentRain = RainIntensity;
+	SetMoonShare(BSState::GetFloat(State, TEXT("Moon"), MoonBlend.GetTarget()), 0.f);
 }
