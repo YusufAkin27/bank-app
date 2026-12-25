@@ -1,0 +1,1166 @@
+{
+ "MI_Env_BarkDark": {
+  "master": "M_Surface",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Roughness": 0.7
+  },
+  "vectors": {
+   "Tint": [
+    0.02,
+    0.016,
+    0.012
+   ]
+  },
+  "surface": "Default",
+  "status": "final"
+ },
+ "MI_Env_LeafDark": {
+  "master": "M_Foliage",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Roughness": 0.35
+  },
+  "vectors": {
+   "Tint": [
+    0.018,
+    0.03,
+    0.016
+   ]
+  },
+  "surface": "Default",
+  "status": "final"
+ },
+ "MI_Env_NightSky": {
+  "master": "M_Emissive",
+  "textures": {
+   "E": "T_Hos_NightSky_E"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "EmissiveStrength": 1.0
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Default",
+  "status": "placeholder"
+ },
+ "MI_Env_Rain": {
+  "master": "M_Decal",
+  "textures": {
+   "BC": "T_Hos_RainCard_BC"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Opacity": 0.5
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Default",
+  "status": "placeholder"
+ },
+ "MI_Env_RidgeFar": {
+  "master": "M_Emissive",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "EmissiveStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    0.012,
+    0.021,
+    0.036
+   ]
+  },
+  "surface": "Default",
+  "status": "placeholder"
+ },
+ "MI_Env_RidgeNear": {
+  "master": "M_Emissive",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "EmissiveStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    0.0045,
+    0.008,
+    0.013
+   ]
+  },
+  "surface": "Default",
+  "status": "placeholder"
+ },
+ "MI_Hos_Ceiling": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Ceiling_BC",
+   "N": "T_Hos_Ceiling_N",
+   "ORM": "T_Hos_Ceiling_ORM"
+  },
+  "scalars": {
+   "Tiling": 0.25,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final"
+ },
+ "MI_Hos_Concrete": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Concrete_BC",
+   "N": "T_Hos_Concrete_N",
+   "ORM": "T_Hos_Concrete_ORM"
+  },
+  "scalars": {
+   "Tiling": 0.5,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final"
+ },
+ "MI_Hos_Door": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Door_BC",
+   "N": "T_Hos_Door_N",
+   "ORM": "T_Hos_Door_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_FloorTile": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_FloorTile_BC",
+   "N": "T_Hos_FloorTile_N",
+   "ORM": "T_Hos_FloorTile_ORM"
+  },
+  "scalars": {
+   "Tiling": 0.625,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Tile",
+  "status": "final"
+ },
+ "MI_Hos_GlassWet": {
+  "master": "M_Glass",
+  "textures": {
+   "BC": "T_Hos_GlassWet_BC",
+   "N": "T_Hos_GlassWet_N",
+   "ORM": "T_Hos_GlassWet_ORM",
+   "E": "T_Hos_GlassWet_E"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Opacity": 0.02,
+   "EmissiveStrength": 0.05,
+   "GlassTint": 0.94
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Glass",
+  "status": "final"
+ },
+ "MI_Hos_GlassWired": {
+  "master": "M_Glass",
+  "textures": {
+   "BC": "T_Hos_GlassWired_BC",
+   "N": "T_Hos_GlassWired_N",
+   "ORM": "T_Hos_GlassWired_ORM"
+  },
+  "scalars": {
+   "Tiling": 4,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Opacity": 0.1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Glass",
+  "status": "final"
+ },
+ "MI_Hos_MetalBlack": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_MetalBlack_BC",
+   "N": "T_Hos_MetalBlack_N",
+   "ORM": "T_Hos_MetalBlack_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_MetalCream": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_MetalCream_BC",
+   "N": "T_Hos_MetalCream_N",
+   "ORM": "T_Hos_MetalCream_ORM"
+  },
+  "scalars": {
+   "Tiling": 1.5,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_MetalGreen": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_MetalGreen_BC",
+   "N": "T_Hos_MetalGreen_N",
+   "ORM": "T_Hos_MetalGreen_ORM"
+  },
+  "scalars": {
+   "Tiling": 1.3,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_MetalGreenWorn": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_MetalGreen_BC",
+   "N": "T_Hos_MetalGreen_N",
+   "ORM": "T_Hos_MetalGreen_ORM"
+  },
+  "scalars": {
+   "Tiling": 2.2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    0.85,
+    0.88,
+    0.82
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_MetalGrey": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_MetalGrey_BC",
+   "N": "T_Hos_MetalGrey_N",
+   "ORM": "T_Hos_MetalGrey_ORM"
+  },
+  "scalars": {
+   "Tiling": 1.5,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_MetalRed": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_MetalRed_BC",
+   "N": "T_Hos_MetalRed_N",
+   "ORM": "T_Hos_MetalRed_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_RadiatorPaint": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_MetalCream_BC",
+   "N": "T_Hos_MetalCream_N",
+   "ORM": "T_Hos_MetalCream_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    0.8,
+    0.82,
+    0.78
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_RedLens": {
+  "master": "M_Emissive",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "EmissiveStrength": 9,
+   "Roughness": 0.25
+  },
+  "vectors": {
+   "Tint": [
+    1.0,
+    0.02,
+    0.012
+   ]
+  },
+  "surface": "Glass",
+  "status": "final"
+ },
+ "MI_Hos_Rubble": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Rubble_BC",
+   "N": "T_Hos_Rubble_N",
+   "ORM": "T_Hos_Rubble_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final"
+ },
+ "MI_Hos_Rust": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Rust_BC",
+   "N": "T_Hos_Rust_N",
+   "ORM": "T_Hos_Rust_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_SillPaint": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_MetalCream_BC",
+   "N": "T_Hos_MetalCream_N",
+   "ORM": "T_Hos_MetalCream_ORM"
+  },
+  "scalars": {
+   "Tiling": 0.8,
+   "RoughnessScale": 0.35,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    0.62,
+    0.66,
+    0.66
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final"
+ },
+ "MI_Hos_SteelFrame": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_SteelFrame_BC",
+   "N": "T_Hos_SteelFrame_N",
+   "ORM": "T_Hos_SteelFrame_ORM"
+  },
+  "scalars": {
+   "Tiling": 1.5,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_StoneDark": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_StoneDark_BC",
+   "N": "T_Hos_StoneDark_N",
+   "ORM": "T_Hos_StoneDark_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Tile",
+  "status": "final"
+ },
+ "MI_Hos_Terrazzo": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Terrazzo_BC",
+   "N": "T_Hos_Terrazzo_N",
+   "ORM": "T_Hos_Terrazzo_ORM"
+  },
+  "scalars": {
+   "Tiling": 0.5,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Tile",
+  "status": "final"
+ },
+ "MI_Hos_Tile": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Tile_BC",
+   "N": "T_Hos_Tile_N",
+   "ORM": "T_Hos_Tile_ORM"
+  },
+  "scalars": {
+   "Tiling": 0.6667,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Tile",
+  "status": "final"
+ },
+ "MI_Hos_TubeEnd": {
+  "master": "M_Surface",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Roughness": 0.35
+  },
+  "vectors": {
+   "Tint": [
+    0.035,
+    0.026,
+    0.018
+   ]
+  },
+  "surface": "Glass",
+  "status": "final"
+ },
+ "MI_Hos_TubeOn": {
+  "master": "M_Emissive",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "EmissiveStrength": 16,
+   "Roughness": 0.3
+  },
+  "vectors": {
+   "Tint": [
+    1.0,
+    0.9,
+    0.48
+   ]
+  },
+  "surface": "Glass",
+  "status": "final",
+  "circuit": "Ward"
+ },
+ "MI_Hos_Wall": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Wall_BC",
+   "N": "T_Hos_Wall_N",
+   "ORM": "T_Hos_Wall_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final"
+ },
+ "MI_Hos_WallB": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_WallB_BC",
+   "N": "T_Hos_WallB_N",
+   "ORM": "T_Hos_WallB_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final"
+ },
+ "MI_Hos_WoodDark": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_WoodDark_BC",
+   "N": "T_Hos_WoodDark_N",
+   "ORM": "T_Hos_WoodDark_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Wood",
+  "status": "final"
+ },
+ "MI_Prop_Alu": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Alu_BC",
+   "N": "T_Prop_Alu_N",
+   "ORM": "T_Prop_Alu_ORM"
+  },
+  "scalars": {
+   "Tiling": 1.5,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Prop_Brass": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Brass_BC",
+   "N": "T_Prop_Brass_N",
+   "ORM": "T_Prop_Brass_ORM"
+  },
+  "scalars": {
+   "Tiling": 3,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Prop_BulbWarm": {
+  "master": "M_Emissive",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "EmissiveStrength": 24
+  },
+  "vectors": {
+   "Tint": [
+    1.0,
+    0.62,
+    0.28
+   ]
+  },
+  "surface": "Glass",
+  "status": "final"
+ },
+ "MI_Prop_Chrome": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Chrome_BC",
+   "N": "T_Prop_Chrome_N",
+   "ORM": "T_Prop_Chrome_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Prop_Cork": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Cork_BC",
+   "N": "T_Prop_Cork_N",
+   "ORM": "T_Prop_Cork_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Wood",
+  "status": "final"
+ },
+ "MI_Prop_Curtain": {
+  "master": "M_Cloth",
+  "textures": {
+   "BC": "T_Prop_Curtain_BC",
+   "N": "T_Prop_Curtain_N",
+   "ORM": "T_Prop_Curtain_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "TwoSided": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_Enamel": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Enamel_BC",
+   "N": "T_Prop_Enamel_N",
+   "ORM": "T_Prop_Enamel_ORM"
+  },
+  "scalars": {
+   "Tiling": 1.5,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Prop_GlassBrown": {
+  "master": "M_Glass",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Roughness": 0.06,
+   "Opacity": 0.25
+  },
+  "vectors": {
+   "Tint": [
+    0.42,
+    0.17,
+    0.04
+   ]
+  },
+  "surface": "Glass",
+  "status": "final"
+ },
+ "MI_Prop_Leather": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Leather_BC",
+   "N": "T_Prop_Leather_N",
+   "ORM": "T_Prop_Leather_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_Linen": {
+  "master": "M_Cloth",
+  "textures": {
+   "BC": "T_Prop_Linen_BC",
+   "N": "T_Prop_Linen_N",
+   "ORM": "T_Prop_Linen_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_Linen2S": {
+  "master": "M_Cloth",
+  "textures": {
+   "BC": "T_Prop_Linen_BC",
+   "N": "T_Prop_Linen_N",
+   "ORM": "T_Prop_Linen_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "TwoSided": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_Mattress": {
+  "master": "M_Cloth",
+  "textures": {
+   "BC": "T_Prop_Linen_BC",
+   "N": "T_Prop_Linen_N",
+   "ORM": "T_Prop_Linen_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    0.78,
+    0.7,
+    0.56
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_Notices": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Notices_BC",
+   "N": "T_Prop_Notices_N",
+   "ORM": "T_Prop_Notices_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_Paper": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Paper_BC",
+   "N": "T_Prop_Paper_N",
+   "ORM": "T_Prop_Paper_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_PlasticBeige": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_PlasticBeige_BC",
+   "N": "T_Prop_PlasticBeige_N",
+   "ORM": "T_Prop_PlasticBeige_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Default",
+  "status": "final"
+ },
+ "MI_Prop_PlasticBlack": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_PlasticBlack_BC",
+   "N": "T_Prop_PlasticBlack_N",
+   "ORM": "T_Prop_PlasticBlack_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Default",
+  "status": "final"
+ },
+ "MI_Prop_Rubber": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Rubber_BC",
+   "N": "T_Prop_Rubber_N",
+   "ORM": "T_Prop_Rubber_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_RubberCream": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Prop_Rubber_BC",
+   "N": "T_Prop_Rubber_N",
+   "ORM": "T_Prop_Rubber_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    6,
+    5,
+    3.4
+   ]
+  },
+  "surface": "Fabric",
+  "status": "final"
+ },
+ "MI_Prop_ShadeInner": {
+  "master": "M_Surface",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Roughness": 0.5
+  },
+  "vectors": {
+   "Tint": [
+    0.62,
+    0.55,
+    0.42
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Sign_Room207": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_SignRoom207_BC",
+   "N": "T_Hos_SignRoom207_N",
+   "ORM": "T_Hos_SignRoom207_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Sign_Rooms": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_SignRooms_BC",
+   "N": "T_Hos_SignRooms_N",
+   "ORM": "T_Hos_SignRooms_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Standin_Dark": {
+  "master": "M_Surface",
+  "textures": {},
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "Roughness": 0.6
+  },
+  "vectors": {
+   "Tint": [
+    0.012,
+    0.011,
+    0.01
+   ]
+  },
+  "surface": "Default",
+  "status": "placeholder"
+ }
+}

@@ -1,0 +1,87 @@
+"""Writes SourceArt/Manifests/materials_hospital.json. Tiling = repeats per metre of UV0 (UV0 is in metres)."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
+import bslib as bs
+
+M = {}
+
+
+def m(name, tex=None, master="M_Surface", surface="Default", tint=(1, 1, 1), maps="BC N ORM", status="final", circuit=None, note=None, **sc):
+    t = {}
+    if tex:
+        t = {k: f"T_{tex}_{k}" for k in maps.split()}
+        for k in t.values():
+            if not os.path.exists(os.path.join(bs.TEX, k + ".png")):
+                print("missing texture", k)
+    s = dict(Tiling=1, RoughnessScale=1, NormalStrength=1)
+    s.update(sc)
+    e = {"master": master, "textures": t, "scalars": s, "vectors": {"Tint": list(tint)}, "surface": surface, "status": status}
+    if circuit:
+        e["circuit"] = circuit
+    if note:
+        e["note"] = note
+    M["MI_" + name] = e
+
+
+# architecture (walls carry their own 0..1-in-height UVs, so Tiling stays 1)
+m("Hos_Wall", "Hos_Wall", surface="Concrete")
+m("Hos_WallB", "Hos_WallB", surface="Concrete")
+m("Hos_Terrazzo", "Hos_Terrazzo", surface="Tile", Tiling=.5)
+m("Hos_Ceiling", "Hos_Ceiling", surface="Concrete", Tiling=.25)
+m("Hos_Concrete", "Hos_Concrete", surface="Concrete", Tiling=.5)
+m("Hos_Tile", "Hos_Tile", surface="Tile", Tiling=.6667)
+m("Hos_FloorTile", "Hos_FloorTile", surface="Tile", Tiling=.625)
+m("Hos_StoneDark", "Hos_StoneDark", surface="Tile")
+m("Hos_SillPaint", "Hos_MetalCream", surface="Concrete", RoughnessScale=.35, tint=(.62, .66, .66), Tiling=.8)
+m("Hos_SteelFrame", "Hos_SteelFrame", surface="Metal", Tiling=1.5)
+m("Hos_MetalCream", "Hos_MetalCream", surface="Metal", Tiling=1.5)
+m("Hos_RadiatorPaint", "Hos_MetalCream", surface="Metal", Tiling=2, tint=(.80, .82, .78))
+m("Hos_MetalGreen", "Hos_MetalGreen", surface="Metal", Tiling=1.3)
+m("Hos_MetalGreenWorn", "Hos_MetalGreen", surface="Metal", Tiling=2.2, tint=(.85, .88, .82))
+m("Hos_MetalGrey", "Hos_MetalGrey", surface="Metal", Tiling=1.5)
+m("Hos_MetalBlack", "Hos_MetalBlack", surface="Metal", Tiling=2)
+m("Hos_MetalRed", "Hos_MetalRed", surface="Metal", Tiling=2)
+m("Hos_Rust", "Hos_Rust", surface="Metal", Tiling=2)
+m("Hos_Door", "Hos_Door", surface="Metal")
+m("Hos_WoodDark", "Hos_WoodDark", surface="Wood")
+m("Hos_Rubble", "Hos_Rubble", surface="Concrete", Tiling=2)
+m("Hos_GlassWet", "Hos_GlassWet", "M_Glass", "Glass", maps="BC N ORM E", Opacity=.02, EmissiveStrength=.05, GlassTint=.94)
+m("Hos_GlassWired", "Hos_GlassWired", "M_Glass", "Glass", Tiling=4, Opacity=.1)
+# lights
+m("Hos_TubeOn", None, "M_Emissive", "Glass", tint=(1.0, .90, .48), EmissiveStrength=16, Roughness=.3, circuit="Ward")
+m("Hos_TubeEnd", None, surface="Glass", tint=(.035, .026, .018), Roughness=.35)
+m("Hos_RedLens", None, "M_Emissive", "Glass", tint=(1.0, .02, .012), EmissiveStrength=9, Roughness=.25)
+m("Prop_BulbWarm", None, "M_Emissive", "Glass", tint=(1.0, .62, .28), EmissiveStrength=24)
+m("Prop_ShadeInner", None, surface="Metal", tint=(.62, .55, .42), Roughness=.5)
+# props
+m("Prop_Chrome", "Prop_Chrome", surface="Metal", Tiling=2)
+m("Prop_Alu", "Prop_Alu", surface="Metal", Tiling=1.5)
+m("Prop_Brass", "Prop_Brass", surface="Metal", Tiling=3)
+m("Prop_Rubber", "Prop_Rubber", surface="Fabric", Tiling=2)
+m("Prop_RubberCream", "Prop_Rubber", surface="Fabric", tint=(6, 5, 3.4), Tiling=2)
+m("Prop_Leather", "Prop_Leather", surface="Fabric", Tiling=2)
+m("Prop_Linen", "Prop_Linen", "M_Cloth", "Fabric")
+m("Prop_Linen2S", "Prop_Linen", "M_Cloth", "Fabric", TwoSided=1)
+m("Prop_Mattress", "Prop_Linen", "M_Cloth", "Fabric", tint=(.78, .70, .56))
+m("Prop_Curtain", "Prop_Curtain", "M_Cloth", "Fabric", TwoSided=1)
+m("Prop_Paper", "Prop_Paper", surface="Fabric", Tiling=2)
+m("Prop_Notices", "Prop_Notices", surface="Fabric")
+m("Prop_Cork", "Prop_Cork", surface="Wood", Tiling=2)
+m("Prop_PlasticBeige", "Prop_PlasticBeige", surface="Default", Tiling=1)
+m("Prop_PlasticBlack", "Prop_PlasticBlack", surface="Default", Tiling=2)
+m("Prop_Enamel", "Prop_Enamel", surface="Metal", Tiling=1.5)
+m("Prop_GlassBrown", None, "M_Glass", "Glass", tint=(.42, .17, .04), Roughness=.06, Opacity=.25)
+m("Sign_Room207", "Hos_SignRoom207", surface="Metal")
+m("Sign_Rooms", "Hos_SignRooms", surface="Metal")
+# exterior mattes
+m("Env_NightSky", "Hos_NightSky", "M_Emissive", maps="E", EmissiveStrength=1.0, status="placeholder")
+m("Env_RidgeFar", None, "M_Emissive", tint=(.012, .021, .036), EmissiveStrength=1, status="placeholder")
+m("Env_RidgeNear", None, "M_Emissive", tint=(.0045, .0080, .0130), EmissiveStrength=1, status="placeholder")
+m("Env_Rain", "Hos_RainCard", "M_Decal", maps="BC", Opacity=.5, status="placeholder")
+m("Env_LeafDark", None, "M_Foliage", tint=(.018, .030, .016), Roughness=.35)
+m("Env_BarkDark", None, tint=(.02, .016, .012), Roughness=.7)
+m("Standin_Dark", None, tint=(.012, .011, .010), Roughness=.6, status="placeholder")
+
+if __name__ == "__main__":
+    bs.write_materials(M, "materials_hospital")
+    print(len(M), "materials")
