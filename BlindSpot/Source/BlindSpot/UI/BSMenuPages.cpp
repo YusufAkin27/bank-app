@@ -28,12 +28,12 @@
 namespace
 {
 	const FName MenuMusic(TEXT("Mus_Menu"));
-	const FVector2D TopLeft = FVector2D::ZeroVector;
+	const FVector2D MenuTopLeft = FVector2D::ZeroVector;
 
-	UVerticalBox* Column(UWidgetTree* Tree, UCanvasPanel* Canvas, const FVector2D& Position, const FVector2D& Size)
+	UVerticalBox* PlainColumn(UWidgetTree* Tree, UCanvasPanel* Canvas, const FVector2D& Position, const FVector2D& Size)
 	{
 		UVerticalBox* Box = Tree->ConstructWidget<UVerticalBox>();
-		BSUI::Place(Canvas, Box, TopLeft, TopLeft, Position, Size);
+		BSUI::Place(Canvas, Box, MenuTopLeft, MenuTopLeft, Position, Size);
 		return Box;
 	}
 
@@ -42,9 +42,9 @@ namespace
 	{
 		UScrollBox* Box = Tree->ConstructWidget<UScrollBox>();
 		Box->SetScrollBarVisibility(ESlateVisibility::Collapsed);
-		UCanvasPanelSlot* Slot = Canvas->AddChildToCanvas(Box);
-		Slot->SetAnchors(FAnchors(0.f, 0.f, 0.f, 1.f));
-		Slot->SetOffsets(FMargin(120.f, 176.f, Width, 80.f));
+		UCanvasPanelSlot* BoxSlot = Canvas->AddChildToCanvas(Box);
+		BoxSlot->SetAnchors(FAnchors(0.f, 0.f, 0.f, 1.f));
+		BoxSlot->SetOffsets(FMargin(120.f, 176.f, Width, 80.f));
 		return Box;
 	}
 
@@ -93,10 +93,10 @@ void UBSMainMenuPage::BuildPage(UCanvasPanel* Canvas)
 
 	UTextBlock* Title = BSUI::Text(WidgetTree, BSLoc::Text(TEXT("Game_Title")), EBSFont::Light, 66.f, BSUI::Cream, 360);
 	BSUI::AddShadow(Title);
-	BSUI::Place(Canvas, Title, TopLeft, TopLeft, FVector2D(120.0, 96.0));
-	UTextBlock* Sub = BSUI::Text(WidgetTree, BSLoc::Text(TEXT("Game_Subtitle")), EBSFont::Light, 19.f, BSUI::Dim, 900);
-	BSUI::AddShadow(Sub);
-	BSUI::Place(Canvas, Sub, TopLeft, TopLeft, FVector2D(124.0, 204.0));
+	BSUI::Place(Canvas, Title, MenuTopLeft, MenuTopLeft, FVector2D(120.0, 96.0));
+	UTextBlock* Subtitle = BSUI::Text(WidgetTree, BSLoc::Text(TEXT("Game_Subtitle")), EBSFont::Light, 19.f, BSUI::Dim, 900);
+	BSUI::AddShadow(Subtitle);
+	BSUI::Place(Canvas, Subtitle, MenuTopLeft, MenuTopLeft, FVector2D(124.0, 204.0));
 
 	UVerticalBox* List = WidgetTree->ConstructWidget<UVerticalBox>();
 	BSUI::Place(Canvas, List, FVector2D(0.0, 1.0), FVector2D(0.0, 1.0), FVector2D(120.0, -110.0), FVector2D(460.0, 420.0));
@@ -131,7 +131,7 @@ void UBSMainMenuPage::BuildPage(UCanvasPanel* Canvas)
 	UTextBlock* Demo = BSUI::Text(WidgetTree, BSLoc::Text(TEXT("Menu_DemoLine")), EBSFont::Light, 12.f, BSUI::Dim, 160);
 	BSUI::Place(Canvas, Demo, FVector2D(1.0, 1.0), FVector2D(1.0, 1.0), FVector2D(-70.0, -48.0));
 
-	if (UBSAudioSubsystem* Audio = this->Sub<UBSAudioSubsystem>()) { Audio->StartLoop(MenuMusic, 3.f); }
+	if (UBSAudioSubsystem* Audio = Sub<UBSAudioSubsystem>()) { Audio->StartLoop(MenuMusic, 3.f); }
 }
 
 // ---- Pause ----------------------------------------------------------------------------------------------------
@@ -147,11 +147,11 @@ void UBSPausePage::BuildPage(UCanvasPanel* Canvas)
 	{
 		if (const FName Current = Story->GetCurrentObjective(); !Current.IsNone())
 		{
-			BSUI::Place(Canvas, BSUI::Text(WidgetTree, BSLoc::Text(Current), EBSFont::Light, 17.f, BSUI::Dim, 60), TopLeft, TopLeft, FVector2D(120.0, 164.0));
+			BSUI::Place(Canvas, BSUI::Text(WidgetTree, BSLoc::Text(Current), EBSFont::Light, 17.f, BSUI::Dim, 60), MenuTopLeft, MenuTopLeft, FVector2D(120.0, 164.0));
 		}
 	}
 
-	UVerticalBox* List = Column(WidgetTree, Canvas, FVector2D(120.0, 230.0), FVector2D(560.0, 520.0));
+	UVerticalBox* List = PlainColumn(WidgetTree, Canvas, FVector2D(120.0, 230.0), FVector2D(560.0, 520.0));
 	constexpr float Size = 22.f;
 	AddEntry(List, BSLoc::Text(TEXT("Pause_Resume")), Size, [UI]() { if (UI) { UI->CloseAll(); } });
 
@@ -225,7 +225,7 @@ void UBSSlotsPage::BuildPage(UCanvasPanel* Canvas)
 
 		const FText Name = Info.Slot == UBSSaveSubsystem::AutoSlot ? BSLoc::Text(TEXT("Save_AutoSlot")) : BSLoc::Format(TEXT("Save_Slot"), { FText::AsNumber(Info.Slot) });
 		const bool bUsable = bSaving || Info.bExists;
-		UBSMenuEntry* Entry = AddEntry(Texts, Name, 21.f, [this, Slot = Info.Slot, bOccupied = Info.bExists]() { Use(Slot, bOccupied); }, bUsable);
+		UBSMenuEntry* Entry = AddEntry(Texts, Name, 21.f, [this, SlotIndex = Info.Slot, bOccupied = Info.bExists]() { Use(SlotIndex, bOccupied); }, bUsable);
 		ScrollWith(List, Entry);
 
 		FText Detail = BSLoc::Text(Info.bDamaged ? TEXT("Save_Damaged") : TEXT("Save_Empty"));
@@ -239,9 +239,9 @@ void UBSSlotsPage::BuildPage(UCanvasPanel* Canvas)
 
 		if (Info.bExists || Info.bDamaged)
 		{
-			UBSMenuEntry* Delete = AddEntry(Texts, BSLoc::Text(TEXT("Save_Delete")), 13.f, [this, Slot = Info.Slot]()
+			UBSMenuEntry* Delete = AddEntry(Texts, BSLoc::Text(TEXT("Save_Delete")), 13.f, [this, SlotIndex = Info.Slot]()
 			{
-				OpenConfirm(GetUI(), TEXT("Confirm_Delete"), [WeakSaves = TWeakObjectPtr<UBSSaveSubsystem>(Sub<UBSSaveSubsystem>()), Slot]() { if (WeakSaves.IsValid()) { WeakSaves->DeleteSlot(Slot); } });
+				OpenConfirm(GetUI(), TEXT("Confirm_Delete"), [WeakSaves = TWeakObjectPtr<UBSSaveSubsystem>(Sub<UBSSaveSubsystem>()), SlotIndex]() { if (WeakSaves.IsValid()) { WeakSaves->DeleteSlot(SlotIndex); } });
 			});
 			ScrollWith(List, Delete);
 		}
@@ -251,21 +251,21 @@ void UBSSlotsPage::BuildPage(UCanvasPanel* Canvas)
 	ScrollWith(List, AddBackEntry(List));
 }
 
-void UBSSlotsPage::Use(int32 Slot, bool bOccupied)
+void UBSSlotsPage::Use(int32 SlotIndex, bool bOccupied)
 {
 	const TWeakObjectPtr<UBSSlotsPage> Weak(this);
-	const auto Act = [Weak, Slot]()
+	const auto Act = [Weak, SlotIndex]()
 	{
 		UBSSlotsPage* Page = Weak.Get();
 		UBSSaveSubsystem* Saves = Page ? Page->Sub<UBSSaveSubsystem>() : nullptr;
 		if (!Saves) { return; }
 		if (!Page->bSaving)
 		{
-			Page->Message = Saves->LoadSlot(Slot) ? NAME_None : FName(TEXT("Load_Failed"));
+			Page->Message = Saves->LoadSlot(SlotIndex) ? NAME_None : FName(TEXT("Load_Failed"));
 			if (!Page->Message.IsNone()) { Page->RequestRebuild(); }
 			return;
 		}
-		if (Saves->SaveToSlot(Slot, NAME_None))
+		if (Saves->SaveToSlot(SlotIndex, NAME_None))
 		{
 			// Back to the game: the thumbnail is taken in the next frame, and the notice belongs to the HUD.
 			if (UBSUISubsystem* UI = Page->GetUI())
@@ -386,9 +386,9 @@ void UBSCreditsPage::BuildPage(UCanvasPanel* Canvas)
 	{
 		UTextBlock* Block = BSUI::Text(WidgetTree, Text, EBSFont::Light, Size, Color, Spacing);
 		Block->SetJustification(ETextJustify::Center);
-		UVerticalBoxSlot* Slot = Roll->AddChildToVerticalBox(Block);
-		Slot->SetHorizontalAlignment(HAlign_Center);
-		Slot->SetPadding(FMargin(0.f, Before, 0.f, 0.f));
+		UVerticalBoxSlot* BlockSlot = Roll->AddChildToVerticalBox(Block);
+		BlockSlot->SetHorizontalAlignment(HAlign_Center);
+		BlockSlot->SetPadding(FMargin(0.f, Before, 0.f, 0.f));
 	};
 	Line(BSLoc::Text(TEXT("Game_Title")), 44.f, BSUI::Cream, 0.f, 360);
 	Line(BSLoc::Text(TEXT("Game_Subtitle")), 16.f, BSUI::Dim, 10.f, 800);

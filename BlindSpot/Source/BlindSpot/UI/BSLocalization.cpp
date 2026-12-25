@@ -58,7 +58,7 @@ namespace
 		LoadTable(TEXT("BS_en.csv"), GTables.English);
 	}
 
-	const FText* Find(FName Key)
+	const FText* FindString(FName Key)
 	{
 		EnsureLoaded();
 		const FText* Found = GLanguage == TEXT("tr") ? GTables.Turkish.Find(Key) : nullptr;
@@ -77,7 +77,7 @@ namespace
 FText BSLoc::Text(FName Key)
 {
 	if (Key.IsNone()) { return FText::GetEmpty(); }
-	if (const FText* Found = Find(Key)) { return *Found; }
+	if (const FText* Found = FindString(Key)) { return *Found; }
 	bool bAlready = false;
 	GTables.Reported.Add(Key, &bAlready);
 	if (!bAlready) { UE_LOG(LogBlindSpot, Warning, TEXT("Missing string key: %s"), *Key.ToString()); }
@@ -89,7 +89,7 @@ FText BSLoc::Format(FName Key, const FFormatOrderedArguments& Args)
 	return FText::Format(FTextFormat(Text(Key)), Args);
 }
 
-bool BSLoc::Has(FName Key) { return !Key.IsNone() && Find(Key) != nullptr; }
+bool BSLoc::Has(FName Key) { return !Key.IsNone() && FindString(Key) != nullptr; }
 
 void BSLoc::SetLanguage(const FString& Code)
 {

@@ -5,7 +5,7 @@
   "bounds_cm": [
    299988.57,
    149994.29,
-   139077.58
+   169416.18
   ],
   "min_cm": [
    -149994.29,
@@ -15,7 +15,7 @@
   "max_cm": [
    149994.29,
    0.0,
-   118201.61
+   148540.21
   ],
   "nanite": false,
   "collision": "none",
@@ -25,7 +25,7 @@
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 4608
+  "triangles": 6912
  },
  "SM_Ext_RainVolume_A": {
   "file": "Meshes/Exterior/SM_Ext_RainVolume_A.fbx",
@@ -426,6 +426,64 @@
   "mass_kg": 0.0,
   "status": "final",
   "triangles": 48
+ },
+ "SM_Ext_WindowTree_A": {
+  "file": "Meshes/Exterior/SM_Ext_WindowTree_A.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   473.31,
+   456.29,
+   749.4
+  ],
+  "min_cm": [
+   -188.44,
+   -227.69,
+   -30.86
+  ],
+  "max_cm": [
+   284.87,
+   228.59,
+   718.54
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_Ext_LeafWet"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 149612
+ },
+ "SM_Ext_WindowTree_B": {
+  "file": "Meshes/Exterior/SM_Ext_WindowTree_B.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   487.4,
+   423.85,
+   760.7
+  ],
+  "min_cm": [
+   -233.31,
+   -202.15,
+   -30.2
+  ],
+  "max_cm": [
+   254.09,
+   221.7,
+   730.5
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_Ext_LeafWet"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 151712
  },
  "SM_For_Beech_A": {
   "file": "Meshes/Forest/SM_For_Beech_A.fbx",

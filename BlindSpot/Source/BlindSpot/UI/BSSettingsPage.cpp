@@ -19,7 +19,7 @@ namespace
 	constexpr float RowSize = 19.f;
 
 	FText OnOff(bool bValue) { return BSLoc::Text(bValue ? TEXT("Common_On") : TEXT("Common_Off")); }
-	FText Percent(float Value01) { return FText::FromString(FString::Printf(TEXT("%d"), FMath::RoundToInt32(Value01 * 100.f))); }
+	FText PercentText(float Value01) { return FText::FromString(FString::Printf(TEXT("%d"), FMath::RoundToInt32(Value01 * 100.f))); }
 }
 
 // ---- Frame ----------------------------------------------------------------------------------------------------
@@ -49,9 +49,9 @@ void UBSSettingsPage::BuildPage(UCanvasPanel* Canvas)
 	AddHeader(Canvas, TEXT("Menu_Settings"));
 	List = WidgetTree->ConstructWidget<UScrollBox>();
 	List->SetScrollBarVisibility(ESlateVisibility::Collapsed);
-	UCanvasPanelSlot* Slot = Canvas->AddChildToCanvas(List);
-	Slot->SetAnchors(FAnchors(0.f, 0.f, 0.f, 1.f));
-	Slot->SetOffsets(FMargin(120.f, 176.f, 860.f, 70.f));
+	UCanvasPanelSlot* ListSlot = Canvas->AddChildToCanvas(List);
+	ListSlot->SetAnchors(FAnchors(0.f, 0.f, 0.f, 1.f));
+	ListSlot->SetOffsets(FMargin(120.f, 176.f, 860.f, 70.f));
 
 	Description = BSUI::Text(WidgetTree, FText::GetEmpty(), EBSFont::Light, 15.f, BSUI::Dim, 10);
 	Description->SetWrapTextAt(520.f);
@@ -124,7 +124,7 @@ void UBSSettingsPage::AddSlider(FName Key, TFunction<float&(FBSUserSettings&)> A
 {
 	const auto Value = [this, Access]() { FBSUserSettings Copy = Current(); return Access(Copy); };
 	AddRow(Key,
-		[Value, bPercent]() { return bPercent ? Percent(Value()) : FText::FromString(FString::SanitizeFloat(FMath::RoundToFloat(Value() * 100.f) / 100.f, 0)); },
+		[Value, bPercent]() { return bPercent ? PercentText(Value()) : FText::FromString(FString::SanitizeFloat(FMath::RoundToFloat(Value() * 100.f) / 100.f, 0)); },
 		[this, Access, Min, Max, Step](int32 Direction) { Edit([&](FBSUserSettings& S) { float& V = Access(S); V = BSLogic::StepSetting(V, Direction, Min, Max, Step); }); },
 		[Value, Min, Max]() { return (Value() - Min) / (Max - Min); });
 }

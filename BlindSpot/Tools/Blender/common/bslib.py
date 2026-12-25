@@ -631,6 +631,13 @@ def make_material(name, spec, mat=None):
     elif master == "M_Decal" and sc.get("EmissiveStrength"):
         bsdf.inputs["Emission Color"].default_value = (*tint, 1)
         bsdf.inputs["Emission Strength"].default_value = _nits(sc["EmissiveStrength"])
+    if PHOTO is not None and bsdf.inputs["Emission Strength"].default_value > 0:
+        # lamps light the scene through real lights (as in UE); the glowing mesh is only seen directly or mirrored
+        lp = N.new("ShaderNodeLightPath")
+        v = math_('ADD', lp.outputs["Is Camera Ray"], lp.outputs["Is Glossy Ray"])
+        v = math_('MINIMUM', math_('ADD', v, lp.outputs["Is Transmission Ray"]), 1.0)
+        L.new(math_('MULTIPLY', v, bsdf.inputs["Emission Strength"].default_value), bsdf.inputs["Emission Strength"])
+        mat.cycles.emission_sampling = 'NONE'
     if master in ("M_Glass", "M_Water"):
         tr = N.new("ShaderNodeBsdfTransparent")
         g = sc.get("GlassTint", .92)

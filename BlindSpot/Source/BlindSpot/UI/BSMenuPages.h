@@ -60,7 +60,7 @@ protected:
 	virtual void BuildPage(UCanvasPanel* Canvas) override;
 
 private:
-	void Use(int32 Slot, bool bOccupied);
+	void Use(int32 SlotIndex, bool bOccupied);
 
 	/** Keeps the pictures of the listed slots alive. */
 	UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> Thumbnails;

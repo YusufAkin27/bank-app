@@ -1,16 +1,16 @@
 """Textures seen through and on the corridor windows. Usage: python3 window_textures.py [sky] [glass] [haze] [leaf] [mist]
-T_Ext_NightSky_E       yaw 180 deg x elevation -8..52 deg; clouds from Poly Haven kloppenheim_07_puresky (CC0), graded, moon painted procedurally
+T_Ext_NightSky_E       yaw 180 deg x elevation -8..82 deg; clouds from Poly Haven kloppenheim_07_puresky (CC0), graded, moon painted procedurally
 T_Ext_RainGlass_*      1.30 m tile: beads, merging rivulets (BC alpha = opacity, N, ORM, E = refracted sky in the drops, M = drip mask)
 T_Ext_GlassHaze_*      2 x 2 atlas, one pane per cell: condensation at the edges, corner dirt; cell 3 is cracked
 T_Ext_LeafWet_*        one ovate leaf (u across, v base to tip), veins, water film
-T_Ext_RidgeMist_E      mist colour against height for far / mid / near ridge (three columns)"""
+T_Ext_RidgeMist_E      mist colour against height for far / mid / near ridge (columns; the fourth repeats the third)"""
 import glob
 import sys
 from scipy import ndimage as ndi
 from tex_core import *
 
 MOON_U, MOON_EL = 0.8194, 14.6     # texture u of the moon (u = (yaw + 180) / 180, yaw -32.5) and elevation in degrees
-EL0, EL1 = -8., 52.
+EL0, EL1 = -8., 82.
 
 
 def rd(p):
@@ -19,10 +19,10 @@ def rd(p):
 
 
 def sky():
-    src = rd(glob.glob(os.path.join(ROOT, "SourceArt/ThirdParty/polyhaven/kloppenheim_07_puresky/*4k.hdr"))[0]); h, w = src.shape[:2]; W, H = 4096, 1360
+    src = rd(glob.glob(os.path.join(ROOT, "SourceArt/ThirdParty/polyhaven/kloppenheim_07_puresky/*4k.hdr"))[0]); h, w = src.shape[:2]; W, H = 4096, 2048
     v, u = np.mgrid[0:H, 0:W].astype("f4"); yaw = u / W * 180 - 180; el = EL1 - v / H * (EL1 - EL0); myaw = MOON_U * 180 - 180
     # brightest cloud gap of the photograph (u .60, elevation 36) goes behind the moon; the horizon glow of the source is skipped
-    su = (.604 + (yaw - myaw) / 360 * 1.0) % 1.0 * w; se = np.interp(el, [-8, 0, MOON_EL, 52], [17, 23, 35.5, 70]); sv = (90 - se) / 180 * h
+    su = (.604 + (yaw - myaw) / 360 * 1.0) % 1.0 * w; se = np.interp(el, [-8, 0, MOON_EL, 52, 82], [17, 23, 35.5, 70, 86]); sv = (90 - se) / 180 * h
     c = np.stack([ndi.map_coordinates(src[..., k], [sv, su], order=1, mode="grid-wrap") for k in range(3)], -1); L = c @ np.array([.25, .55, .20], "f4"); lo = blur(L, 160); det = np.clip(L / lo, .3, 3.2) ** 1.7
     dx = (yaw - myaw) * np.cos(np.radians(el)); d = np.hypot(dx, el - MOON_EL)
     glow = 1.35 * np.exp(-(d / 3.2) ** 1.1) + .42 * np.exp(-(d / 13) ** 1.2) + .16 * np.exp(-(d / 45) ** 2) + .06; hz = .85 + .35 * np.exp(-np.clip(el, 0, 99) / 9); I = glow * (.35 + .65 * det) * hz
@@ -109,8 +109,8 @@ def leaf(S=512):
 
 def mist():
     """v = height above the foot of the ridge (0..1). Emission stands for moonlit mist in front of the slope; black trees keep their silhouette on the crest."""
-    H, W = 512, 384; v = np.linspace(1, 0, H)[:, None]; n = fbm(512, 61, 2.6, 2)[:, :384]; e = np.zeros((H, W, 3), "f4")
-    for i, (top, bot, c) in enumerate((((.052), .105, (.30, .52, 1.0)), (.0145, .066, (.27, .50, 1.0)), (.0030, .030, (.25, .50, .95)))):
+    H, W = 512, 512; v = np.linspace(1, 0, H)[:, None]; n = fbm(512, 61, 2.6, 2); e = np.zeros((H, W, 3), "f4")
+    for i, (top, bot, c) in enumerate((((.052), .105, (.30, .52, 1.0)), (.0145, .066, (.27, .50, 1.0)), (.0030, .030, (.25, .50, .95)), (.0030, .030, (.25, .50, .95)))):
         s = np.s_[:, i * 128:(i + 1) * 128]; f = top + (bot - top) * np.clip(1 - v / .85, 0, 1) ** 1.6 * (.75 + .5 * n[s]); e[s] = f[..., None] * np.array(c, "f4")
     save("T_Ext_RidgeMist", e=np.where(e < .0031308, e * 12.92, 1.055 * np.clip(e, 1e-6, 1) ** (1 / 2.4) - .055))
 

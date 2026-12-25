@@ -50,8 +50,8 @@ for s in (1, -1):
         p = tf(jj("finger-%d-1" % i))
         for k in (1, 2, 3):
             a, b = jj("finger-%d-%d" % (i, k)), jj("finger-%d-%d" % (i, k + 1)); v = R @ norm(b - a); q = .45 if f != "thumb" else .62
-            v = norm(v * (1 - q) + tgt * q); L = np.linalg.norm(b - a) * (2.12 if f != "thumb" else 1.70)
-            n = "%s_0%d_%s" % (f, k, c); O[n] = (a, b); N[n] = (p, p + v * L); A[n], _ = affine(O[n], N[n], 1.16, R); p = p + v * L
+            v = norm(v * (1 - q) + tgt * q); L = np.linalg.norm(b - a) * (2.35 if f != "thumb" else 1.70)
+            n = "%s_0%d_%s" % (f, k, c); O[n] = (a, b); N[n] = (p, p + v * L); A[n], _ = affine(O[n], N[n], 1.10, R); p = p + v * L
 for b in O:
     k = b[:-2] if b[-2:] in ("_l", "_r") else b
     if b not in A: A[b], _ = affine(O[b], N[b], THICK[k])
@@ -118,7 +118,7 @@ dphi = np.angle(np.exp(1j * (even - phi)))
 rings = [P0]
 for i in range(1, nr + 1):
     t = ts[i]; x, y = frame(Tn[i]); ph = phi + dphi * smooth(0, .8, t)
-    rx = np.interp(t, [0, .35, .75, 1], [.078, .058, .048, .056]); ry = np.interp(t, [0, .35, .75, 1], [.076, .062, .054, .062])
+    rx = np.interp(t, [0, .35, .75, 1], [.086, .066, .050, .054]); ry = np.interp(t, [0, .35, .75, 1], [.080, .066, .055, .060])
     r = 1 / np.sqrt((np.cos(ph) / rx) ** 2 + (np.sin(ph) / ry) ** 2); w = 1 - smooth(0, .55, t); r = r * (1 - w) + rad0 * w * (1 - .25 * t)
     rings.append(C[i] + r[:, None] * (np.cos(ph)[:, None] * x + np.sin(ph)[:, None] * y) + (w * off0)[:, None] * Tn[i])
 fw = -att; x, y = frame(fw); ph = phi + dphi; nh = 10
@@ -151,8 +151,9 @@ w1 = 1 - smooth(.30, .62, t); wh = smooth(.70, 1.02, t); s5 = w1 * (1 - smooth(0
 WA[nk, bi["spine_05"]] = s5; WA[nk, bi["neck_01"]] = w1 - s5; WA[nk, bi["neck_02"]] = np.clip(1 - w1 - wh, 0, 1); WA[nk, bi["head"]] = wh
 WA[lo + nL * nr:, bi["head"]] = 1; WA /= np.maximum(WA.sum(1, keepdims=True), 1e-9)
 m = np.zeros(len(VA))
-for i, v in ((0, .8), (1, .9), (2, .6), (nr - 1, .6), (nr, 1), (nr + 1, 1), (nr + 2, .6), (nr + 3, .2)): m[ids[i]] = v
-VA = laplace(VA, Fall, 8, .6, m)
+for i, v in ((0, .95), (1, 1.), (2, .9), (3, .7), (4, .4), (nr - 1, .6), (nr, 1), (nr + 1, 1), (nr + 2, .6), (nr + 3, .2)): m[ids[i]] = v
+rn = np.linalg.norm(VA[:len(V2)] - c0, axis=1); m[:len(V2)] = np.maximum(m[:len(V2)], .9 * (1 - smooth(.075, .135, rn)) * (V2[:, 2] > 1.80))     # no step between neck and shoulder
+VA = laplace(VA, Fall, 14, .6, m)
 VA, Fall, used, WA = compact(VA, Fall, WA)
 sel = np.clip(WA[:, :6].sum(1) + sum(WA[:, bi[b + c]] for c in "lr" for b in ("clavicle_", "upperarm_")), 0, 1)
 VA = laplace(VA, Fall, 2, .35, sel); WA = laplace(WA, Fall, 2, .5)

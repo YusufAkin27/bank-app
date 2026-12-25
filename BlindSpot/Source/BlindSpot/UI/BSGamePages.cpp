@@ -36,8 +36,8 @@
 
 namespace
 {
-	const FVector2D TopLeft = FVector2D::ZeroVector;
-	const FVector2D Middle(0.5, 0.5);
+	const FVector2D PageTopLeft = FVector2D::ZeroVector;
+	const FVector2D PageMiddle(0.5, 0.5);
 	const FLinearColor PenBlue(0.020f, 0.035f, 0.110f, 1.f);
 	const FLinearColor StampRed(0.36f, 0.035f, 0.030f, 0.85f);
 
@@ -52,13 +52,13 @@ namespace
 	{
 		UImage* Shadow = BSUI::Texture(Tree, nullptr, FLinearColor(0.f, 0.f, 0.f, 0.55f));
 		Shadow->SetRenderTransformAngle(Angle);
-		BSUI::Place(Canvas, Shadow, Middle, Middle, Position + FVector2D(14.0, 18.0), Size);
+		BSUI::Place(Canvas, Shadow, PageMiddle, PageMiddle, Position + FVector2D(14.0, 18.0), Size);
 		UImage* Under = BSUI::Texture(Tree, BSUI::PaperTexture(), FLinearColor(0.30f, 0.29f, 0.27f));
 		Under->SetRenderTransformAngle(Angle + 1.7f);
-		BSUI::Place(Canvas, Under, Middle, Middle, Position + FVector2D(5.0, 4.0), Size);
+		BSUI::Place(Canvas, Under, PageMiddle, PageMiddle, Position + FVector2D(5.0, 4.0), Size);
 		UImage* Sheet = BSUI::Texture(Tree, BSUI::PaperTexture(), FLinearColor(0.86f, 0.84f, 0.80f));
 		Sheet->SetRenderTransformAngle(Angle);
-		BSUI::Place(Canvas, Sheet, Middle, Middle, Position, Size);
+		BSUI::Place(Canvas, Sheet, PageMiddle, PageMiddle, Position, Size);
 	}
 }
 
@@ -77,9 +77,9 @@ UBSTargetImage* UBSStagePage::AddStageImage(UCanvasPanel* Canvas, FIntPoint Reso
 	UBSTargetImage* Image = WidgetTree->ConstructWidget<UBSTargetImage>();
 	Image->SetTarget(Stage ? Stage->GetTarget() : nullptr);
 	Image->SetVisibility(ESlateVisibility::HitTestInvisible);
-	UCanvasPanelSlot* Slot = Canvas->AddChildToCanvas(Image);
-	Slot->SetAnchors(Anchors);
-	Slot->SetOffsets(FMargin(0.f));
+	UCanvasPanelSlot* ImageSlot = Canvas->AddChildToCanvas(Image);
+	ImageSlot->SetAnchors(Anchors);
+	ImageSlot->SetOffsets(FMargin(0.f));
 	return Image;
 }
 
@@ -127,7 +127,7 @@ void UBSInventoryPage::BuildPage(UCanvasPanel* Canvas)
 
 	AddHeader(Canvas, TEXT("Inventory_Title"));
 	UVerticalBox* List = WidgetTree->ConstructWidget<UVerticalBox>();
-	BSUI::Place(Canvas, List, TopLeft, TopLeft, FVector2D(120.0, 190.0), FVector2D(520.0, 780.0));
+	BSUI::Place(Canvas, List, PageTopLeft, PageTopLeft, FVector2D(120.0, 190.0), FVector2D(520.0, 780.0));
 
 	ItemName = BSUI::Text(WidgetTree, FText::GetEmpty(), EBSFont::Light, 25.f, BSUI::Cream, 80);
 	BSUI::Place(Canvas, ItemName, FVector2D(0.47, 1.0), FVector2D(0.0, 1.0), FVector2D(0.0, -190.0));
@@ -142,7 +142,7 @@ void UBSInventoryPage::BuildPage(UCanvasPanel* Canvas)
 void UBSInventoryPage::BuildItems(UVerticalBox* List)
 {
 	const ABSPlayerCharacter* Player = GetPlayer();
-	const TArray<FBSInventoryEntry>& Items = Player->GetInventory()->GetEntries();
+	const TArray<FBSInventoryEntry> Items = Player ? Player->GetInventory()->GetEntries() : TArray<FBSInventoryEntry>();
 	if (Items.IsEmpty()) { List->AddChildToVerticalBox(BSUI::Text(WidgetTree, BSLoc::Text(TEXT("Inventory_Empty")), EBSFont::Light, 18.f, BSUI::Dim)); }
 	for (const FBSInventoryEntry& Item : Items)
 	{
@@ -246,7 +246,7 @@ void UBSInspectPage::BuildPage(UCanvasPanel* Canvas)
 
 	const FBSItemRow* Row = UBSInventoryComponent::FindItem(ItemId);
 	UTextBlock* Name = BSUI::Text(WidgetTree, Row ? BSLoc::Text(Row->NameKey) : FText::FromName(ItemId), EBSFont::Light, 25.f, BSUI::Cream, 80);
-	BSUI::Place(Canvas, Name, TopLeft, TopLeft, FVector2D(120.0, 84.0));
+	BSUI::Place(Canvas, Name, PageTopLeft, PageTopLeft, FVector2D(120.0, 84.0));
 
 	SideText = BSUI::Text(WidgetTree, FText::GetEmpty(), EBSFont::Handwriting, 21.f, BSUI::Cream, 10);
 	SideText->SetJustification(ETextJustify::Center);
@@ -348,7 +348,7 @@ void UBSDocumentPage::BuildPage(UCanvasPanel* Canvas)
 	Scroll->SetScrollBarVisibility(ESlateVisibility::Collapsed);
 	Scroll->SetConsumeMouseWheel(EConsumeMouseWheel::Always);
 	Scroll->SetRenderTransformAngle(-0.6f);
-	BSUI::Place(Canvas, Scroll, Middle, Middle, FVector2D(0.0, 0.0), Size - FVector2D(130.0, 110.0));
+	BSUI::Place(Canvas, Scroll, PageMiddle, PageMiddle, FVector2D(0.0, 0.0), Size - FVector2D(130.0, 110.0));
 	UVerticalBox* Sheet = WidgetTree->ConstructWidget<UVerticalBox>();
 	Scroll->AddChild(Sheet);
 
@@ -451,18 +451,18 @@ void UBSJournalPage::BuildPage(UCanvasPanel* Canvas)
 	NoteTitle = BSUI::Text(WidgetTree, FText::GetEmpty(), EBSFont::Typewriter, 14.f, BSUI::Ink);
 	NoteTitle->SetWrapTextAt(500.f);
 	NoteTitle->SetRenderTransformAngle(0.8f);
-	BSUI::Place(Canvas, NoteTitle, Middle, FVector2D::ZeroVector, FVector2D(80.0, -340.0));
+	BSUI::Place(Canvas, NoteTitle, PageMiddle, FVector2D::ZeroVector, FVector2D(80.0, -340.0));
 	NoteText = BSUI::Text(WidgetTree, FText::GetEmpty(), EBSFont::Handwriting, 20.f, PenBlue);
 	NoteText->SetWrapTextAt(500.f);
 	NoteText->SetLineHeightPercentage(1.35f);
 	NoteText->SetRenderTransformAngle(0.8f);
-	BSUI::Place(Canvas, NoteText, Middle, FVector2D::ZeroVector, FVector2D(80.0, -270.0));
+	BSUI::Place(Canvas, NoteText, PageMiddle, FVector2D::ZeroVector, FVector2D(80.0, -270.0));
 
 	UScrollBox* List = WidgetTree->ConstructWidget<UScrollBox>();
 	List->SetScrollBarVisibility(ESlateVisibility::Collapsed);
-	UCanvasPanelSlot* Slot = Canvas->AddChildToCanvas(List);
-	Slot->SetAnchors(FAnchors(0.f, 0.f, 0.f, 1.f));
-	Slot->SetOffsets(FMargin(120.f, 186.f, 640.f, 80.f));
+	UCanvasPanelSlot* ListSlot = Canvas->AddChildToCanvas(List);
+	ListSlot->SetAnchors(FAnchors(0.f, 0.f, 0.f, 1.f));
+	ListSlot->SetOffsets(FMargin(120.f, 186.f, 640.f, 80.f));
 
 	const auto Section = [this, List](FName Key) { List->AddChild(BSUI::Text(WidgetTree, BSLoc::Upper(Key), EBSFont::Light, 14.f, BSUI::Dim, 260)); };
 	const UBSObjectiveSubsystem* Story = Sub<UBSObjectiveSubsystem>();
@@ -538,7 +538,7 @@ public:
 		};
 		const auto Line = [&](TArray<FVector2f> Points, const FLinearColor& Color, float Width)
 		{
-			FSlateDrawElement::MakeLines(Out, static_cast<uint32>(Layer + 1), Geometry.ToPaintGeometry(), MoveTemp(Points), ESlateDrawEffect::None, Color * Style.GetColorAndOpacityTint(), true, Width);
+			FSlateDrawElement::MakeLines(Out, static_cast<uint32>(Layer + 1), Geometry.ToPaintGeometry(), MoveTemp(Points), ESlateDrawEffect::None, Color * Style.GetColorAndOpacityTint(), true, Width); // VERIFY-UE58: FVector2f overload
 		};
 
 		const FLinearColor Pencil(0.06f, 0.058f, 0.055f, 0.85f);
@@ -653,10 +653,10 @@ void UBSMapPage::BuildPage(UCanvasPanel* Canvas)
 		Drawing->SetContent(MoveTemp(Rooms), MoveTemp(Doors));
 		Drawing->SetVisibility(ESlateVisibility::HitTestInvisible);
 		Drawing->SetRenderTransformAngle(0.4f);
-		BSUI::Place(Canvas, Drawing, Middle, Middle, FVector2D(0.0, 50.0), Size - FVector2D(170.0, 150.0));
+		BSUI::Place(Canvas, Drawing, PageMiddle, PageMiddle, FVector2D(0.0, 50.0), Size - FVector2D(170.0, 150.0));
 		BSUI::Place(Canvas, BSUI::Text(WidgetTree, BSLoc::Text(TEXT("Map_Legend")), EBSFont::Light, 13.f, BSUI::Dim, 60), FVector2D(1.0, 1.0), FVector2D(1.0, 1.0), FVector2D(-90.0, -60.0));
 	}
-	else { BSUI::Place(Canvas, BSUI::Text(WidgetTree, BSLoc::Text(TEXT("Map_None")), EBSFont::Light, 19.f, BSUI::Dim, 40), Middle, Middle, FVector2D::ZeroVector); }
+	else { BSUI::Place(Canvas, BSUI::Text(WidgetTree, BSLoc::Text(TEXT("Map_None")), EBSFont::Light, 19.f, BSUI::Dim, 40), PageMiddle, PageMiddle, FVector2D::ZeroVector); }
 
 	UVerticalBox* List = WidgetTree->ConstructWidget<UVerticalBox>();
 	BSUI::Place(Canvas, List, FVector2D(0.0, 1.0), FVector2D(0.0, 1.0), FVector2D(120.0, -60.0), FVector2D(220.0, 40.0));

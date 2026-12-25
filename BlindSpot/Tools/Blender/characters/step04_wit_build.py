@@ -16,7 +16,7 @@ mw = W0[F0].mean(1); g = lambda f: sum(mw[:, bi[b]] for b in bones if f(b)); ctr
 hand = g(is_hand); leg = g(lambda b: b[:-2] in ("thigh", "calf")); foot = g(lambda b: b[:-2] in ("foot", "ball"))
 arm = g(lambda b: b[:-2] in ("upperarm", "lowerarm")) + hand
 drop = ((leg + foot > .4) & (ctr[:, 2] > .30)) | ((arm < .4) & (ctr[:, 2] < 1.44) & (ctr[:, 2] > .30))   # never visible under the cloth
-fine = ~drop & (hand < .55) & (leg + foot < .5)
+hdw = g(lambda b: b == "head"); hidden = (arm < .25) & (ctr[:, 2] < 1.62) & (np.abs(ctr[:, 0]) < .085); drop |= hidden; fine = ~drop & (hand < .55) & (hdw < .97) & (leg < .5)
 sub = F1.reshape(-1, 4, 4); subuv = UV1.reshape(-1, 4, 4, 2)
 T, U = tri_of_quads(sub[fine].reshape(-1, 4), subuv[fine].reshape(-1, 4, 2))
 split = set(ei[fine].ravel().tolist()); ct, cu = [], []
@@ -41,9 +41,9 @@ def body_w(P, F, it):
     for b, j in bi.items():
         if is_hand(b) or b.startswith("lowerarm") or b in ("head", "neck_02"): W[:, j] = 0
     W /= np.maximum(W.sum(1, keepdims=True), 1e-9); return laplace(W, F, it, .5)
-def ragged(a, seed, lo, hi):
+def ragged(a, seed, lo, hi, k=1.):
     t = np.stack([np.cos(a), np.sin(a), 0 * a], 1); n_ = .5 + .5 * np.clip(1.4 * fbm(t, 2.2, 2, seed), -1, 1)
-    return lo + (hi - lo) * n_ + .075 * np.abs(vnoise(t, 9, seed + 3)) + .045 * np.abs(vnoise(t, 23, seed + 5))
+    return lo + (hi - lo) * n_ + k * (.060 * np.abs(vnoise(t, 9, seed + 3)) + .050 * np.abs(vnoise(t, 26, seed + 5)))
 def biggest(F, n):
     E = edges_of(F); l = connected_components(coo_matrix((np.ones(len(E)), E.T), (n, n)), directed=False)[1]; c = np.bincount(l[F[:, 0]]); return F[l[F[:, 0]] == c.argmax()]
 def corner_uv(F, R, Cc, nr, nc, x0, x1):
@@ -74,19 +74,13 @@ def push_out(P, F, gap, it=3, tree=BVHB, rad=.07):
 
 # ---------------------------------------------------------------- tunic
 F, R, Cc = K["tF"], K["tR"].astype(int), K["tC"].astype(int); nr, nc = int(K["tNR"]), int(K["tNC"]); fr = K["tFr"]
-P = laplace(K["tV"], F, 2, .4); N, F = outward(P, F, np.stack([0 * P[:, 2], 0 * P[:, 2], P[:, 2]], 1)); zz = P[:, 2]
-# cowl folds: nested hanging arcs between the straps
-xx = P[:, 0] - .015; ds = 1.95 - zz + 5.6 * xx ** 2 * smooth(1.05, 1.45, zz)
-fw = smooth(.25, .8, fr); ph = ds / (.036 + .040 * smooth(.05, .6, ds)) + 1.0 * fbm(P, 5, 2, 8) + xx * 2.2
-hcow = .018 * np.clip(fw * smooth(1.18, 1.62, zz) * prof(ph) * (.75 + .5 * vnoise(P, 6, 9)), 0, 1.3)
-az = Cc / nc * 2 * np.pi; ver = az * 5.2 / np.pi + .8 * fbm(P * [1, 1, .25], 6, 2, 15)
-hver = .014 * prof(ver) * (1 - smooth(1.05, 1.50, zz)) * (.5 + .6 * smooth(-.5, .8, vnoise(P * [1, 1, .2], 7, 16)))
-pull = .0032 * prof((np.abs(P[:, 0]) * .9 + zz * .8) / .040 + .5 * fbm(P, 8, 2, 18)) * np.exp(-((zz - 1.50) / .10) ** 2) * (1 - fw * .6)
-P = P + N * (hcow + hver + pull + .0030 * fbm(P, 22, 3, 19) + .0014 * fbm(P, 55, 2, 20) + .004)[:, None]; P = laplace(P, F, 1, .35)
+P = laplace(K["tV"], F, 1, .4); N, F = outward(P, F, np.stack([0 * P[:, 2], 0 * P[:, 2], P[:, 2]], 1)); zz = P[:, 2]
+az = Cc / nc * 2 * np.pi
+P = P + N * (.0022 * fbm(P, 22, 3, 19) + .0011 * fbm(P, 55, 2, 20) + .003)[:, None]
 azd = np.degrees(az)
 hem = ragged(az, 31, .752, .835) - .055 * np.exp(-((azd - 262) / 24) ** 2) + .06 * np.exp(-((((azd + 180) % 360) - 172) / 9) ** 2) + .05 * np.exp(-((azd - 188) / 8) ** 2)
-f1, _ = worley(np.stack([az * .19, zz, 0 * zz], 1), 24, 5); nh = 1 - smooth(.03, .17, zz - hem)
-kill = (zz < hem) | ((f1 < .46 * nh) & (vnoise(P, 11, 33) > -.35)) | ((f1 < .22) & (vnoise(P, 5, 36) > .62) & (zz < 1.55))
+wq = np.stack([az * .19, zz, 0 * zz], 1); wq = wq + .006 * np.stack([fbm(wq, 40, 2, 5), fbm(wq, 40, 2, 6), 0 * zz], 1); f1, _ = worley(wq, 30, 5); f3, _ = worley(wq, 62, 6); nh = 1 - smooth(.03, .17, zz - hem)
+kill = (zz < hem) | ((f1 < .46 * nh) & (vnoise(P, 11, 33) > -.35)) | ((f3 < .36 * (1 - smooth(.02, .10, zz - hem)))) | ((f1 < .20) & (vnoise(P, 5, 36) > .75) & (zz < 1.45))
 F = biggest(F[kill[F].sum(1) < 2], len(P)); P = push_out(edge_round(P, F), F, .0065)
 W = np.concatenate([body_w(P, F, 25), np.zeros((len(P), 12))], 1); z = P[:, 2]; top = 1 - smooth(.98, 1.16, z); low = 1 - smooth(.84, .98, z); a_ = np.arctan2(-P[:, 1] + .01, P[:, 0])
 s = np.stack([np.maximum(0, np.cos(np.clip(np.angle(np.exp(1j * (a_ - x))) * 1.5, -np.pi / 2, np.pi / 2))) ** 1.5 for x in SK6], 1); s /= s.sum(1, keepdims=True)
@@ -100,10 +94,10 @@ NCl, NRl = int(K["lNC"]), int(K["lNR"])
 for i, (c, x0) in enumerate((("l", .554), ("r", .778))):
     P, F = K[c + "V"], K[c + "F"]; P = laplace(P, F, 1, .4); R = np.arange(len(P)) // NCl; Cc = np.arange(len(P)) % NCl; z = P[:, 2]; az = Cc / NCl * 2 * np.pi
     N, F = outward(P, F, np.stack([np.interp(-z, [-1.1, -.615, -.17], [JH[b + c][0] for b in ("thigh_", "calf_", "foot_")]), 0 * z, z], 1))
-    hk = .0095 * (.35 + .9 * smooth(-.5, .6, vnoise(P, 8, 67 + i))) * prof(z / .052 + .9 * fbm(P * [1, 1, .6], 7, 2, 50 + i) + .5 * np.sin(az + 1.7 * i)) * (np.exp(-((z - .60) / .085) ** 2) * (.4 + .6 * smooth(-.6, .6, np.sin(az))) + .9 * np.exp(-((z - .27) / .085) ** 2))
-    hv = .0045 * (.3 + .7 * smooth(-.4, .6, vnoise(P, 5, 66 + i))) * prof(az * 2.6 / np.pi + fbm(P * [1, 1, .2], 7, 2, 60 + i)); P = P + N * (hk + hv + .0028 * fbm(P, 24, 3, 62 + i))[:, None]; P = laplace(P, F, 1, .3)
-    hem = ragged(az, 71 + 9 * i, .172 + .012 * i, .222); f1, _ = worley(np.stack([az * .08, z, 0 * z + i], 1), 26, 8 + i)
-    kill = (z < hem) | (z > 1.035) | ((f1 < .36) & (z < hem + .09) & (vnoise(P, 12, 80 + i) > 0)); F = biggest(F[kill[F].sum(1) < 2], len(P)); P = push_out(edge_round(P, F), F, .005)
+    seam = -.0022 * np.exp(-(np.angle(np.exp(1j * (az - (0 if c == 'l' else np.pi)))) / .045) ** 2)
+    P = P + N * (.0020 * fbm(P, 22, 3, 62 + i) + .001 * fbm(P, 60, 2, 63 + i) + seam)[:, None]
+    hem = ragged(az, 71 + 9 * i, .172 + .010 * i, .196, .4); f1, _ = worley(np.stack([az * .08, z, 0 * z + i], 1), 52, 8 + i)
+    kill = (z < hem) | (z > 1.035) | ((f1 < .30) & (z < hem + .055) & (vnoise(P, 12, 80 + i) > .1)); F = biggest(F[kill[F].sum(1) < 2], len(P)); P = push_out(edge_round(P, F), F, .005)
     W = body_w(P, F, 14); o = "r" if c == "l" else "l"; W[:, bi["calf_" + c]] += W[:, bi["foot_" + c]] + W[:, bi["ball_" + c]] + W[:, bi["calf_" + o]]; W[:, bi["thigh_" + c]] += W[:, bi["thigh_" + o]]
     for b in bones:
         if b not in ("pelvis", "thigh_" + c, "calf_" + c): W[:, bi[b]] = 0
@@ -116,18 +110,48 @@ hV, hF, hU, hW = map(np.concatenate, A)
 # ---------------------------------------------------------------- game resolution cloth: decimate, protect torn borders
 me = bpy.data.meshes.new("c"); me.from_pydata(hV.tolist(), [], hF.tolist()); l = me.uv_layers.new(name="UVMap"); l.data.foreach_set("uv", hU.ravel())
 ob = bpy.data.objects.new("c", me); bpy.context.collection.objects.link(ob)
-md = ob.modifiers.new("d", "DECIMATE"); md.ratio = .40; md.use_collapse_triangulate = True
+md = ob.modifiers.new("d", "DECIMATE"); md.ratio = .32; md.use_collapse_triangulate = True
 m2 = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); lV = np.zeros(len(m2.vertices) * 3); m2.vertices.foreach_get("co", lV); lV = lV.reshape(-1, 3)
 lT = np.array([list(p.vertices) for p in m2.polygons]); lU = np.zeros(len(m2.loops) * 2); m2.uv_layers[0].data.foreach_get("uv", lU); lU = lU.reshape(-1, 3, 2)
 dd, i = cKDTree(hV).query(lV, k=3); w = 1 / (dd + 1e-4); w /= w.sum(1, keepdims=True); lW = (hW[i] * w[..., None]).sum(1); print("cloth tris", len(lT), "from", 2 * len(hF))
 # frayed threads: thin bent strips hanging from the torn edges
 be = boundary_loops(lT)[1]; hN = vnormals(lV, lT); tV, tT, tU, tW = [], [], [], []; o = len(lV); uvof = {int(a): b for t, u in zip(lT, lU) for a, b in zip(t, u)}
-for a, b in be[rng.rand(len(be)) < .36]:
-    r_ = rng.rand(); p = lV[a] * r_ + lV[b] * (1 - r_); ed = norm(lV[b] - lV[a]); L = rng.gamma(2.2, .0065) + .004
-    dn = norm(np.array([0, 0, -1.]) + rng.normal(0, .45, 3) + .35 * hN[a]); wd = ed * rng.uniform(.0006, .0014); q1 = p + dn * L * .55; q2 = q1 + norm(dn + rng.normal(0, .35, 3) + [0, 0, -.4]) * L * .45
+for a, b in be[rng.rand(len(be)) < .55]:
+    r_ = rng.rand(); p = lV[a] * r_ + lV[b] * (1 - r_); ed = norm(lV[b] - lV[a]); L = rng.gamma(1.5, .0085) + .003
+    dn = norm(np.array([0, 0, -1.]) + rng.normal(0, .45, 3) + .35 * hN[a]); wd = ed * rng.uniform(.0003, .0008); q1 = p + dn * L * .55; q2 = q1 + norm(dn + rng.normal(0, .35, 3) + [0, 0, -.4]) * L * .45
     tV += [p - wd - dn * .002, p + wd - dn * .002, q1 - wd * .8, q1 + wd * .8, q2]; tT += [[o, o + 1, o + 3], [o, o + 3, o + 2], [o + 2, o + 3, o + 4]]; tU += [[uvof[int(a)]] * 3] * 3; tW += [lW[a]] * 5; o += 5
 tU = np.array(tU, float) + np.array([[0, 0], [2e-4, 0], [0, 2e-4]]); print("thread tris", len(tT))
 cV = np.concatenate([lV, np.array(tV)]); cT = np.concatenate([lT, np.array(tT)]); cU = np.concatenate([lU, tU]); cW = np.concatenate([lW, np.array(tW)])
+
+# ---------------------------------------------------------------- nails: curved plates over the finger and toe tips
+JT = {b: S["jt"][i] for b, i in bi.items()}; nV, nT, nU, nW = [], [], [], []; o = 0
+def plate(base, tip, dor, width, over, b, uvc):
+    global o
+    ax_ = norm(tip - base); lt_ = np.cross(ax_, dor); lt_ = norm(lt_); dor = norm(np.cross(lt_, ax_)); L = np.linalg.norm(tip - base) + over; nu, nv_ = 5, 5; g0 = o
+    for i in range(nv_):
+        t_ = i / (nv_ - 1); w_ = width * (1 - .22 * t_ ** 2)
+        for j in range(nu):
+            u_ = j / (nu - 1) * 2 - 1; p0 = base + ax_ * L * t_ + lt_ * w_ * u_ + dor * .012
+            q, n, _, dd_ = BVHB.ray_cast(p0.tolist(), (-dor).tolist(), .02); s_ = (p0 - np.array(q)) @ dor if q is not None else .012 + .003 * u_ ** 2
+            nV.append(p0 - dor * s_ + dor * (.0011 - .0009 * u_ ** 2 - .0012 * (i == 0))); w0 = np.zeros(NB + 12); w0[bi[b]] = 1; nW.append(w0)
+    # smooth the plate so it reads as one rigid nail
+    G = np.array(nV[g0:]).reshape(nv_, nu, 3); fit = np.stack([np.ones(nv_), np.arange(nv_), np.arange(nv_) ** 2.0], 1); 
+    for j in range(nu): c_, *_ = np.linalg.lstsq(fit[:4], G[:4, j], rcond=None); G[:, j] = fit @ c_
+    G[-1] -= dor * .0012; nV[g0:] = list(G.reshape(-1, 3))
+    for i in range(nv_ - 1):
+        for j in range(nu - 1):
+            a, b_ = g0 + i * nu + j, g0 + i * nu + j + 1; f4 = [a, b_, b_ + nu, a + nu]; uv4 = [uvc + np.array([(k_ - g0) % nu, (k_ - g0) // nu]) * .0022 for k_ in f4]
+            nT.extend([[f4[0], f4[1], f4[2]], [f4[0], f4[2], f4[3]]]); nU.extend([[uv4[0], uv4[1], uv4[2]], [uv4[0], uv4[2], uv4[3]]])
+    o += nu * nv_
+def uv_near(p):
+    i = int(cKDTree(Vs).query(p)[1]); r_ = np.nonzero((Ts == i).any(1))[0][0]; return U[r_][list(Ts[r_]).index(i)]
+for c in "lr":
+    v1 = norm(JT["middle_01_" + c] - JH["middle_01_" + c]); v3 = norm(JT["middle_03_" + c] - JH["middle_03_" + c]); dor = -norm((v3 - v1) - v1 * ((v3 - v1) @ v1)); th = JT["thumb_03_" + c] - JH["thumb_03_" + c]
+    for f, w_ in (("thumb", .0082), ("index", .0066), ("middle", .0068), ("ring", .0064), ("pinky", .0054)):
+        a, b_ = JH["%s_03_%s" % (f, c)], JT["%s_03_%s" % (f, c)]; ax_ = norm(b_ - a); dn = norm(dor - ax_ * (dor @ ax_))
+        if f == "thumb": side_ = np.cross(ax_, dor); dn = norm(dn * .55 + norm(side_) * (.8 if side_[1] < 0 else -.8)); dn = norm(dn - ax_ * (dn @ ax_))
+        plate(b_ - ax_ * .017, b_ - ax_ * .001, dn, w_, .0075, "%s_03_%s" % (f, c), uv_near(b_))
+print("nail tris", len(nT)); Vs = np.concatenate([Vs, np.array(nV)]); Ts = np.concatenate([Ts, np.array(nT) + len(Ws)]); U = np.concatenate([U, np.array(nU)]); Ws = np.concatenate([Ws, np.array(nW)[:, :NB]])
 
 # ---------------------------------------------------------------- merge + tunic bones
 sk = ["tunic_fl", "tunic_fr", "tunic_sl", "tunic_sr", "tunic_bl", "tunic_br"]; sb = [b + "_01" for b in sk] + [b + "_02" for b in sk]
