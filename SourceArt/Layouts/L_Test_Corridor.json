@@ -234,5 +234,5 @@
   {"id": "Cam_Flashlight", "loc": [1750, 215, 162], "rot": [-9, 173, 0], "fov": 80}
  ],
  "fog": {"density": 0.03, "height_falloff": 0.05, "volumetric": true, "color": [0.36, 0.42, 0.5], "cutoff_distance": 6000},
- "post": {"exposure_min": 1.0, "exposure_max": 3.0, "vignette": 0.35, "grain": 0.15, "saturation": 0.9, "tint_shadows": [0.94, 1.0, 1.05]}
+ "post": {"exposure_min": 4.7, "exposure_max": 5.2, "vignette": 0.35, "grain": 0.15, "saturation": 0.9, "tint_shadows": [0.94, 1.0, 1.05]}
 }
