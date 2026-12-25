@@ -131,3 +131,18 @@ Aras ve Elif'in yüzleri referans kadar ayrıntılı olmak zorunda değildir. Ta
 - Dosyadaki `2006` tarihi korunur: hastane 1998'de kapandı. Bu bir hata değil, oyuncunun fark edeceği bir ipucudur.
 - Ambulansta ve dosyada gerçek Kızılay hilali/devlet amblemi kullanılmaz (koruma altındaki işaretler); yerine özgün hastane amblemi ve kırmızı şerit konur.
 - Giriş ışıkları yanıyor olsa da ana kapı kilitlidir; kulübedeki anahtar yan girişi açar.
+
+## REF16-REF21: Aras'ın elleri, montu ve birinci şahıs duruşları (V05, bağlayıcı)
+
+**REF16, el (sırt ve avuç).** 30'lu yaşlarda, kemikli ve çalışmış bir erkek eli. Parmak boğumları geniş ve hafif kızarık, üzerlerinde ince kırışık yumakları. Sırtta belirgin tendonlar, ince damarlar, seyrek koyu kıllar (bilekte sık, parmakların ilk boğumunda az). İşaret parmağı tendonunun üzerinde küçük bir yara izi. Tırnaklar kısa, mat, pembe-bej. Avuçta üç ana çizgi ve ince çizgi ağı, parmak uçlarında parmak izi, uçlar daha kırmızı. Bilekte iki fleksör tendonu ve ulna çıkıntısı.
+**REF17, mont.** Çok koyu kahverengi, yıpranmış deri; dikiş kenarlarında açık kahve aşınma. Klasik yaka, önde pirinç fermuar, omuzda ve sırtta yatay dikiş, eğik cepler (pirinç perçinli), oval dirsek yaması, düğmeli bel bandı. İçte siyah-antrasit örgü kazak; altta koyu gri kot.
+**REF18, manşet ve dirsek.** Manşet yaklaşık 6 cm, çift sıra kiremit rengi dikiş, yuvarlak uçlu kapak ve eskimiş pirinç çıtçıt. Altından 2-3 cm fitilli antrasit kazak bileği görünür. Dirsekte birkaç büyük, yumuşak kıvrım; ince tane yalnızca yakından seçilir. Az sayıda iri su damlası, yüzey genelde yarı mat.
+**REF19, fener.** Sağ el. Kalın, siyah, tırtıklı gövdeli kısa fener; başparmak üstteki yuvarlak düğmede, dört parmak gövdeyi alttan sarar. Kol sağ alt köşeden girer, ekranın yaklaşık üçte birini kaplar. Işık sıcak (yaklaşık 3000-3500 K); huzme hafif siste görünür; hedefteki sandalye altın renginde parlar ve ıslak zeminde uzun yansıma bırakır. Floresan kapalıyken ortam lacivert-siyah, ama okunur.
+**REF20, kapı.** Sol el kapı kolunu üstten kavrar, başparmak kolun altında ileri uzanır. Kol: eskimiş pirinç, köşeli L biçimi, yuvarlak rozet, iki vida. Kapı: yeşil boya, altında dikey damar dokusu, kenarlarda gri alt boyaya kadar dökülme. Aralıktan sıcak masa lambası görünür.
+**REF21, fotoğraf.** İki el, asimetrik: sol el üst köşeyi başparmak önde tutar, sağ el alt köşeyi. Fotoğrafın kenarları kırık ve sararmış. Soldan sıcak lamba, sağdan soğuk ay ışığı.
+
+### Kararlar
+- 207 kapısının kolu REF20'ye göre pirinç ve yuvarlak rozetli olur (REF1'deki uzaktan görünen çelik kolun yerine; yeni ve yakın referans esas).
+- Koridorun zemini REF1'deki terrazzo olarak kalır; REF19'dan yalnızca ıslaklık, uzun yansımalar ve fener huzmesinin görünüşü alınır.
+- Fener sağ elde, kapı sol elle açılır; böylece fener elden bırakılmadan kapı açılabilir.
+- Fotoğraftaki görüntü kendi hastane modelimizin renderından üretilir; referans görsel doku olarak kullanılmaz.
