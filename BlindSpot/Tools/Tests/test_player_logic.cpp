@@ -1,5 +1,6 @@
 // g++ -std=c++20 -Wall -Wextra -I Source/BlindSpot Tools/Tests/test_player_logic.cpp -o Tools/Tests/out/test_player_logic
 #include "Core/Logic/BatteryModel.h"
+#include "Core/Logic/ExposureModel.h"
 #include "Core/Logic/HeadBobModel.h"
 #include "Core/Logic/HealthModel.h"
 #include "Core/Logic/LimbSolver.h"
@@ -358,9 +359,34 @@ static void Limbs()
 	CHECK(bCycle);
 }
 
+static void Exposure()
+{
+	using E = ExposureModel;
+	// Maps with the reference range, and maps without a volume, stay as they are.
+	CHECK(E::DarkScale(E::Reference) == 1.f && E::LitScale(E::Reference) == 1.f);
+	CHECK(Near(E::ScaleBetween(3.f, 1.f), 4.f, 1e-4f) && Near(E::ScaleBetween(-2.f, 1.f), 0.125f, 1e-5f));
+	CHECK(E::ScaleBetween(1000.f, 0.f) == 4096.f);
+	// One stop of compensation is one EV less; a reversed range does not flip.
+	CHECK(E::FromSettings(5.f, 6.f, 1.f).Dark == 4.f && E::FromSettings(5.f, 6.f, 1.f).Lit == 5.f);
+	CHECK(E::FromSettings(5.f, 4.f, 0.f).Lit == 5.f);
+
+	// The torch (defaults of UBSFlashlightComponent) on a wall of albedo 0.3, over the whole hospital range.
+	const ExposureRange Hospital = E::FromSettings(4.7f, 5.2f, 0.f);
+	const float Core = 95.f * E::DarkScale(Hospital);
+	std::printf("  torch at EV100 4.7..5.2: x%.1f = %.0f cd, spill %.0f cd; lit rooms x%.1f\n", E::DarkScale(Hospital), Core, 10.f * E::DarkScale(Hospital), E::LitScale(Hospital));
+	const auto Stops = [Core](float Metres, float EV) { return E::StopsAboveGrey(E::WallLuminance(Core * E::NearWallDim(Metres * 100.f, 350.f), Metres, 0.3f), EV); };
+	for (const float Metres : { 0.5f, 1.f, 1.5f, 2.f, 3.f, 4.f, 8.f }) { std::printf("  %.1f m: %.2f..%.2f stops above grey\n", Metres, Stops(Metres, 5.2f), Stops(Metres, 4.7f)); }
+	for (float EV = 4.7f; EV <= 5.21f; EV += 0.1f)
+	{
+		CHECK(Stops(4.f, EV) > 2.f && Stops(4.f, EV) < 3.f);
+		CHECK(Stops(1.5f, EV) > Stops(4.f, EV) && Stops(1.5f, EV) < 3.75f);
+		CHECK(Stops(0.5f, EV) < 4.5f);
+	}
+}
+
 int main()
 {
-	Stamina(); Battery(); HeadBob(); Stairs(); LookBack(); Health(); Wading(); Limbs();
+	Stamina(); Battery(); HeadBob(); Stairs(); LookBack(); Health(); Wading(); Limbs(); Exposure();
 	std::printf("player logic: %d checks, %d failures\n", Checks, Failures);
 	return Failures ? 1 : 0;
 }
