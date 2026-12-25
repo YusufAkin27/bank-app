@@ -1,0 +1,4 @@
+// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
+#pragma once
+#include "Components/ActorComponent.h"
+class UPhysicsHandleComponent : public UActorComponent { UE_STUB_CLASS(UPhysicsHandleComponent, UActorComponent) TObjectPtr<UPrimitiveComponent> GrabbedComponent; float LinearDamping; float LinearStiffness; float AngularDamping; float AngularStiffness; float InterpolationSpeed; uint32 bSoftAngularConstraint : 1; uint32 bSoftLinearConstraint : 1; uint32 bInterpolateTarget : 1; virtual void GrabComponentAtLocation(UPrimitiveComponent*, FName, FVector); virtual void GrabComponentAtLocationWithRotation(UPrimitiveComponent*, FName InBoneName, FVector Location, FRotator Rotation); virtual void ReleaseComponent(); UPrimitiveComponent* GetGrabbedComponent() const; void SetTargetLocation(FVector); void SetTargetRotation(FRotator); void SetTargetLocationAndRotation(FVector, FRotator); void GetTargetLocationAndRotation(FVector&, FRotator&) const; };

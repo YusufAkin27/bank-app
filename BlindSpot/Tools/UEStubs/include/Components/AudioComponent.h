@@ -1,0 +1,9 @@
+// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
+#pragma once
+#include "Components/SceneComponent.h"
+#include "Sound/SoundAttenuation.h"
+class USoundBase; class UAudioComponent;
+enum class EAudioFaderCurve : uint8 { Linear, Logarithmic, SCurve, Sin }; enum class EAudioComponentPlayState : uint8 { Playing, Stopped, Paused, FadingIn, FadingOut };
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnAudioFinished)
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnAudioFinishedNative, UAudioComponent*)
+class UAudioComponent : public USceneComponent { UE_STUB_CLASS(UAudioComponent, USceneComponent) TObjectPtr<USoundBase> Sound; uint8 bAutoDestroy : 1; uint8 bStopWhenOwnerDestroyed : 1; uint8 bAllowSpatialization : 1; uint8 bOverrideAttenuation : 1; uint8 bIsUISound : 1; uint8 bIsMusic : 1; uint8 bReverb : 1; float VolumeMultiplier; float PitchMultiplier; float LowPassFilterFrequency; uint8 bEnableLowPassFilter : 1; float Priority; TObjectPtr<USoundAttenuation> AttenuationSettings; FSoundAttenuationSettings AttenuationOverrides; FOnAudioFinished OnAudioFinished; FOnAudioFinishedNative OnAudioFinishedNative; virtual void SetSound(USoundBase*); USoundBase* GetSound() const; virtual void Play(float StartTime = 0.f); virtual void Stop(); void SetPaused(bool); virtual void FadeIn(float, float = 1.f, float = 0.f, const EAudioFaderCurve = EAudioFaderCurve::Linear); virtual void FadeOut(float, float, const EAudioFaderCurve = EAudioFaderCurve::Linear); void AdjustVolume(float, float, const EAudioFaderCurve = EAudioFaderCurve::Linear); virtual bool IsPlaying() const; EAudioComponentPlayState GetPlayState() const; void SetVolumeMultiplier(float); void SetPitchMultiplier(float); void SetUISound(bool); void SetLowPassFilterEnabled(bool); void SetLowPassFilterFrequency(float); void AdjustAttenuation(const FSoundAttenuationSettings&); void StopDelayed(float); };

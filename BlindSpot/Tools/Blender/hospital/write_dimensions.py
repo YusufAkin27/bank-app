@@ -3,7 +3,7 @@ import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 import bslib as bs
 
-man = json.load(open(os.path.join(bs.MAN, "meshes_hospital.json"), encoding="utf-8"))
+man = bs.load_manifests()[0]
 lay = json.load(open(os.path.join(bs.LAY, "L_Hospital.json"), encoding="utf-8"))
 P = {
  "SM_Hos_WindowSteel_260": "pivot = lower left corner of the 360 cm bay on the wall face; frame fills x 50..310, z 95..286, glazing plane y = -20",

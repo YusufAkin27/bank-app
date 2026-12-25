@@ -1,0 +1,105 @@
+{
+ "SK_Witness": {
+  "animations": {
+   "A_Wit_Attack": {
+    "file": "Meshes/Characters/A_Wit_Attack.fbx",
+    "fps": 30,
+    "loop": false,
+    "seconds": 1.2,
+    "speed_cm_s": 0
+   },
+   "A_Wit_Idle": {
+    "file": "Meshes/Characters/A_Wit_Idle.fbx",
+    "fps": 30,
+    "loop": true,
+    "seconds": 6.0,
+    "speed_cm_s": 0
+   },
+   "A_Wit_InspectLocker": {
+    "file": "Meshes/Characters/A_Wit_InspectLocker.fbx",
+    "fps": 30,
+    "loop": false,
+    "seconds": 3.2,
+    "speed_cm_s": 0
+   },
+   "A_Wit_Observe": {
+    "file": "Meshes/Characters/A_Wit_Observe.fbx",
+    "fps": 30,
+    "loop": true,
+    "seconds": 8.0,
+    "speed_cm_s": 0
+   },
+   "A_Wit_Retreat": {
+    "file": "Meshes/Characters/A_Wit_Retreat.fbx",
+    "fps": 30,
+    "loop": true,
+    "seconds": 1.4,
+    "speed_cm_s": 105
+   },
+   "A_Wit_Run": {
+    "file": "Meshes/Characters/A_Wit_Run.fbx",
+    "fps": 30,
+    "loop": true,
+    "seconds": 0.8,
+    "speed_cm_s": 385
+   },
+   "A_Wit_Search": {
+    "file": "Meshes/Characters/A_Wit_Search.fbx",
+    "fps": 30,
+    "loop": true,
+    "seconds": 6.0,
+    "speed_cm_s": 0
+   },
+   "A_Wit_Walk": {
+    "file": "Meshes/Characters/A_Wit_Walk.fbx",
+    "fps": 30,
+    "loop": true,
+    "seconds": 1.6,
+    "speed_cm_s": 105
+   }
+  },
+  "bones": 69,
+  "bounds_cm": [
+   67.8,
+   70.2,
+   224.9
+  ],
+  "category": "Characters",
+  "collision": "none",
+  "facing": "+Y in UE component space (mesh yaw -90)",
+  "file": "Meshes/Characters/SK_Witness.fbx",
+  "folder": "Witness",
+  "height_cm": 224.8,
+  "mass_kg": 0,
+  "nanite": false,
+  "physics": false,
+  "skeleton": "SK_Witness",
+  "slots": [
+   "MI_Wit_Skin",
+   "MI_Wit_Cloth"
+  ],
+  "status": "final",
+  "triangles": 59758,
+  "type": "skeletal"
+ },
+ "SM_Witness_Silhouette": {
+  "bounds_cm": [
+   80.3,
+   81.1,
+   209.8
+  ],
+  "category": "Characters",
+  "collision": "none",
+  "file": "Meshes/Characters/SM_Witness_Silhouette.fbx",
+  "folder": "Witness",
+  "mass_kg": 0,
+  "nanite": false,
+  "physics": false,
+  "slots": [
+   "MI_Wit_Skin",
+   "MI_Wit_Cloth"
+  ],
+  "status": "final",
+  "triangles": 14199
+ }
+}

@@ -22,7 +22,7 @@ def wheel(b, c, R, r, spokes, axis_x=True, seg=40, rim=CH, w=.012, hub=.022):
         b.tube([P(a2, hub * .8, s * .022), P(a, R - 2 * r - .004)], .0012, rim, 4, caps=False)
 
 
-@mesh("Furniture", collision="complex", physics=True, mass=19.0)
+@mesh("Furniture", collision="convex", physics=True, mass=19.0)
 def SM_Prop_Wheelchair(b):
     """1970s folding chair: chrome tube, cracked leatherette, one sagging footplate."""
     rng = b.rng

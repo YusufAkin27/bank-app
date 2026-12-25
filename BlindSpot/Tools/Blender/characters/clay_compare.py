@@ -2,7 +2,7 @@
 import sys
 from preview import *
 from PIL import Image
-k = np.load(cache("wit_low.npz")); s = reset(); s.view_settings.view_transform = "Standard"; world((.30, .30, .31), .28); a = clay("a", (.50, .485, .47), .62); o = obj("w", k["V"], k["T"], a, UV=k["U"]); b = clay("b", (.36, .35, .34), .85); o.data.materials.append(b); o.data.polygons.foreach_set("material_index", k["mat"])
+k = np.load(cache("wit_low.npz")); s = reset(); s.view_settings.view_transform = "Standard"; world((.30, .30, .31), .55); a = clay("a", (.50, .485, .47), .62); o = obj("w", k["V"], k["T"], a, UV=k["U"]); b = clay("b", (.36, .35, .34), .85); o.data.materials.append(b); o.data.polygons.foreach_set("material_index", k["mat"])
 s.render.film_transparent = True
 ps = []; W, H = 420, 941
 for i, (l, t) in enumerate([((0, -9, 1.12), (0, 0, 1.12)), ((-9, -.17, 1.12), (0, -.17, 1.12)), ((0, 9, 1.12), (0, 0, 1.12))]):

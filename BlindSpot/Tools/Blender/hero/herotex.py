@@ -6,11 +6,12 @@ Canvas      rasterises the UV layout to per-texel position, normal, material kin
 Scans       CC0 Poly Haven maps (SourceArt/ThirdParty/polyhaven/<id>) are sampled by box projection in object space through
             Canvas.scan(); swap an input by changing the id. Every recipe falls back to pure noise when a scan is missing.
 """
-import os, sys, math, zlib, glob
+import os, sys, math, zlib, glob, ctypes, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 import bslib as bs
@@ -66,8 +67,8 @@ def scan_img(id, tag):
 
 
 # ------------------------------------------------------------------ bake
-def bake(obj, res, edge_r=.003, short=.012, long=.10, samples=12, ground=None):
-    """Returns {slot: float array (h, w, 4) = short AO, edge, long AO, coverage}, rows top-down."""
+def bake(obj, res, edge_r=.003, short=.012, long=.10, samples=4, ground=None):
+    """Half resolution is enough: the masks are blurred and broken up by noise anyway. Returns {slot: float array (h, w, 4) = short AO, edge, long AO, coverage}, rows top-down."""
     import bpy
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
@@ -96,7 +97,7 @@ def bake(obj, res, edge_r=.003, short=.012, long=.10, samples=12, ground=None):
         nt.links.new(a2.outputs["AO"], cc.inputs[2])
         nt.links.new(cc.outputs[0], em.inputs[0])
         nt.links.new(em.outputs[0], out.inputs[0])
-        im = bpy.data.images.new("_bk%d" % i, res[m.name], res[m.name], alpha=True, float_buffer=True)
+        im = bpy.data.images.new("_bk%d" % i, res[m.name] // 2, res[m.name] // 2, alpha=True, float_buffer=True)
         im.colorspace_settings.name = 'Non-Color'
         im.generated_color = (0, 0, 0, 0)
         t = N("ShaderNodeTexImage")
@@ -193,10 +194,39 @@ def raster(obj, res):
     return out
 
 
+_POOL = ThreadPoolExecutor(2)
+
+
+def _map(img, q, mode="grid-wrap"):
+    """Linear lookup in two threads (scipy releases the GIL)."""
+    n = q.shape[1]
+    o = np.empty(n, "f4")
+    st = max(1, n // 8 + 1)
+    f = lambda a: ndi.map_coordinates(img, q[:, a:a + st], output=o[a:a + st], order=1, mode=mode, prefilter=False)
+    list(_POOL.map(f, range(0, n, st)))
+    return o
+
+
+def _native():
+    """Compile heronative.c once; None when no compiler is around."""
+    src, lib = os.path.join(os.path.dirname(os.path.abspath(__file__)), "heronative.c"), os.path.join(CACHE, "heronative.so")
+    try:
+        if not os.path.exists(lib) or os.path.getmtime(lib) < os.path.getmtime(src):
+            subprocess.run(["cc", "-O3", "-march=native", "-ffast-math", "-fopenmp", "-shared", "-fPIC", src, "-o", lib, "-lm"], check=True, capture_output=True)
+        return ctypes.CDLL(lib)
+    except Exception as ex:
+        print("  numpy fallback:", ex)
+        return None
+
+
+NAT = _native()
+
+
 def lattice(seed, n=48):
     return rng(("lat", seed)).random((n, n, n)).astype("f4")
 
 
+_LAT = {}
 _ROT = np.linalg.qr(np.random.default_rng(5).normal(size=(3, 3)))[0].astype("f4")
 
 
@@ -214,7 +244,10 @@ class Canvas:
         n = len(self.iy)
         cov = bk[..., 3] > .5                       # the bake may miss border texels: take the nearest baked one
         idx = ndi.distance_transform_edt(~cov, return_distances=False, return_indices=True)
-        b = bk[idx[0], idx[1]][self.iy, self.ix]
+        bk = bk[idx[0], idx[1]]
+        k = bk.shape[0] / self.shape[0]
+        q = np.stack([(self.iy + .5) * k - .5, (self.ix + .5) * k - .5])
+        b = np.stack([ndi.map_coordinates(bk[..., i], q, order=1, mode="nearest") for i in range(3)], 1)
         self.ao, self.edge, self.aol = b[:, 0], b[:, 1], b[:, 2]
         self.ao, self.aol = self.soft(self.ao, 1.2), self.soft(self.aol, 2)
         self.edge = np.clip(self.soft(self.edge, .8), 0, 1)
@@ -224,7 +257,6 @@ class Canvas:
         self.rough, self.metal, self.h = np.full(n, .5, "f4"), np.zeros(n, "f4"), np.zeros(n, "f4")
         self.nx, self.ny = np.zeros(n, "f4"), np.zeros(n, "f4")      # extra slope from scanned normal maps (DirectX)
         self.up = self.N[:, 2]
-        self._lat = {}
 
     # ---- image <-> texel list
     def img(self, a, fill=True):
@@ -244,16 +276,24 @@ class Canvas:
     def noise(self, freq, seed, octaves=4, gain=.5, stretch=(1, 1, 1), P=None, ridged=False):
         """Value-noise fBm in object space, about 0..1 with mean .5. freq = features per metre."""
         P = self.P if P is None else P
+        ks = [zlib.crc32(f"{seed}{o}".encode()) % 97 for o in range(octaves)]
+        for k in ks:
+            if k not in _LAT:
+                _LAT[k] = lattice(k)
+        if NAT:
+            fp = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
+            P = np.ascontiguousarray(P, "f4")
+            L, out = np.stack([_LAT[k] for k in ks]), np.empty(len(P), "f4")
+            NAT.fbm(fp(P), ctypes.c_long(len(P)), fp(L), 48, octaves, ctypes.c_float(gain), fp(np.array(stretch, "f4") * np.float32(freq)), fp(np.ascontiguousarray(_ROT)),
+                    int(tuple(stretch) == (1, 1, 1)), int(ridged), fp(out))
+            return out
         q = P * np.array(stretch, "f4") * freq
         t, amp, tot = 0, 1.0, 0
         for o in range(octaves):
-            k = zlib.crc32(f"{seed}{o}".encode()) % 97
-            if k not in self._lat:
-                self._lat[k] = lattice(k)
             f = np.floor(q)
             u = q - f
             u = u * u * (3 - 2 * u)
-            v = ndi.map_coordinates(self._lat[k], (f + u + 7.13 * o).T, order=1, mode="grid-wrap")
+            v = _map(_LAT[ks[o]], (f + u + (3 * o)).T.astype("f4"))
             if ridged:
                 v = 1 - np.abs(v * 2 - 1)
             t = t + v * amp
@@ -324,7 +364,7 @@ class Canvas:
             if rot:
                 i, j = j, i
             c = np.stack([(-self.P[:, j] / tile + off[1] + .31 * k) * H, (self.P[:, i] / tile + off[0] + .17 * k) * W])
-            s = np.stack([ndi.map_coordinates(a[..., ch], c, order=1, mode="grid-wrap") for ch in range(3)], 1)
+            s = np.stack([_map(a[..., ch], c) for ch in range(3)], 1)
             o = o + s * w[:, k:k + 1]
         return o
 
@@ -384,7 +424,7 @@ class Canvas:
 
 
 # ------------------------------------------------------------------ shared recipes (k = 0/1 per texel, where the recipe applies)
-RUST_D, RUST_M, RUST_L = srgb("#2a160c"), srgb("#5a2f17"), srgb("#8f5526")
+RUST_D, RUST_M, RUST_L = srgb("#2a160c"), srgb("#5a2f17"), srgb("#784724")
 
 
 def rust(c, m, seed, f=1.0, dh=.10):
@@ -404,13 +444,13 @@ def rust(c, m, seed, f=1.0, dh=.10):
 def chrome(c, k, seed, wear=1.0, warm=.5, base=None):
     """Old nickel-chrome on steel: micro scratches, haze, pin-hole pits, rust in joints and where water sits."""
     n1, n2, n3 = c.noise(7, (seed, 1), 4), c.noise(38, (seed, 2), 4), c.noise(260, (seed, 3), 3)
-    b0 = srgb("#b9b4ab") * (1 - warm) + srgb("#a99b84") * warm
-    col = b0[None] * (.80 + .34 * n1[:, None])
+    b0 = srgb("#d2cdc3") * (1 - warm) + srgb("#b09f86") * warm
+    col = b0[None] * (.86 + .24 * n1[:, None])
     if base is not None:
         col = col * base
     haze = ss(n1 * .55 + n2 * .45, .42, .70)
-    c.lay(k, col, .13 + .20 * haze + .06 * n3, 1.0)
-    film = ss(n2 * .6 + n1 * .4 + (1 - c.aol) * .25, .50, .78)              # brown tarnish film
+    c.lay(k, col, .10 + .20 * haze + .06 * n3, 1.0)
+    film = ss(n2 * .55 + n1 * .35 + (1 - c.aol) * .35 - .10 * (1 - warm), .55, .82)              # brown tarnish film
     c.tint(k * film * .75, (.72, .56, .40))
     c.lay(k * film * .6, rough=.40)
     s1 = c.scratches(int(2600 * wear), (seed, "s"), .004, .06, .0002, axis=0, dev=.5)
@@ -424,7 +464,7 @@ def chrome(c, k, seed, wear=1.0, warm=.5, base=None):
     on = ss(clus + cr * .35, .45, .75) * k
     c.lay((1 - ss(f1, r * .55, r)) * on * .95, RUST_D * 1.3, .75, .15, -.05)
     c.tint((1 - ss(f1, r, r * 2.6)) * on * .55, (.62, .42, .27))
-    bloom = n3 * .22 + n2 * .42 + n1 * .20 + (1 - c.ao) * .55 * wear + (1 - c.aol) * .12
+    bloom = n3 * .20 + n2 * .36 + n1 * .16 + (1 - c.ao) * .75 * wear + (1 - c.aol) * .16 + ss(-c.up, .3, .9) * .05
     m = ss(bloom, .70 - .05 * wear, .82) * k
     c.tint(ss(bloom, .56, .72) * k * .7, (.62, .44, .29))
     c.lay(ss(bloom, .58, .74) * k * .6, rough=.48)
@@ -441,7 +481,7 @@ def dust(c, k, amount, seed, col="#6f6557"):
     return m
 
 
-def painted(c, k, seed, top, under, primer="#7a4a38", chips=1.0, edge=1.0, gloss=.38, drip=1.0, metal_under=True, orange=1.0, chip_f=26):
+def painted(c, k, seed, top, under, primer="#7a4a38", chips=1.0, edge=1.0, gloss=.38, drip=1.0, metal_under=True, orange=1.0, chip_f=26, bias=0.0):
     """Many-layer brush paint on steel: runs, dirt streaks, chips through an older coat and primer into rust."""
     n1, n2, n3, n4 = c.noise(3.2, (seed, 1), 4), c.noise(chip_f, (seed, 2), 5), c.noise(170, (seed, 3), 3), c.noise(1100, (seed, 4), 2)
     streak = c.noise(34, (seed, 5), 4, stretch=(1, 1, .07))
@@ -456,7 +496,7 @@ def painted(c, k, seed, top, under, primer="#7a4a38", chips=1.0, edge=1.0, gloss
     c.lay(k * ss(1 - c.ao, .12, .65) * .5, rough=.78)
     c.tint(k * ss(1 - c.aol, .3, .8) * .45, (.60, .56, .48))
     f = n2 * .62 + n3 * .20 + n1 * .18                                      # chips: edges first, then clusters
-    v = f + np.clip(c.edge * 2.4 * edge, 0, .34) + (1 - c.ao) * .10
+    v = f + np.clip(c.edge * 2.4 * edge, 0, .34) + (1 - c.ao) * .10 + bias     # bias < 0 keeps open areas intact
     lv = .755 - .055 * chips
     a = ss(v, lv - .012, lv + .004) * k          # old coat shows
     b = ss(v, lv + .030, lv + .045) * k          # primer

@@ -13,7 +13,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/KismetSystemLibrary.h"
-#include "RHI.h"
+#include "RHIGlobals.h"
 #include "Templates/Tuple.h"
 #include "SubmixEffects/AudioMixerSubmixEffectDynamicsProcessor.h"
 #include "UI/BSLocalization.h"
@@ -223,7 +223,7 @@ bool UBSSettingsSubsystem::IsFrameGenerationSupported()
 bool UBSSettingsSubsystem::IsRayTracingSupported()
 {
 	const IConsoleVariable* Project = FindCVar(TEXT("r.RayTracing"));
-	return GRHISupportsRayTracing && Project && Project->GetInt() != 0; // VERIFY-UE58: global may have moved into GRHIGlobals.RayTracing.
+	return GRHIGlobals.RayTracing.Supported && Project && Project->GetInt() != 0;
 }
 
 void UBSSettingsSubsystem::ApplyUpscaler() const

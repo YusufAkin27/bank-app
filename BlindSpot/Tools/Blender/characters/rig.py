@@ -117,8 +117,10 @@ def make_mesh(name, V, T, U, mat, mats, W, wb, ao, normals=None):
     o.parent = ao; m = o.modifiers.new("Armature", "ARMATURE"); m.object = ao; return o
 
 def fbx(path, objs, anim=False):
+    bpy.context.view_layer.update()        # newly linked objects are missing from view_layer.objects until this runs
     for o in bpy.context.view_layer.objects: o.select_set(o in objs)
     bpy.context.view_layer.objects.active = objs[0]
+    if {o.name for o in bpy.context.selected_objects} != {o.name for o in objs}: raise RuntimeError("FBX selection incomplete: " + path)
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, global_scale=1.0, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE", axis_forward="Y", axis_up="Z",
         object_types={"ARMATURE", "MESH"}, use_mesh_modifiers=False, mesh_smooth_type="FACE", use_tspace=False, add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X",
         use_armature_deform_only=False, bake_anim=anim, bake_anim_use_all_bones=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False, bake_anim_force_startend_keying=True,

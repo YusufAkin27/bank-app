@@ -17,8 +17,8 @@ NC, NR = 72, 104; legs = []
 for sd, c in ((1, "l"), (-1, "r")):
     hip, kn, an = JH["thigh_" + c], JH["calf_" + c], JH["foot_" + c]; zt, zb = 1.135, .175
     z = np.linspace(zt, zb, NR); a = np.linspace(0, 2 * np.pi, NC, endpoint=False)
-    ctr = np.stack([np.interp(-z, [-1.15, -kn[2], -.17], [hip[0] * .92, kn[0], an[0]]), np.interp(-z, [-1.15, -kn[2], -.17], [hip[1] + .005, kn[1], an[1] - .002]), z], 1)
-    rx = np.interp(-z, [-1.15, -1.0, -.62, -.17], [.080, .092, .084, .076]); ry = np.interp(-z, [-1.15, -1.0, -.62, -.17], [.108, .112, .094, .084])
+    ctr = np.stack([np.interp(-z, [-1.15, -kn[2], -.17], [hip[0] * .92, kn[0] + .011 * sd, an[0] + .004 * sd]), np.interp(-z, [-1.15, -kn[2], -.17], [hip[1] + .005, kn[1], an[1] - .002]), z], 1)
+    rx = np.interp(-z, [-1.15, -1.0, -.62, -.17], [.080, .084, .072, .072]); ry = np.interp(-z, [-1.15, -1.0, -.62, -.17], [.108, .112, .094, .084])
     R = np.stack([ctr[:, 0][:, None] + rx[:, None] * np.cos(a), ctr[:, 1][:, None] + ry[:, None] * np.sin(a), np.repeat(z[:, None], NC, 1)], -1)
     R[..., 0] = np.where(R[..., 0] * sd < .004, .004 * sd, R[..., 0])
     P = R.reshape(-1, 3); P += .002 * fbm(P, 9, 2, 3)[:, None] * norm(P - np.repeat(ctr, NC, 0))
@@ -60,14 +60,14 @@ AA, EE = np.meshgrid(ang, E); dl = np.abs((AA + 180) % 360 - 180); drr = np.abs(
 # armholes: deep ellipse on each side; neckline: wide low scoop in front, shallow behind
 isb = np.sin(np.radians(AA)) > 0; arm = ((sidea) / np.where(isb, 17., 30.)) ** 2 + ((EE - 24.) / np.where(EE > 24., 28., 25.)) ** 2 < 1
 front = np.cos(np.radians(AA - 270)); front = np.clip(front, -1, 1)
-neckE = np.interp(front, [-1, -.5, 0., .5, .8, 1], [74, 72, 63.5, 58, 50, 44])
+neckE = np.interp(front, [-1, -.5, 0., .5, .8, 1], [74, 72, 65, 60, 50, 46])
 cut = arm | (EE > neckE)
 F = grid_faces(nr, TC); keep = cut.ravel()[F].sum(1) < 2
 def prof(x): x = x - np.floor(x); return np.where(x < .60, .5 - .5 * np.cos(np.pi * x / .60), .5 + .5 * np.cos(np.pi * (x - .60) / .40))
 Q = G.reshape(-1, 3); Ng = vnormals(Q, F); Ng *= np.sign((Ng * (Q - [0, 0, 1.4]) * [1, 1, 0]).sum(1).mean()); fv = front.ravel(); zq = Q[:, 2]; xq = Q[:, 0] - .02; aq = np.radians(AA.ravel())
 # oversized pattern: hanging U folds between the straps (steeper toward the shoulders), long pleats from chest to hem
-arc = 1.96 - zq + 7.5 * xq ** 2 + .35 * np.abs(xq); cowl = smooth(.15, .75, fv) * smooth(1.32, 1.62, zq) * (.028 + .020 * smooth(1.5, 1.75, zq)) * prof(arc / .068 + .45 * fbm(Q, 5, 2, 8) + 1.6 * xq)
-ple = (1 - .65 * smooth(1.40, 1.68, zq)) * (.010 + .022 * (1 - smooth(.85, 1.45, zq))) * prof(aq * 9.5 / (2 * np.pi) + .55 * fbm(Q * [1, 1, .16], 6, 2, 15) + .10 * np.sin(aq * 3)) * (.55 + .55 * smooth(-.6, .6, vnoise(Q * [1, 1, .15], 6, 16)))
+arc = 1.96 - zq + 9.0 * xq ** 2; cowl = smooth(.15, .75, fv) * smooth(1.32, 1.62, zq) * (.042 + .024 * smooth(1.5, 1.75, zq)) * prof(arc / .108 + .22 * fbm(Q, 4, 2, 8) + 1.0 * xq)
+ple = (1 - .65 * smooth(1.40, 1.68, zq)) * (.010 + .022 * (1 - smooth(.85, 1.45, zq))) * prof(aq * 9.5 / (2 * np.pi) + .55 * fbm(Q * [1, 1, .16], 6, 2, 15) + .10 * np.sin(aq * 3)) * (.55 + .55 * smooth(-.6, .6, vnoise(Q * [1, 1, .15], 6, 16))) * (1 + .8 * smooth(.1, .7, fv))
 pull = .008 * prof((np.abs(Q[:, 0]) * 1.5 + zq * .75) / .055 + .4 * fbm(Q, 7, 2, 18)) * np.exp(-((zq - 1.60) / .12) ** 2) * (1 - smooth(.2, .8, np.abs(fv)))
 Q = Q + Ng * (cowl + ple + pull + .004)[:, None]
 P = Q; Pc, Fc, used = compact(P, F[keep]); R_, C_ = used // TC, used % TC

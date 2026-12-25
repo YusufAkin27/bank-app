@@ -26,7 +26,8 @@ def surf(tex, surface="Metal", master="M_Surface", tint=(1, 1, 1), **sc):
 
 class Prop:
     def __init__(self, name, build, paint=None, mats=None, res=None, collision="complex", nanite=True, physics=False, mass=0.0, note=None,
-                 source=None, edge_r=.003, short=.012, long=.10, ground=None, angle=38.0, pad=5):
+                 source=None, edge_r=.003, short=.012, long=.10, ground=None, angle=38.0, pad=5, hide=(), variants=None, post=None):
+        self.hide, self.variants, self.post = hide, variants or {}, post
         self.name, self.build, self.paint, self.mats, self.res = name, build, paint, mats or {}, res or {}
         self.collision, self.nanite, self.physics, self.mass, self.note, self.source = collision, nanite, physics, mass, note, source
         self.edge_r, self.short, self.long, self.ground, self.angle, self.pad = edge_r, short, long, ground, angle, pad
@@ -40,7 +41,8 @@ class Prop:
         h = Hero(self.name)
         self.build(h)
         for s in h.slots:
-            self.res.setdefault(s, 1024)
+            if s not in h.tile:
+                self.res.setdefault(s, 1024)
         h.pack(self.res, self.pad)
         o = h.build(self.angle)
         for x in list(bpy.data.objects):
@@ -58,12 +60,46 @@ class Prop:
     def bake(self):
         t = time.time()
         o = self.load()
+        tile = set(filter(None, o.get("tile", "").split(",")))
+        self.cut(o, lambda f, p, m: m in tile or p in self.nobake(o))
         res = {m.name: self.res.get(m.name, 1024) for m in o.data.materials}
         r = ht.raster(o, res)
         t1 = time.time()
         b = ht.bake(o, res, self.edge_r, self.short, self.long, ground=self.ground)
         pickle.dump((r, b), open(self.path(".bake"), "wb"), 4)
         print(f"## bake raster {t1 - t:.1f}s cycles {time.time() - t1:.1f}s")
+
+    def nobake(self, o):
+        t = json.loads(o["tags"])
+        return {p for k in self.hide for p in t.get(k, ())}
+
+    @staticmethod
+    def cut(o, fn):
+        """Remove faces where fn(face, part, material name) is true, and the slots that become empty."""
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        lp = bm.faces.layers.int["part"]
+        names = [m.name for m in o.data.materials]
+        dead = [f for f in bm.faces if fn(f, f[lp], names[f.material_index])]
+        if not dead:
+            bm.free()
+            return
+        bmesh.ops.delete(bm, geom=dead, context='FACES')
+        used = sorted({f.material_index for f in bm.faces})
+        for f in bm.faces:
+            f.material_index = used.index(f.material_index)
+        bm.to_mesh(o.data)
+        bm.free()
+        mats = [o.data.materials[i] for i in used]
+        mi = np.empty(len(o.data.polygons), "i4")
+        o.data.polygons.foreach_get("material_index", mi)
+        o.data.materials.clear()
+        for m in mats:
+            o.data.materials.append(m)
+        o.data.polygons.foreach_set("material_index", mi)
+        if o.data.attributes.get("custom_normal"):
+            o.data.attributes.remove(o.data.attributes["custom_normal"])
+        bs.shade(o, 38, True)
 
     def tex(self):
         t = time.time()
@@ -72,15 +108,24 @@ class Prop:
         print(f"## tex {time.time() - t:.1f}s")
 
     def export(self):
-        o = self.load()
+        """variants: {asset name: tags to leave out}; default = the whole mesh under self.name."""
         write_mats(self.mats)
-        for a in ("kind", "part", "rot", "src"):
-            if a in o.data.attributes:
-                o.data.attributes.remove(o.data.attributes[a])
-        e = bs.export_mesh(o, "Hero", "meshes_hero", self.collision, self.nanite, self.physics, self.mass, note=self.note)
-        if self.source:
-            bs._update_json(MESHMAN, lambda d: d[self.name].__setitem__("source", self.source))
-        print("##", self.name, e["bounds_cm"], e["min_cm"], e["max_cm"], e["triangles"])
+        for name, drop in (self.variants or {self.name: ()}).items():
+            o = self.load()
+            t = json.loads(o["tags"])
+            dead = {p for k in drop for p in t.get(k, ())}
+            if dead:
+                self.cut(o, lambda f, p, m: p in dead)
+            for a in ("kind", "part", "rot", "src"):
+                if a in o.data.attributes:
+                    o.data.attributes.remove(o.data.attributes[a])
+            o.name = o.data.name = name
+            if self.post:
+                self.post(name, o)
+            e = bs.export_mesh(o, "Hero", "meshes_hero", self.collision, self.nanite, self.physics, self.mass, note=self.note)
+            if self.source:
+                bs._update_json(MESHMAN, lambda d: d[name].__setitem__("source", self.source))
+            print("##", name, e["bounds_cm"], e["min_cm"], e["max_cm"], e["triangles"])
 
     def main(self, **extra):
         for s in sys.argv[1:] or ["geo", "bake", "tex", "export"]:
@@ -89,8 +134,8 @@ class Prop:
 
 
 # ------------------------------------------------------------------ look-dev
-def stage(names, xf=None, res=(900, 900), cam=None, light="neutral", fov=34, floor=True, wall=None, exposure=0.0, samples=64, out=None, setup=None,
-          grade=False, time_limit=70):
+def stage(names, xf=None, res=(900, 900), cam=None, light="neutral", fov=34, floor=True, wall=None, exposure=0.0, samples=40, out=None, setup=None,
+          grade=False, time_limit=50):
     """Round-trip the exported FBX files into a small set. cam = (eye, target) in Blender metres."""
     bs.reset()
     meshes, mats = bs.load_manifests()

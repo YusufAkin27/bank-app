@@ -15,79 +15,100 @@ def base(S, c):
 
 
 # ---------------------------------------------------------------- stone, concrete
+def scan(sid, kind, n=2048):
+    """Greyscale or RGB map of a downloaded Poly Haven texture (CC0, see SourceArt/ThirdParty/licenses.json)."""
+    import glob
+    f = sorted(glob.glob(f"{TEX}/../ThirdParty/polyhaven/{sid}/*_{kind}_*k.jpg"))[-1]
+    return np.asarray(Image.open(f).convert("RGB" if kind == "diff" else "L").resize((n, n), Image.LANCZOS), "f4") / 255
+
+
 @tex
 def Hos_Terrazzo():
-    """2 x 2 m, dark cement binder, mixed chips 3-20 mm, 1 m slabs with thin joints, ground and polished, wet film."""
+    """2 x 2 m cast terrazzo, 1 m slabs: warm-grey binder with black, brown, grey and bone chips 3-25 mm, ground flat.
+    Micro relief and roughness detail from the Poly Haven scan terrazzo_tiles (CC0). Mean albedo about 0.17."""
     S, px, N = (2048, 2048), 1024, "Hos_Terrazzo"
     n = lambda s, **k: fbm(S, N + s, **k)
     lowf, mid, fine = n("l", lo=1, hi=7), n("m", lo=6, hi=90, beta=1.5), n("f", lo=90, beta=.7)
-    bind = lerp(srgb("#2f2d2a"), srgb("#444039"), np.clip(mid * .6 + fine * .5 - .1, 0, 1))
-    col, H = bind, fine * .10
-    pal = [srgb(c) for c in ("#232221", "#77715f", "#565046", "#968d78", "#3b3833", "#66573f", "#2e2f32", "#a9a18c", "#4b4846", "#463a2d")]
-    wts = np.array([.20, .09, .15, .05, .17, .07, .13, .025, .08, .035])
+    d = scan("terrazzo_tiles", "diff").mean(2)
+    det = np.clip(d / (blur(d, 30) + .01), .5, 1.6)
+    col = lerp(srgb("#6f6a60"), srgb("#87806f"), np.clip(mid * .6 + fine * .5 - .1, 0, 1)) * det[..., None]
+    H = fine * .06
+    pal = [srgb(c) for c in ("#2a2826", "#8d8676", "#5f584d", "#b3aa94", "#3f3b35", "#7d6748", "#393b3f", "#c9c1ac", "#57534e", "#5a4833", "#1c1b1b")]
+    wts = np.array([.19, .09, .14, .06, .15, .08, .10, .04, .07, .05, .10])
     chipm = np.zeros(S, "f4")
-    for k, (cells, gap, keep, scale) in enumerate(((60000, 1.6, .50, 1), (15000, 3.0, .60, 1), (5200, 4.5, .62, 2))):
+    wx, wy = (n("wx", lo=30, hi=260, beta=1) - .5) * 9, (n("wy", lo=30, hi=260, beta=1) - .5) * 9
+    for k, (cells, gap, keep, scale) in enumerate(((52000, 2.0, .42, 1), (13000, 4.0, .46, 1), (4300, 7.0, .36, 2))):
         e, c, _ = voronoi(S, cells, N + f"v{k}", scale)
-        wob = (n(f"w{k}", lo=60, hi=500, beta=.8) - .5) * gap * 1.6
-        m = ss(e + wob, gap - .8, gap + .8) * (np.modf(c * 977)[0] < keep)
+        e, c = warp(e, wx, wy), warp(c, wx, wy)
+        m = ss(e, gap - .8, gap + .8) * (np.modf(c * 977)[0] < keep)
         idx = np.searchsorted(np.cumsum(wts) / wts.sum(), np.modf(c * 131.7)[0]).clip(0, len(pal) - 1)
-        cc = np.stack(pal)[idx] * (.82 + .36 * np.modf(c * 53.3)[0])[..., None] * (.90 + .2 * fine)[..., None]
-        col = lerp(col, cc, m)
+        cc = np.stack(pal)[idx] * (.80 + .40 * np.modf(c * 53.3)[0])[..., None] * (.82 + .36 * fine)[..., None]
+        col = lerp(col, cc, m * .94)
         chipm = np.maximum(chipm * (1 - m), m)
-    H = H + chipm * .045
-    # slab joints
+    H = H + chipm * .035
     y, x = np.mgrid[0:2048, 0:2048]
     j = np.minimum(np.abs((x + 512) % 1024 - 512), np.abs((y + 512) % 1024 - 512)) + (mid - .5) * 1.6
-    joint = 1 - ss(j, 1.2, 2.8)
+    joint = 1 - ss(j, 1.4, 3.0)
     slab = ((x // 1024) + 2 * (y // 1024)) % 4
-    col = col * np.array([1.0, .90, .94, 1.07])[slab][..., None]
-    col = lerp(col, srgb("#1c1a18"), joint * .85)
-    halo = (1 - ss(j, 2, 46)) * (.3 + .7 * mid)
-    # hairline cracks and lost chips
-    e, _, _ = voronoi(S, 26, N + "crk", 2)
+    col = col * np.array([1.0, .88, .93, 1.06])[slab][..., None]
+    col = lerp(col, srgb("#25221e"), joint * .85)
+    halo = (1 - ss(j, 2, 60)) * (.2 + .8 * mid)
+    e, _, _ = voronoi(S, 22, N + "crk", 2)
     e = e + (mid - .5) * 46 + (n("cw", lo=20, hi=200) - .5) * 14
-    crack = (1 - ss(np.abs(e), .4, 1.6)) * ss(n("cm", lo=1, hi=4), .55, .7)
+    crack = (1 - ss(np.abs(e), .4, 1.6)) * ss(n("cm", lo=1, hi=4), .58, .72)
     pits = ss(n("pit", lo=70, hi=420, beta=.6), .90, .95)
-    dirt = np.clip(halo * .5 + ss(lowf * .6 + mid * .5, .5, .95) * .5, 0, 1)
-    col = lerp(col, srgb("#2b261f"), dirt * .42)
-    col = lerp(col, srgb("#171513"), np.clip(crack * .9 + pits * .6, 0, .9))
-    H = H - joint * .55 - crack * .5 - pits * .35 + (lowf - .5) * .8 + (mid - .5) * .10
-    dry = ss(n("d1", lo=2, hi=30, beta=1.8) * .7 + n("d2", lo=20, hi=300) * .35, .58, .74)
+    dirt = np.clip(halo * .55 + ss(lowf * .6 + mid * .5, .5, .95) * .5, 0, 1)
+    col = lerp(col, srgb("#3a332a"), dirt * .45)
+    col = lerp(col, srgb("#1a1815"), np.clip(crack * .9 + pits * .6, 0, .9))
+    H = H - joint * .55 - crack * .5 - pits * .3 + (lowf - .5) * 1.6 + (n("und", lo=3, hi=18, beta=1.6) - .5) * 1.1        # hand-ground, so never quite flat
     smear = n("sm", lo=4, hi=300, ax=.25, beta=1.2)
-    rough = .095 + dry * .20 + dirt * .06 + (smear - .5) * .05 + (fine - .5) * .03 + crack * .3 + pits * .3 + joint * .22
-    save_bc("T_" + N, col * .92)
-    save_n("T_" + N, H, px, .8)
-    save_orm("T_" + N, ao_from(H, px, 4, .5), np.clip(rough, .06, .9))
+    sr = scan("terrazzo_tiles", "rough")
+    rough = .30 + (sr - sr.mean()) * .5 + dirt * .16 + (smear - .5) * .14 + (fine - .5) * .05 + crack * .3 + pits * .3 + joint * .25 - chipm * .05
+    print("  albedo", float((col @ np.array([.2126, .7152, .0722], "f4")).mean()))
+    save_bc("T_" + N, col)
+    save_n("T_" + N, H, px, .9)
+    save_orm("T_" + N, ao_from(H, px, 4, .5), np.clip(rough, .14, .9))
 
 
 @tex
 def Hos_Ceiling():
-    """3 x 3 m board-marked concrete under old distemper: stains with tide rings, flaking around them."""
-    S, px, N = (2048, 2048), 683, "Hos_Ceiling"
+    """4 x 4 m: distempered plaster ceiling, water stains with tide rings, rotted patches where it has come down to the concrete.
+    Detail from the Poly Haven scans worn_plaster_wall, rough_plaster_broken and dirty_concrete (CC0)."""
+    S, px, N = (2048, 2048), 512, "Hos_Ceiling"
     n = lambda s, **k: fbm(S, N + s, **k)
     lowf, mid, fine, grain = n("l", lo=1, hi=6), n("m", lo=6, hi=90, beta=1.6), n("f", lo=60, hi=900, beta=1), n("g", lo=300, beta=.2)
-    drift = n("dr", lo=1, hi=16, ax=2.6, beta=1.7)
-    t = lowf * .34 + drift * .36 + mid * .26 + fine * .04
-    e, c, _ = voronoi(S, 9000, N + "v", 2)
-    e, c = [warp(a, (mid - .5) * 40, (fine - .5) * 20) for a in (e, c)]
-    d = t + (c - .5) * .11 + (fine - .5) * .05 - .655
-    paint = 1 - ss(d, -.005, .005)
-    conc = lerp(srgb("#6f685c"), srgb("#48423a"), np.clip(mid * .7 + (grain - .5) * .7, 0, 1))
-    col = lerp(srgb("#a89d83"), srgb("#8d8069"), np.clip(lowf * .6 + fine * .4, 0, 1))
-    rust = ss(n("ru", lo=3, hi=60, beta=1.5), .60, .85)
-    conc = lerp(conc, srgb("#6a4226"), rust * .65)
-    col = lerp(conc, col, paint)
-    stain = ss(t, .50, .70)
-    col = lerp(col, col * srgb("#8d6c45") * 1.5, stain * .85)
-    for a, w_, s_ in ((.50, .008, .55), (.565, .006, .35), (.62, .010, .5)):
+    flat = lambda a, k: np.clip(a / (blur(a, k) + .01), .4, 1.9)
+    rep = lambda a, k: np.roll(np.tile(a[::k, ::k], (k, k)), (311, 177), (0, 1))                       # 2 m scans at real scale
+    pl, br, cc = [rep(flat(scan(i, "diff").mean(2), 40), 2) for i in ("worn_plaster_wall", "rough_plaster_broken", "dirty_concrete")]
+    drift = n("dr", lo=1, hi=12, ax=1.8, beta=1.8)
+    t = lowf * .30 + drift * .40 + mid * .26 + fine * .04
+    d = t + (br - 1) * .10 + (n("sh", lo=10, hi=160, beta=1.2) - .5) * .12 - .625
+    paint = 1 - ss(d, -.006, .006)
+    deep = ss(d, .06, .09)
+    base = lerp(srgb("#b3a88e"), srgb("#978a72"), np.clip(lowf * .6 + mid * .5, 0, 1)) * (.55 + .45 * pl)[..., None] * (1 + (fine - .5) * .08)[..., None]
+    scratch = lerp(srgb("#8f8571"), srgb("#6f6658"), mid) * br[..., None]
+    conc = lerp(srgb("#67615a"), srgb("#47423c"), np.clip(mid * .7 + (grain - .5) * .7, 0, 1)) * cc[..., None]
+    rust = ss(n("ru", lo=3, hi=60, beta=1.5), .55, .85)
+    col = lerp(scratch, conc, deep)
+    col = lerp(col, srgb("#5e3b22"), rust * .60)
+    col = lerp(col, base, paint)
+    stain = ss(t, .46, .66)
+    col = lerp(col, col * srgb("#8f6d45") * 1.45, stain * .85)
+    for a, w_, s_ in ((.47, .008, .55), (.525, .006, .35), (.575, .010, .5)):
         col = lerp(col, srgb("#4d3820"), np.exp(-((t + (fine - .5) * .02 - a) / w_) ** 2) * s_ * ss(n("rg", lo=2, hi=18), .3, .6))
-    col = lerp(col, srgb("#231d16"), ss(n("mo", lo=20, hi=400, beta=1) + stain * .2, .84, 1.0) * .7)
-    edge = np.clip(ndi.gaussian_filter(1 - paint, 3, mode="wrap") - ndi.gaussian_filter(1 - paint, .6, mode="wrap"), 0, 1) * paint
-    col = lerp(col, srgb("#b7ad96"), edge * .6)
-    H = lerp((fine - .5) * .7 + (grain - .5) * .4, .8 + (lowf - .5) * 2 + (mid - .5) * .5, paint) + edge * 1.6
+    col = lerp(col, srgb("#231d16"), ss(n("mo", lo=20, hi=400, beta=1) + stain * .25, .84, 1.02) * .7)
+    e, _, _ = voronoi(S, 60, N + "ck", 2)
+    e = warp(e, (mid - .5) * 60, (n("c2", lo=8, hi=90) - .5) * 40)
+    crack = (1 - ss(e, .3, 1.5)) * ss(n("cm", lo=1, hi=6), .5, .7) * paint
+    col = lerp(col, srgb("#2a241c"), crack * .7)
+    g_ = lambda a, k: ndi.gaussian_filter(a, k, mode="wrap")
+    edge = np.clip(g_(1 - paint, 2.4) - g_(1 - paint, .5), 0, 1) * paint
+    col = lerp(col, srgb("#c4baa2"), edge * .55)
+    H = lerp((br - 1) * 1.6 + (grain - .5) * .5 - deep * 3.0, 2.2 + (lowf - .5) * 3 + (mid - .5) * .9 + (pl - 1) * .5, paint) + edge * 1.8 - crack * .8
+    print("  albedo", float((col @ np.array([.2126, .7152, .0722], "f4")).mean()))
     save_bc("T_" + N, col)
-    save_n("T_" + N, blur(H, .6), px, 1.2)
-    save_orm("T_" + N, ao_from(H, px, 8, .3), np.clip(.84 + (fine - .5) * .15 - stain * .12, 0, 1))
+    save_n("T_" + N, blur(H, .6), px, 1.1)
+    save_orm("T_" + N, ao_from(H, px, 12, .25), np.clip(.86 + (fine - .5) * .15 - stain * .14, 0, 1))
 
 
 @tex

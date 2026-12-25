@@ -6,7 +6,8 @@ import bmesh, bpy
 from mathutils import Vector, Matrix, noise as mnoise
 
 HW, WU = 3.10, 4.0           # wall texture covers 4.0 m x 3.1 m
-WALL, WALLB = "MI_Hos_Wall", "MI_Hos_WallB"
+WALLS = ("MI_Hos_Wall", "MI_Hos_WallB", "MI_Hos_WallC", "MI_Hos_WallD")
+WALL, WALLB = WALLS[:2]
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache")
 REG = {}
 
@@ -23,14 +24,26 @@ def add(name, f, cat, **kw):
     REG[name] = (f, cat, dict(collision="complex", **kw))
 
 
+def drop_replaced():
+    """Meshes delivered by the hero-prop agent (meshes_hero.json) replace ours: remove our manifest entries of the same name."""
+    hp, mp = (os.path.join(bs.MAN, f"meshes_{k}.json") for k in ("hero", "hospital"))
+    if os.path.exists(hp):
+        hero = json.load(open(hp, encoding="utf-8"))
+        bs._update_json(mp, lambda d: [d.pop(k, None) for k in hero])
+        return set(hero)
+    return set()
+
+
 def build(argv, modfile):
     """Rebuild registered meshes whose source changed. argv: optional name filters, --force."""
     os.makedirs(CACHE, exist_ok=True)
     open(os.path.join(CACHE, ".gitignore"), "w").write("*\n")
     want = [a for a in argv if not a.startswith("-")]
     src = hashlib.md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hos.py"), "rb").read()).hexdigest()
-    n = 0
+    n, hero = 0, drop_replaced()
     for name, (f, cat, kw) in REG.items():
+        if name in hero:
+            continue
         if want and not any(w in name for w in want):
             continue
         clo = [str(c.cell_contents) for c in (f.__closure__ or ()) if not callable(c.cell_contents)]

@@ -128,7 +128,9 @@
   "scalars": {
    "Tiling": 0.25,
    "RoughnessScale": 1,
-   "NormalStrength": 1
+   "NormalStrength": 1,
+   "MacroStrength": 0.35,
+   "MacroScale": 3.4
   },
   "vectors": {
    "Tint": [
@@ -138,7 +140,8 @@
    ]
   },
   "surface": "Concrete",
-  "status": "final"
+  "status": "final",
+  "source": "stains and layers procedural, detail from Poly Haven worn_plaster_wall, rough_plaster_broken, dirty_concrete (CC0)"
  },
  "MI_Hos_Concrete": {
   "master": "M_Surface",
@@ -182,6 +185,28 @@
    ]
   },
   "surface": "Metal",
+  "status": "final"
+ },
+ "MI_Hos_FlakeBack": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_Rubble_BC",
+   "N": "T_Hos_Rubble_N",
+   "ORM": "T_Hos_Rubble_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1.5,
+    1.45,
+    1.3
+   ]
+  },
+  "surface": "Concrete",
   "status": "final"
  },
  "MI_Hos_FloorTile": {
@@ -438,7 +463,7 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 900,
+   "EmissiveStrength": 420,
    "Roughness": 0.25
   },
   "vectors": {
@@ -570,24 +595,25 @@
   },
   "scalars": {
    "Tiling": 0.5,
-   "RoughnessScale": 1,
+   "RoughnessScale": 0.75,
    "NormalStrength": 1,
-   "Wetness": 0.85,
-   "WetRoughness": 0.07,
-   "DryPatches": 0.7,
-   "PuddleAmount": 0.42,
+   "Wetness": 1,
+   "WetRoughness": 0.06,
+   "DryPatches": 0.35,
+   "PuddleAmount": 0.62,
    "MacroStrength": 0.3,
    "MacroScale": 2.6
   },
   "vectors": {
    "Tint": [
-    1,
-    1,
-    1
+    1.0,
+    1.0,
+    1.02
    ]
   },
   "surface": "Tile",
-  "status": "final"
+  "status": "final",
+  "source": "procedural aggregate, micro relief and roughness detail from Poly Haven terrazzo_tiles (CC0)"
  },
  "MI_Hos_Tile": {
   "master": "M_Surface",
@@ -637,14 +663,14 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 2600,
+   "EmissiveStrength": 620,
    "Roughness": 0.3
   },
   "vectors": {
    "Tint": [
-    0.95,
+    0.8,
     1.0,
-    0.42
+    0.3
    ]
   },
   "surface": "Glass",
@@ -671,7 +697,8 @@
    ]
   },
   "surface": "Concrete",
-  "status": "final"
+  "status": "final",
+  "source": "Poly Haven CC0 scans peeling_painted_wall, worn_plaster_wall, rough_plaster_broken, worn_mossy_plasterwall, re-coloured and re-assembled (tex_wall.py)"
  },
  "MI_Hos_WallB": {
   "master": "M_Surface",
@@ -693,7 +720,54 @@
    ]
   },
   "surface": "Concrete",
-  "status": "final"
+  "status": "final",
+  "source": "Poly Haven CC0 scans peeling_painted_wall, worn_plaster_wall, rough_plaster_broken, worn_mossy_plasterwall, re-coloured and re-assembled (tex_wall.py)"
+ },
+ "MI_Hos_WallC": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_WallC_BC",
+   "N": "T_Hos_WallC_N",
+   "ORM": "T_Hos_WallC_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final",
+  "source": "Poly Haven CC0 scans peeling_painted_wall, worn_plaster_wall, rough_plaster_broken, worn_mossy_plasterwall, re-coloured and re-assembled (tex_wall.py)"
+ },
+ "MI_Hos_WallD": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_WallD_BC",
+   "N": "T_Hos_WallD_N",
+   "ORM": "T_Hos_WallD_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Concrete",
+  "status": "final",
+  "source": "Poly Haven CC0 scans peeling_painted_wall, worn_plaster_wall, rough_plaster_broken, worn_mossy_plasterwall, re-coloured and re-assembled (tex_wall.py)"
  },
  "MI_Hos_WoodDark": {
   "master": "M_Surface",

@@ -3,6 +3,7 @@ import sys
 from chlib import *
 from scipy.spatial import cKDTree
 from scipy.ndimage import map_coordinates, gaussian_filter
+TEX_OUT = os.environ.get('BS_CHAR_TEX', TEX_OUT)
 RES = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
 S = np.load(cache("wit_sculpt.npz")); L = np.load(cache("wit_low.npz")); HC = np.load(cache("wit_hi_cloth.npz"))
 bones = [str(b) for b in S["bones"]]; bi = {b: i for i, b in enumerate(bones)}; JH = {b: S["jh"][i] for b, i in bi.items()}; JT = {b: S["jt"][i] for b, i in bi.items()}
@@ -68,15 +69,15 @@ def skin():
     dd, ii = cKDTree(S["VP"]).query(P, distance_upper_bound=.02); ii = np.minimum(ii, len(S["VW"]) - 1); vw = S["VW"][ii] * .75; vein = np.where(np.isfinite(dd), np.exp(-(dd / np.maximum(vw * .55, .0004)) ** 2), 0); halo = np.where(np.isfinite(dd), np.exp(-(dd / (vw * 2.2 + .0012)) ** 2), 0)
     vk = np.clip(.35 + .9 * smooth(-.5, .6, fbm(P, 9, 2, 71)), 0, 1.1); vein *= vk; halo *= vk
     n1, n2, n3 = fbm(P, 6, 3, 60), fbm(P, 22, 4, 61), fbm(P, 90, 3, 62)
-    spots = smooth(.24, .10, cell(P, 95, VF)) * (vnoise(P, 40, 63) > -.1) + .7 * smooth(.20, .08, cell(P + .37, 190, VF)) * (vnoise(P, 60, 64) > .1)
+    spots = smooth(.24, .10, cell(P, 150, VF)) * (vnoise(P, 40, 63) > -.1) + .7 * smooth(.20, .08, cell(P + .37, 290, VF)) * (vnoise(P, 60, 64) > .1)
     # --- colour (sRGB values): chalk grey-beige, cold; REF10 pale, REF5 veins
     c = np.tile(np.array([.655, .612, .575]), (len(P), 1)); c = mix(c, [.70, .665, .635], smooth(-.2, .9, n1)); c = mix(c, [.545, .475, .445], smooth(.0, 1.0, -n1 + .4 * n2) * .75)
-    c = mix(c, [.60, .50, .475], smooth(.1, 1.0, n2) * .40 * (1 - .6 * egg)); c = mix(c, [.505, .435, .47], halo * .42 * (1 - .35 * egg)); c = mix(c, [.355, .345, .425], vein * .72 * (1 - .35 * egg))
+    c = mix(c, [.60, .50, .475], smooth(.1, 1.0, n2) * .40 * (1 - .6 * egg)); c = mix(c, [.505, .435, .47], halo * .42 * (1 - .10 * egg)); c = mix(c, [.355, .345, .425], vein * .72 * (1 - .10 * egg))
     c = mix(c, [.40, .315, .285], smooth(.05, .9, -cav) * .62); c = mix(c, [.735, .69, .645], smooth(.2, 1, cav) * .45)
     blood = hand * .55 + foot * .45; kn = np.zeros(len(P))
     for cs in "lr":
         for b, r in [("lowerarm_", .045)] + [(f + k, .016) for f in ("index_0", "middle_0", "ring_0", "pinky_0") for k in ("1_", "2_", "3_")]: kn = np.maximum(kn, np.exp(-(np.linalg.norm(P - JH[b + cs], axis=1) / r) ** 2))
-    c = mix(c, [.565, .415, .385], np.clip(kn * .55 + blood * .30 * (.6 + .4 * n2), 0, .8)); c = mix(c, [.43, .355, .30], spots * (.22 + .40 * egg) * (1 - .5 * hand))
+    c = mix(c, [.565, .415, .385], np.clip(kn * .55 + blood * .30 * (.6 + .4 * n2), 0, .8)); c = mix(c, [.43, .355, .30], spots * (.16 + .26 * egg) * (1 - .6 * hand))
     c *= (1 + .05 * n3 + .035 * fbm(P, 260, 2, 65))[:, None]
     # eggshell: paler, almost no hue, faint brown freckles
     c = mix(c, c * [1.06, 1.075, 1.085], egg * .8)
@@ -93,7 +94,7 @@ def skin():
     # --- wetness: skull and shoulders hold a film, streaks run down
     up = N[:, 2]; streak = fbm(P * [1, 1, .16], 30, 3, 68); wet = np.clip(.50 + .35 * up + .45 * streak + .25 * egg, 0, 1)
     rough = .50 - .21 * wet + .05 * n2 + .06 * smooth(.3, 1, -cav) + .22 * dirt - .05 * vein; rough = np.clip(rough + .03 * n3, .24, .78); rough = np.where(nail > .5, .34 + .25 * dirt, rough)
-    ao_v = ao_vertices(L["V"], L["T"], V[:len(S["V0"])][:0] if False else L["V"], vnormals(L["V"], L["T"]))
+    ao_v = ao_vertices(L["V"], L["T"], L["V"], vnormals(L["V"], L["T"]))
     lt, lb = raster(L["U"][L["mat"] == 0], RES); q = lt[mask]; ok = q >= 0; ao = np.ones(len(P)); ao[ok] = interp(ao_v, L["T"][L["mat"] == 0], q[ok], lb[mask][ok]); np.save(cache("wit_ao.npy"), ao_v)
     ao = np.clip(ao ** .8 * (1 - .35 * smooth(.1, 1, -cav)), 0, 1); c *= (.72 + .28 * ao)[:, None]
     egt = egg.astype(np.float32); hnd = np.clip(hand + foot, 0, 1); vP = cKDTree(S["VP"])
@@ -102,6 +103,7 @@ def skin():
         h = h + .00040 * fbm(X, 130, 2, 80) + .00016 * fbm(X, 420, 2, 81) - .00035 * (1 - smooth(.0, .28, cell(X * [1, 1, 2.6], 150))) * hnd
         d, i = vP.query(X, distance_upper_bound=.012); i = np.minimum(i, len(S["VW"]) - 1); return h + np.where(np.isfinite(d), .00055 * np.exp(-(d / np.maximum(S["VW"][i], .0008)) ** 2), 0)
     finish("Skin", mask, tid, bar, N, P, micro, 0, c, rough, ao)
+    thin = np.clip(.25 + .5 * hand + .25 * arm + .30 * smooth(.2, 1, cav), 0, 1); q = np.zeros((RES * RES, 3)); q[mask] = np.stack([np.clip(vein + .35 * halo, 0, 1), wet, thin], 1); save_png(TEX_OUT + "/T_Wit_Skin_M.png", dilate(q.reshape(RES, RES, 3), mask.reshape(RES, RES), 10))
 
 def cloth():
     V, F, UV = HC["V"], HC["F"], HC["U"]; T, U = tri_of_quads(F, UV); tid, bar = raster(U, RES); lt, _ = raster(L["U"][L["mat"] == 1], RES); mask = tid >= 0; tid, bar = tid[mask], bar[mask]
@@ -116,6 +118,7 @@ def cloth():
     c = mix(c, [.355, .345, .325], smooth(.2, 1, cav) * .45); c = mix(c, [.12, .115, .11], smooth(.1, 1, -cav) * .55)
     rust = smooth(.35, 1.0, fbm(P, 11, 4, 163)) * smooth(-.4, .5, n1 + .2); c = mix(c, [.33, .235, .16], rust * .50)
     mud = np.clip(smooth(.55, .16, z) * .75 + .55 * smooth(1.05, .74, z) * (~leg) + .30 * smooth(.3, 1, n2), 0, 1) * (.45 + .65 * smooth(-.5, .7, fbm(P, 15, 4, 164))); c = mix(c, [.275, .225, .165], mud * .62)
+    lu = np.where(leg, ((uu - .554) % .224) / .216, .5); sm = np.where(leg, np.exp(-(np.minimum(lu, 1 - lu) / .010) ** 2) + np.exp(-((lu - .5) / .010) ** 2), 0); c = mix(c, [.13, .125, .12], sm * .55)      # side seams
     edge = smooth(.018, .002, db) * (.5 + .5 * smooth(-.4, .5, n2)); c = mix(c, [.37, .345, .30], edge * .45); c *= (1 + .07 * n3)[:, None]
     wetp = smooth(-.1, .9, fbm(P * [1, 1, .4], 7, 3, 165) + .25); c *= (1 - .26 * wetp)[:, None]
     rough = np.clip(.88 - .30 * wetp + .05 * n3 + .06 * mud, .48, .97)

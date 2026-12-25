@@ -5,7 +5,7 @@ the texture step (herotex.py) can work in object space. `kind` is a small intege
 painter reads it back per texel. `slot` picks the atlas (= MI_ material). Same-shaped parts may share texels through `dup`.
 Axes: Blender metres, Z up, prop front = -Y.
 """
-import os, sys, math, random
+import os, sys, math, random, json
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 import bslib as bs
@@ -77,6 +77,8 @@ class Hero:
         self.v, self.f, self.fuv, self.fc, self.fk, self.fs, self.fp = [], [], [], [], [], [], []
         self.charts = []            # [slot, scale, dupkey or None]
         self.slots, self.part, self._dup, self._dn = [], 0, None, 0
+        self.tile = set()           # slots with tiling textures: UV0 stays in metres, no atlas, no bake
+        self.tags = {}              # name -> part ids, for variants that leave parts out
         self.src = {}               # face -> corner UVs in the scanned model's own layout
         self.kind, self.slot, self.scale, self.M = 0, None, 1.0, I4
 
@@ -121,6 +123,10 @@ class Hero:
             self.fs.append(s)
             self.fp.append(self.part)
         self.part += 1
+
+    def tag(self, name, first):
+        """Remember parts first..now under a name."""
+        self.tags.setdefault(name, []).extend(range(first, self.part))
 
     # ---- primitives
     def from_bm(self, bm, M=None, flat=False):
@@ -212,7 +218,7 @@ class Hero:
                 C.append(ch)
         return verts, F, U, C
 
-    def sweep(self, prof, path, closed_prof=True, closed=False, caps=True, M=None, up=None, maxlen=.55, sfun=None, twist=0.0, endround=0.0):
+    def sweep(self, prof, path, closed_prof=True, closed=False, caps=True, M=None, up=None, maxlen=.55, sfun=None, twist=0.0, endround=0.0, pfun=None):
         """Sweep a 2D profile [(a,b)..] (a = side, b = up; counter clockwise seen against the travel direction) along points.
         sfun(t) scales the profile. endround: rounded tip length."""
         P = [Vector(p) for p in path]
@@ -247,7 +253,7 @@ class Hero:
                 bend = (d2 - d1).normalized()
             q = Matrix.Rotation(math.radians(twist) * i / max(1, n - 1), 3, t) if twist else None
             ring = []
-            for a, b in prof:
+            for a, b in (pfun(L[i] / max(L[-1], 1e-9)) if pfun else prof):
                 o = (B * a + N * b) * s
                 if bend:
                     o = o + bend * (o.dot(bend) * (m - 1))
@@ -505,8 +511,10 @@ class Hero:
             reps.setdefault(k, i)
             rep_of[i] = reps[k]
         out, place = {}, {}
-        self.px = {i: resd[s] for i, s in enumerate(self.slots)}
+        self.px = {i: resd.get(s, 0) for i, s in enumerate(self.slots)}
         for s, slot in enumerate(self.slots):
+            if slot in self.tile:
+                continue
             res = resd[slot]
             ids = [i for k, i in reps.items() if k[0] == s]
             size = {}
@@ -533,6 +541,10 @@ class Hero:
             print(f"  pack {slot}: {len(ids)} charts, {a:.0f} px/m, fill {area * a * a / res / res:.2f}")
         self.duv, self.rot = [], []
         for u, k in zip(self.fuv, self.fc):
+            if self.slots[self.charts[k][0]] in self.tile:
+                self.duv.append(u)
+                self.rot.append(0)
+                continue
             res = self.px[self.charts[k][0]]
             x, y, rot, d = place[rep_of[k]]
             sc = self.charts[k][1] * d
@@ -607,6 +619,8 @@ class Hero:
         if me.validate(verbose=False):
             print("  WARNING: mesh had invalid geometry, repaired")
         o = bpy.data.objects.new(self.name, me)
+        o["tile"] = ",".join(sorted(self.tile))
+        o["tags"] = json.dumps(self.tags)
         bpy.context.scene.collection.objects.link(o)
         bs.shade(o, angle, weighted)
         return o

@@ -1,0 +1,200 @@
+{
+ "MI_Hero_Door207A": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hero_Door207A_BC",
+   "N": "T_Hero_Door207A_N",
+   "ORM": "T_Hero_Door207A_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "MacroStrength": 0.04,
+   "RoughnessVariation": 0.04,
+   "DetailTiling": 14,
+   "DetailStrength": 0.06
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal"
+ },
+ "MI_Hero_Door207B": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hero_Door207B_BC",
+   "N": "T_Hero_Door207B_N",
+   "ORM": "T_Hero_Door207B_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "MacroStrength": 0.04,
+   "RoughnessVariation": 0.04,
+   "DetailTiling": 14,
+   "DetailStrength": 0.06
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal"
+ },
+ "MI_Hero_DoorFrame": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hero_DoorFrame_BC",
+   "N": "T_Hero_DoorFrame_N",
+   "ORM": "T_Hero_DoorFrame_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "MacroStrength": 0.04,
+   "RoughnessVariation": 0.04,
+   "DetailTiling": 14,
+   "DetailStrength": 0.06
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal"
+ },
+ "MI_Hero_DoorHandle": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hero_DoorHandle_BC",
+   "N": "T_Hero_DoorHandle_N",
+   "ORM": "T_Hero_DoorHandle_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "MacroStrength": 0.04,
+   "RoughnessVariation": 0.04,
+   "DetailTiling": 14,
+   "DetailStrength": 0.06
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal"
+ },
+ "MI_Hero_DoorHardware": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hero_DoorHardware_BC",
+   "N": "T_Hero_DoorHardware_N",
+   "ORM": "T_Hero_DoorHardware_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "MacroStrength": 0.04,
+   "RoughnessVariation": 0.04,
+   "DetailTiling": 14,
+   "DetailStrength": 0.06
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal"
+ },
+ "MI_Hero_GlassWired": {
+  "master": "M_Glass",
+  "textures": {
+   "BC": "T_Hero_GlassWired_BC",
+   "N": "T_Hero_GlassWired_N",
+   "ORM": "T_Hero_GlassWired_ORM"
+  },
+  "scalars": {
+   "Tiling": 2,
+   "Opacity": 0.1,
+   "GlassTint": 0.9,
+   "NormalStrength": 1,
+   "RoughnessScale": 1
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Glass"
+ },
+ "MI_Hero_WheelchairFrame": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hero_WheelchairFrame_BC",
+   "N": "T_Hero_WheelchairFrame_N",
+   "ORM": "T_Hero_WheelchairFrame_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "MacroStrength": 0.04,
+   "RoughnessVariation": 0.04,
+   "DetailTiling": 14,
+   "DetailStrength": 0.06
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Metal"
+ },
+ "MI_Hero_WheelchairVinyl": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hero_WheelchairVinyl_BC",
+   "N": "T_Hero_WheelchairVinyl_N",
+   "ORM": "T_Hero_WheelchairVinyl_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1,
+   "NormalStrength": 1,
+   "MacroStrength": 0.04,
+   "RoughnessVariation": 0.04,
+   "DetailTiling": 14,
+   "DetailStrength": 0.06
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "surface": "Fabric"
+ }
+}

@@ -49,7 +49,6 @@ protected:
 
 private:
 	float WantedDepth() const;
-	void SetWaterDepth(float DepthCm);
 
 	BSLogic::ValveModel Model;
 	float FloodedDepthCm = 0.f;

@@ -175,13 +175,13 @@ void ABSPlayerCharacter::LoadMeshes()
 	const auto Load = [](const TSoftObjectPtr<USkeletalMesh>& Asset) -> USkeletalMesh*
 	{
 		if (Asset.IsNull()) { return nullptr; }
-		USkeletalMesh* Mesh = Asset.LoadSynchronous();
-		if (!Mesh) { UE_LOG(LogBlindSpot, Warning, TEXT("Player mesh '%s' is missing."), *Asset.ToString()); }
-		return Mesh;
+		USkeletalMesh* Loaded = Asset.LoadSynchronous();
+		if (!Loaded) { UE_LOG(LogBlindSpot, Warning, TEXT("Player mesh '%s' is missing."), *Asset.ToString()); }
+		return Loaded;
 	};
-	const auto Setup = [](USkeletalMeshComponent* Component, USkeletalMesh* Mesh, const TSoftClassPtr<UAnimInstance>& AnimClass)
+	const auto Setup = [](USkeletalMeshComponent* Component, USkeletalMesh* Asset, const TSoftClassPtr<UAnimInstance>& AnimClass)
 	{
-		Component->SetSkeletalMesh(Mesh);
+		Component->SetSkeletalMesh(Asset);
 		UClass* Loaded = AnimClass.IsNull() ? nullptr : AnimClass.LoadSynchronous();
 		Component->SetAnimInstanceClass(Loaded ? Loaded : UBSPlayerAnimInstance::StaticClass());
 	};
@@ -965,11 +965,11 @@ void ABSPlayerCharacter::UpdateHiding(float DeltaSeconds)
 	if (HidePhase == EHidePhase::Entering)
 	{
 		HideEye = BSPlayerTuning::Bezier(HideFrom.GetLocation(), HideVia, View.GetLocation(), T);
-		if (AController* Owner = GetController())
+		if (AController* MyController = GetController())
 		{
 			FRotator Rotation = FQuat::Slerp(HideFrom.GetRotation(), View.GetRotation(), T).Rotator();
 			Rotation.Roll = 0.0;
-			Owner->SetControlRotation(Rotation);
+			MyController->SetControlRotation(Rotation);
 		}
 		if (HideTime >= HideDuration) { HidePhase = EHidePhase::Hidden; }
 	}
@@ -1003,7 +1003,7 @@ void ABSPlayerCharacter::SetSeated(bool bNewSeated, USceneComponent* Seat)
 		AttachToComponent(Seat, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 		SetActorRelativeLocation(FVector(0.0, 0.0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - StandEyeHeight));
 		LastSeatRotation = Seat->GetComponentRotation();
-		if (AController* Owner = GetController()) { Owner->SetControlRotation(FRotator(LastSeatRotation.Pitch, LastSeatRotation.Yaw, 0.0)); }
+		if (AController* MyController = GetController()) { MyController->SetControlRotation(FRotator(LastSeatRotation.Pitch, LastSeatRotation.Yaw, 0.0)); }
 		return;
 	}
 
@@ -1052,12 +1052,12 @@ void ABSPlayerCharacter::UpdateSeat()
 	const FRotator Seat = SeatComponent->GetComponentRotation();
 	const FRotator Delta = (Seat - LastSeatRotation).GetNormalized();
 	LastSeatRotation = Seat;
-	if (AController* Owner = GetController(); Owner && !Delta.IsNearlyZero())
+	if (AController* MyController = GetController(); MyController && !Delta.IsNearlyZero())
 	{
-		FRotator View = Owner->GetControlRotation().GetNormalized();
+		FRotator View = MyController->GetControlRotation().GetNormalized();
 		View.Yaw += Delta.Yaw;
 		View.Pitch = FMath::Clamp(View.Pitch + Delta.Pitch, -80.0, 80.0);
-		Owner->SetControlRotation(View);
+		MyController->SetControlRotation(View);
 	}
 }
 

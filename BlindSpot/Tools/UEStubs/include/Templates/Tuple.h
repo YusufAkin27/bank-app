@@ -6,7 +6,7 @@ template<typename... T> struct TTuple
 	std::tuple<T...>* Impl = nullptr;
 	TTuple() = default;
 	template<typename... U> requires (sizeof...(U) == sizeof...(T) && (std::is_constructible_v<T, U&&> && ...)) TTuple(U&&...) {}
-	template<int32 I> auto& Get() { return std::get<I>(*Impl); } template<int32 I> const auto& Get() const { return std::get<I>(*Impl); }
+	bool operator==(const TTuple& O) const { return ((*(const T*)Impl == *(const T*)O.Impl) && ...); } template<int32 I> auto& Get() { return std::get<I>(*Impl); } template<int32 I> const auto& Get() const { return std::get<I>(*Impl); }
 };
 template<typename K, typename V> struct TTuple<K, V>
 {

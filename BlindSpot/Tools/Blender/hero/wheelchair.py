@@ -60,7 +60,7 @@ def build(h):
     # castors point different ways: turn everything of a castor about its stem
     turn = {-1: 27, 1: -11}
     for fs, lo, hi, d, a in parts:
-        teal = d[2] > d[0] * 3
+        teal = d[2] > d[0] * 3 or (500 < len(fs) < 600 and hi[2] > .7 and a[2] > .5)      # upholstery and the ribbed guards go
         spoke = hi[0] - lo[0] < .011 and abs(lo[0]) > .34 and hi[1] - lo[1] < .3 and len(fs) in (80, 100) and max(hi[1] - lo[1], hi[2] - lo[2]) > .15 and lo[2] < .4
         if teal or spoke:
             continue
@@ -97,12 +97,12 @@ def build(h):
     # ---- spokes: 32 per wheel, laced three-cross from both hub flanges, nipples at the rim; one missing, two bent
     yc, zc = .1495, .3435
     for s in (-1, 1):
-        for i in range(32):
+        for i in range(36):
             if s < 0 and i == 19:
                 continue
             h.use(kind=SPOKE, scale=.55)
             h.dup(("spoke", i % 6))
-            a = 2 * math.pi * (i + .5) / 32
+            a = 2 * math.pi * (i + .5) / 36
             side = 1 if i % 2 else -1
             b = a + math.radians(62) * (1 if (i // 2) % 2 else -1)
             p = Vector((s * (.3535 + side * .011), yc + .031 * math.cos(b), zc + .031 * math.sin(b)))
@@ -111,20 +111,34 @@ def build(h):
             if (s, i) in ((-1, 6), (1, 22)):
                 bow = Vector((-s * .020, .008, .006))
             pts = [p + (q - p) * t + bow * (4 * t * (1 - t)) for t in (0, .2, .4, .6, .8, 1)]
-            h.tube(pts, .0012, seg=5, caps=False)
+            h.tube(pts, .00165, seg=6, caps=False)
             n = (q - pts[-2]).normalized()
-            h.tube([q - n * .016, q - n * .004, q + n * .004], .0022, seg=6, caps=True)
+            h.tube([q - n * .016, q - n * .004, q + n * .004], .0029, seg=6, caps=True)
             h.dup(None)
         h.use(kind=CHR, scale=.8)
         for side in (-1, 1):                    # drilled hub flanges
             h.lathe([(.012, -.0015), (.034, -.0015), (.0355, 0), (.034, .0015), (.012, .0015)], align((s * (.3535 + side * .011), yc, zc), (1, 0, 0)), 28)
+
+    # ---- skirt guards: plain sheet steel, hemmed on top, dented by knees and door frames
+    for s in (-1, 1):
+        def guard(u, v, s=s):
+            y, z = -.462 + .594 * u, .566 + .176 * v
+            z += (.055 * (1 - u) - .020) * .25
+            e = smooth(min(u, 1 - u) / .10) * smooth(min(v + .05, 1.05 - v) / .15)
+            d = .0045 * nz(u * 3.1 + s, v * 1.6, 8) - .0085 * math.exp(-((u - .62 + .1 * s) / .13) ** 2 - ((v - .45) / .32) ** 2) + .0018 * nz(u * 9, v * 5, s)
+            return Vector((s * (.2915 + d * e), y, z))
+        h.use(kind=GUARD, slot=FR, scale=1.0)
+        h.sheet(guard if s > 0 else (lambda u, v: guard(1 - u, v)), 30, 10, .594, .176, thick=.0015)
+        h.tube([guard(i / 24, 1) + Vector((-s * .0008, 0, 0)) for i in range(25)], .0032, seg=8, maxlen=.3)
+        for u in (.0, 1.0):
+            h.tube([guard(u, i / 6) + Vector((-s * .0008, 0, 0)) for i in range(7)], .0024, seg=8)
 
     # ---- folding footrests: hanger tube with clamp sleeves, strut, pressed plate with rolled rim and ribs
     for s in (-1, 1):
         x, yp = s * .277, -.452
         off = .0 if s > 0 else .006
         h.use(kind=CHR, scale=1.0)
-        end = Vector((x + s * .002, -.742 - off, .118 - off))
+        end = Vector((x + s * .002, -.712 - off, .118 - off))
         h.tube([(x, yp + .004, .535), (x, yp - .062, .535), end], .0118, rad=.055, seg=16, step=7, endround=.004)
         for zz, d in ((.535, .0), ):
             h.lathe([(.0145, -.019), (.0185, -.017), (.0195, 0), (.0185, .017), (.0145, .019)], T(x, yp, zz), 20)       # sleeve on the post
@@ -142,15 +156,15 @@ def build(h):
         piv = Vector((x, end.y + .020, end.z + .034))
         P = T(*piv) @ R(s * (8.5 if s < 0 else 2.0), 'Y') @ R(-13, 'X')
         h.lathe([(.0125, -.017), (.0165, -.015), (.0165, .015), (.0125, .017)], align(piv, dirv), 18)
-        w, l, r = .200, .158, .018
+        w, l, r = .247, .178, .020
         sx = -s
-        c0 = Vector((sx * (.012 + w / 2), -.030, .010))
+        c0 = Vector((sx * (.012 + w / 2), -.034, .010))
         out = []
         for cx, cy, a0 in ((w / 2 - r, l / 2 - r, 0), (-w / 2 + r, l / 2 - r, 90), (-w / 2 + r, -l / 2 + r, 180), (w / 2 - r, -l / 2 + r, 270)):
             out += [(cx + r * math.cos(math.radians(a0 + 90 * i / 6)), cy + r * math.sin(math.radians(a0 + 90 * i / 6))) for i in range(7)]
         h.use(kind=PLATE)
         # dish: top surface inside a rolled edge
-        prof = [(0, -.0005), (.0025, .0022), (.0008, .0045), (-.0035, .0050), (-.0065, .0022)]
+        prof = [(0, -.0055), (.0030, -.0025), (.0036, .0015), (.0018, .0046), (-.0025, .0054), (-.0060, .0042), (-.0078, .0020)]
         rings = []
         outn = []
         for i, (px, py) in enumerate(out):
@@ -160,7 +174,7 @@ def build(h):
         n = len(out)
         verts, F, U, C = [], [], [], []
         ch1, ch2, ch3 = h.chart(), h.chart(), h.chart()
-        seq = [(-.0065, -.0035)] + [(0.0, -.0035)] + prof
+        seq = [(-.0065, -.0020), (-.0055, -.0055)] + prof
         for dx, dz in seq:
             verts += [Vector((out[i][0] + outn[i].x * dx, out[i][1] + outn[i].y * dx, dz)) for i in range(n)]
         run = [0]
@@ -269,12 +283,6 @@ def build(h):
     pts = [seat(u / 40, 0) + Vector((0, .002, -.003 + .0015 * nz(u * .9, 0, 0))) for u in range(41)]
     h.tube(pts, .0055, seg=8, maxlen=.3)
     h.tube([seat(u / 34, 1) + Vector((0, -.002, -.003)) for u in range(35)], .0048, seg=8, maxlen=.3)
-    # loose strips hanging from the front split
-    for w0, ln, ww in ((-.52, .050, .030), (-.30, .032, .020), (.44, .040, .026)):
-        b0 = seat((w0 + 1) / 2, 0)
-        h.sheet(lambda u, v, b0=b0, ln=ln, ww=ww: b0 + Vector(((u - .5) * ww * (1 - .65 * v), -.004 - .010 * math.sin(v * 2.2) + .004 * nz(u * 3, v * 3, ww * 99), -.004 - ln * v)),
-                3, 7, ww, ln, thick=.0016)
-
     # ---- arm pads: squashed vinyl over a plywood strip
     for s in (-1, 1):
         r = .026
@@ -360,14 +368,14 @@ def paint(cs):
     own = c.src[:, 0] >= 0
     lum = np.where(own, d.mean(1) / .27, 1)
     met = K(CHR, GUARD, SPOKE, BOLT, PLATE)
-    ht.chrome(c, K(CHR), "chr", 1.0, .42, base=np.clip(.55 + .45 * lum, .5, 1.25)[:, None])
+    ht.chrome(c, K(CHR), "chr", .8, .25, base=np.clip(.75 + .25 * lum, .7, 1.15)[:, None])
     # scanned wear (scratches, smudges) modulates our base
     c.rough = np.where((met > 0) & own, c.rough * .75 + arm[:, 1] * .35, c.rough)
     # skirt guards: dull rolled steel, stained
     k = K(GUARD)
     n1, n2, n3 = c.noise(9, "g1", 5), c.noise(60, "g2", 4), c.noise(500, "g3", 2, stretch=(1, 1, .1))
-    c.lay(k, ht.srgb("#8f8c86")[None] * (.62 + .55 * n1[:, None]) * np.clip(.6 + .4 * lum, .5, 1.3)[:, None], .30 + .28 * n1 + .1 * n3, 1)
-    c.tint(k * ht.ss(n2 * .5 + n1 * .5, .48, .7) * .8, (.55, .42, .30))
+    c.lay(k, ht.srgb("#a7a49d")[None] * (.70 + .45 * n1[:, None]) * np.clip(.6 + .4 * lum, .5, 1.3)[:, None], .30 + .28 * n1 + .1 * n3, 1)
+    c.tint(k * ht.ss(n2 * .35 + n1 * .65, .46, .74) * .5, (.62, .52, .42))
     s = c.scratches(1400, "gs", .01, .12, .0003)
     c.lay(k * s * .5, ht.srgb("#b5b0a6"), .3)
     c.h -= k * s * .02
@@ -375,8 +383,8 @@ def paint(cs):
     # spokes and bolts
     k = K(SPOKE)
     n = c.noise(45, "sp", 3)
-    c.lay(k, ht.srgb("#8e867a")[None] * (.7 + .5 * n[:, None]), .33 + .2 * n, 1)
-    ht.rust(c, k * ht.ss(n + ht.ss(c.z, .55, .05) * .10, .60, .78) * .9, "spr", dh=.02)
+    c.lay(k, ht.srgb("#b0a796")[None] * (.75 + .45 * n[:, None]), .28 + .2 * n, 1)
+    ht.rust(c, k * ht.ss(n + ht.ss(c.z, .55, .05) * .10, .66, .82) * .85, "spr", dh=.02)
     k = K(BOLT)
     n = c.noise(120, "bo", 3)
     c.lay(k, ht.srgb("#77716a")[None] * (.7 + .5 * n[:, None]), .38 + .2 * n, 1)
@@ -384,20 +392,20 @@ def paint(cs):
     # foot plates: cast aluminium, black grime between the ribs, polished ridge tops
     k = K(PLATE)
     n1, n2 = c.noise(18, "p1", 4), c.noise(230, "p2", 3)
-    c.lay(k, ht.srgb("#8b8780")[None] * (.55 + .5 * n1[:, None]), .42 + .2 * n2, 1)
-    g = k * np.clip(ht.ss(1 - c.ao, .03, .35) + ht.ss(n1, .45, .75) * .6, 0, 1)
-    c.lay(g * .9, ht.srgb("#2b241c") * (.6 + .8 * n2[:, None]), .85, 0)
+    c.lay(k, ht.srgb("#8a8478")[None] * (.55 + .5 * n1[:, None]), .36 + .2 * n2, 1)
+    g = k * np.clip(ht.ss(1 - c.ao, .03, .30) * .9 + ht.ss(n1 * .8 + n2 * .2, .55, .8) * .45, 0, 1)
+    c.lay(g * .9, ht.srgb("#30281f") * (.6 + .8 * n2[:, None]), .7, 0)
     c.lay(k * ht.ss(c.edge, .06, .25) * ht.ss(n2, .3, .55), ht.srgb("#b3aea4"), .28, 1)
     ht.rust(c, k * ht.ss(n1 * .55 + n2 * .2 + (1 - c.ao) * .3, .60, .72) * .8, "plr", dh=.04)
     # tyres: perished grey-brown rubber, clean-worn tread, mud in the grooves
     k = K(TYR)
-    ht.rubber(c, k, "ty", "#4a443c", "#7d7059", .75)
+    ht.rubber(c, k, "ty", "#4f483d", "#746955", .7)
     n = c.noise(26, "tt", 4)
     c.tint(k * ht.ss(1 - np.where(own, arm[:, 0], 1), .1, .5) * .8, (.45, .42, .38))
     c.lay(k * ht.ss(n + (1 - c.ao) * .3, .62, .80) * .7, ht.srgb("#2c261f"), .9)
     ht.rubber(c, K(GRIP), "gr", "#15151a", "#3d3a38", .35)
     c.lay(K(GRIP) * ht.ss(c.noise(30, "gw", 3), .5, .7) * .7, rough=.36)
-    ht.dust(c, K(CHR, GUARD, BOLT, PLATE, TYR, GRIP), .32, "du")
+    ht.dust(c, K(CHR, GUARD, BOLT, PLATE, TYR, GRIP), .20, "du")
     # water-line grime near the floor
     lo = ht.ss(c.z, .20, .02) * (.4 + .8 * c.noise(40, "lo", 4))
     c.tint(lo * (met > 0) * .6, (.62, .50, .38))
@@ -416,8 +424,8 @@ def vinyl(c, k):
     lea = c.scan("fabric_leather_02", "diff", .42)
     lum = 1 if lea is None else np.clip(lea.mean(1) / lea.mean(), .4, 1.9)
     disp = c.scan("fabric_leather_02", "disp", .42)
-    base = ht.srgb("#46291b")
-    c.lay(np.ones(len(k)), base[None] * ((.62 + .62 * n1) * (.55 + .45 * lum) * (.9 + .2 * n3))[:, None], .40 + .20 * n2, 0)
+    base = ht.srgb("#392a21")
+    c.lay(np.ones(len(k)), base[None] * ((.62 + .62 * n1) * (.55 + .45 * lum) * (.9 + .2 * n3))[:, None], .31 + .16 * n2, 0)
     grain, _, _ = c.cells(.0017, "gr", .5)
     c.h += k * (np.minimum(grain, .0006) / .0006 * .045 + n3 * .02)
     if disp is not None:
@@ -428,11 +436,11 @@ def vinyl(c, k):
     c.h -= k * f * .42
     c.tint(k * f * .65, (.42, .38, .34))
     ridge = ht.ss(cr, .50, .64) * (1 - f)
-    c.lay(k * ridge * ht.ss(n2, .45, .7) * .55, ht.srgb("#7b5232"), .5)                 # colour rubbed off along the folds
+    c.lay(k * ridge * ht.ss(n2, .45, .7) * .35, ht.srgb("#5f4a3c"), .5)                 # colour rubbed off along the folds
     # seat / pad wear zones, in game space
     top = ht.ss(c.up, .25, .8)
-    wear = np.clip(ht.ss(n1 * .45 + n2 * .35 + n3 * .1 + c.edge * .8 + top * .16, .58, .76), 0, 1)
-    c.lay(k * wear * .8, ht.srgb("#8a5c36")[None] * (.6 + .7 * n3[:, None]), .62)
+    wear = np.clip(ht.ss(n1 * .45 + n2 * .35 + n3 * .1 + c.edge * .8 + top * .12, .60, .80), 0, 1)
+    c.lay(k * wear * (.12 + .45 * top), ht.srgb("#6a5240")[None] * (.6 + .7 * n3[:, None]), .62)
     # crack network, open where worn
     e, cv, _ = c.cells(.0085, "ck", 1.0)
     e2, _, _ = c.cells(.0034, "ck2", .8)
@@ -442,9 +450,9 @@ def vinyl(c, k):
     ck2 = (1 - ht.ss(e2, .00010, .00026)) * ht.ss(act, .55, .9) * .8
     m = np.maximum(ck, ck2) * k
     c.lay(m * .95, ht.srgb("#1d120b"), .85, 0, -.22)
-    c.lay((1 - ht.ss(e, w, w * 4)) * act * k * .5, ht.srgb("#7d5333"), .6, None, .05)   # lifted pale lips
+    c.lay((1 - ht.ss(e, w, w * 2.2)) * act * k * .28, ht.srgb("#6b4e3a"), .6, None, .05)   # lifted pale lips
     # flaked patches down to the woven backing
-    flk = ht.ss(n2 * .5 + n1 * .3 + cv * .22 + top * .10, .70, .715) * ht.ss(act, .4, .7) * k
+    flk = ht.ss(n2 * .5 + n1 * .3 + cv * .22 + top * .07 + c.edge * .3, .85, .865) * ht.ss(act, .4, .7) * k * ht.ss(top, .3, .8)
     # splits of the seat, evaluated in the space the geometry was built in
     S = .90
     ax = np.abs(c.x)
@@ -460,10 +468,11 @@ def vinyl(c, k):
         sp[ids] = ht.ndi.map_coordinates(G, [(vs[ids] + .05) / 1.1 * (g - 1), (ws[ids] + 1.05) / 2.1 * (g - 1)], order=1, mode="nearest")
     sp = sp + (n3 - .5) * .035 + (n2 - .5) * .03
     op = np.maximum(1 - ht.ss(sp, -.004, .004), flk * .9)
+    front = 1 - ht.ss(vs, .0, .55)                                                       # sweat and light bleach the front half most
     lip = (1 - ht.ss(sp, .0, .045)) * (1 - op) * seat
     c.lay(lip * .8, ht.srgb("#8a5530"), .55, None, .35)
     fib = c.noise(1500, "f1", 2, stretch=(1, .12, 1)) * .5 + c.noise(1500, "f2", 2, stretch=(.12, 1, 1)) * .5
-    foam = ht.srgb("#a8662c")[None] * (.35 + .55 * n2 + .45 * fib)[:, None]
+    foam = ht.srgb("#7a5230")[None] * (.25 + .55 * n2 + .55 * fib)[:, None]
     c.lay(op, foam, .92, 0, -.55)
     c.h += op * (fib - .5) * .16
     c.tint(op * ht.ss(n2 * .6 + n1 * .4, .42, .68) * .8, (.42, .33, .26))
@@ -478,32 +487,33 @@ def vinyl(c, k):
 
 
 P = Prop("SM_Prop_Wheelchair", build, paint, {FR: surf("T_Hero_WheelchairFrame"), VI: surf("T_Hero_WheelchairVinyl", "Fabric")}, {FR: 2048, VI: 2048},
-         physics=True, mass=19.0, ground=0.0, source="polyhaven/" + ID, note="Frame, wheels, castors from Poly Haven wheelchair_01 (CC0), heavily modified; upholstery, spokes, pads, footrests ours.")
+         physics=True, collision="convex", mass=19.0, ground=0.0, source="polyhaven/" + ID, note="Frame, wheels, castors from Poly Haven wheelchair_01 (CC0), heavily modified; upholstery, spokes, pads, footrests ours.")
 
 
 def ref_light(objs):
     """REF1: warm-neutral light from the camera side, low, strong; blue moon from the window on the left."""
-    bs.world((.012, .017, .028), 1.0)
-    spot((-1.5, -3.4, 2.3), (0, 0, .35), 260, (1, .86, .66), 34, .10, .8)
+    bs.world((.03, .038, .055), 1.0)
+    spot((-1.3, -3.3, 2.1), (.05, 0, .38), 760, (1, .88, .70), 30, .07, .7)
+    area((-1.9, -2.2, 1.5), (0, 0, .5), 1.2, 13, (1, .88, .72))
     sun = bpy.data.lights.new("moon", 'SUN')
     sun.energy, sun.color, sun.angle = 1.1, (.55, .72, 1), .02
     o = bpy.data.objects.new("moon", sun)
     bpy.context.scene.collection.objects.link(o)
-    o.matrix_world = _aim((-4, 1.2, 3.0), (0, 0, 0))
+    o.matrix_world = _aim((-3, -1.4, 3.2), (0, 0, 0))
     area((-3.0, 1.6, 1.9), (0, 0, .5), 1.8, 26, (.5, .68, 1))
     area((1.5, 3.0, 2.8), (0, 0, .8), .8, 7, (1, .85, .45))
 
 
 if __name__ == "__main__":
     from heroprop import _aim
-    turn = Matrix.Rotation(math.radians(38), 4, 'Z')
+    turn = Matrix.Rotation(math.radians(33), 4, 'Z')
     N = ["SM_Prop_Wheelchair"]
 
     def neutral():
         stage(N, [turn], (1000, 1000), ((0, -3.1, 1.25), (0, 0, .47)), out="wc_neutral.png", fov=24)
 
     def ref():
-        stage(N, [turn], (900, 950), ((-.25, -2.75, 1.32), (.02, -.02, .43)), "ref", 25, wall=1.1, out="wc_ref.png", setup=ref_light, samples=96, exposure=.6)
+        stage(N, [turn], (900, 950), ((-.20, -2.70, 1.40), (.02, -.02, .43)), "ref", 25, wall=1.1, out="wc_ref.png", setup=ref_light, exposure=.6)
         side_by_side("REF1_corridor_207.png", (480, 440, 840, 820), "wc_ref.png", "hero_wheelchair.png")
 
     def close():

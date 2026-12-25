@@ -1,6 +1,7 @@
 """Modular architecture. Local axes are the contract's: wall along +X, room side +Y (UE), pivot lower left corner.
 Usage: mesh_arch.py [name filter ...] [--force]"""
 from hos import *
+from flakes import add_flakes
 
 T = .20          # wall thickness, y -0.20 .. 0, both faces painted
 BAY, WX0, WX1, SILL, HEAD = 3.60, .50, 3.10, .95, 2.86
@@ -10,14 +11,18 @@ BAY, WX0, WX1, SILL, HEAD = 3.60, .50, 3.10, .95, 2.86
 def wall_plain(L, uo, mat):
     def f(b):
         slab(b, 0, L, 0, HW, -T, 0, mat, uo, "FB")
+        add_flakes(b, mat, uo, 0, L)
         skirting(b, 0, L)
         skirting(b, 0, L, y=-T - .016)
     return f
 
 
-for i, uo in enumerate((0.0, .37, .71)):
-    for L in (4.0, 2.0, 1.0):
-        add(f"SM_Hos_Wall_{int(L * 100)}_{'ABC'[i]}", wall_plain(L, uo, WALLB if i != 1 else WALL), "Hospital")
+# the four wall textures (4 m each) join seamlessly in any order: letters A..D = whole texture, 2 m modules A..H = texture i // 2, half i % 2
+for i, w in enumerate(WALLS):
+    add(f"SM_Hos_Wall_400_{'ABCD'[i]}", wall_plain(4.0, 0.0, w), "Hospital")
+    add(f"SM_Hos_Wall_100_{'ABCD'[i]}", wall_plain(1.0, .25 * i, w), "Hospital")
+    for h in (0, 1):
+        add(f"SM_Hos_Wall_200_{'ABCDEFGH'[i * 2 + h]}", wall_plain(2.0, .5 * h, w), "Hospital")
 add("SM_Hos_Wall_060_A", wall_plain(.6, .55, WALLB), "Hospital")
 add("SM_Hos_Wall_040_A", wall_plain(.4, .15, WALLB), "Hospital")
 
@@ -27,21 +32,22 @@ def wall_door(uo, mat, L=2.0, a=.40, w=1.20, h=2.19):
         slab(b, 0, a, 0, HW, -T, 0, mat, uo, "FBR")
         slab(b, a + w, L, 0, HW, -T, 0, mat, uo, "FBL")
         slab(b, a, a + w, h, HW, -T, 0, mat, uo, "FBU")
+        add_flakes(b, mat, uo, 0, a - .07)
+        add_flakes(b, mat, uo, a + w + .07, L)
         for x0, x1 in ((0, a - .065), (a + w + .065, L)):
             skirting(b, x0, x1)
             skirting(b, x0, x1, y=-T - .016)
     return f
 
 
-for i, uo in enumerate((.13, .52, .83)):
-    add(f"SM_Hos_WallDoor_200_{'ABC'[i]}", wall_door(uo, WALLB), "Hospital")
+for i in range(8):
+    add(f"SM_Hos_WallDoor_200_{'ABCDEFGH'[i]}", wall_door(.5 * (i % 2), WALLS[i // 2]), "Hospital")
 
 
-def wall_win(uo):
+def wall_win(uo, m):
     """3.6 m bay: concrete pier (projects 14 cm), deep parapet, 2.6 m opening. Outer face y = -0.32."""
     def f(b):
         d, p = .32, .14
-        m = WALL
         slab(b, 0, WX0, 0, HW, -d, 0, m, uo, "BR")
         slab(b, WX1, BAY, 0, HW, -d, 0, m, uo, "BL")
         slab(b, WX0, WX1, 0, SILL - .05, -d, 0, m, uo, "FBT", step=.5)
@@ -55,14 +61,48 @@ def wall_win(uo):
             skirting(b, x0, x1, y=p)
             xs = x1 + .008 if s > 0 else x0 - .008
             b.box((.016, p + .016, .12), (xs, -(p + .016) / 2, .06), "MI_Hos_StoneDark", bevel=.003)
+        add_flakes(b, m, uo, .37, BAY - .37, z1=.88, per_m2=9)
+        for x0, x1 in ((0, .35), (BAY - .35, BAY)):
+            add_flakes(b, m, uo + .11, x0, x1, z1=2.6, y=.14)
         slab(b, .36, WX0, 0, HW, -.01, 0, m, uo, "F")
         slab(b, WX1, BAY - .36, 0, HW, -.01, 0, m, uo, "F")
         skirting(b, .36, BAY - .36)
     return f
 
 
-for i, uo in enumerate((.05, .43, .77)):
-    add(f"SM_Hos_WallWin_360_{'ABC'[i]}", wall_win(uo), "Hospital")
+for i, w in enumerate(WALLS):
+    add(f"SM_Hos_WallWin_360_{'ABCD'[i]}", wall_win(.05, w), "Hospital")
+
+
+@mesh("Hospital")
+def SM_Hos_Beam_360(b):
+    """Shallow cast beam across the corridor from pier to pier: pivot at the ceiling, centre line x = 0, runs y 0..360, hangs 15 cm.
+    Arrises are broken in places and the soffit sags a few millimetres."""
+    w, h, L, m = .36, .15, 3.60, "MI_Hos_Ceiling"
+    r = .014
+    prof = [(-w / 2, 0), (-w / 2, -h + r)] + [(-w / 2 + r - r * math.cos(a), -h + r - r * math.sin(a)) for a in (.52, 1.05)] + [(-w / 2 + r, -h), (w / 2 - r, -h)] \
+        + [(w / 2 - r + r * math.sin(a), -h + r - r * math.cos(a)) for a in (.52, 1.05)] + [(w / 2, -h + r), (w / 2, 0)]
+    n = 90
+    bm = bmesh.new()
+    rows = []
+    for i in range(n + 1):
+        y = L * i / n
+        row = []
+        for j, (px, pz) in enumerate(prof):
+            q = Vector((px * 6, y * 7, pz * 6))
+            e = 1.0 if 1 <= j <= len(prof) - 2 else 0.0
+            c = max(0, mnoise.noise(q * .9 + Vector((3, 1, 7))) - .28) * .05 if (j in (1, 2, 3, 4) or j >= len(prof) - 5) else 0      # spalled arris
+            dx = -c * (1 if px > 0 else -1)
+            row.append(bm.verts.new((px + dx * e, -y, pz + (c + mnoise.noise(q * .5) * .003) * e)))
+        rows.append(row)
+    for a, c in zip(rows, rows[1:]):
+        for j in range(len(prof) - 1):
+            bm.faces.new((a[j], a[j + 1], c[j + 1], c[j]))
+    bm.normal_update()
+    bm.faces.ensure_lookup_table()
+    if bm.faces[len(prof) // 2].normal.z > 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    b.custom(bm, m)
 
 
 @mesh("Hospital")

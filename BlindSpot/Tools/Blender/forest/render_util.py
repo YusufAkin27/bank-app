@@ -23,11 +23,22 @@ def foliage_nodes(names=FOLIAGE, trans=.45, clip=.4):
         L.new(src, out.inputs[0])
 
 
-def render(path, res=(960, 540), samples=48, exposure=0., look="AgX - Medium High Contrast", bounces=4, threads=2, time_limit=0, grade=True, clamp=3., step=2., **g):
+def exterior_nodes():
+    """Preview speed-ups for the window exterior: hundreds of thousands of emissive triangles must not be sampled as lights; rain is plain see-through glow."""
+    for n in ("MI_Ext_NightSky", "MI_Ext_RidgeMist", "MI_Hos_WindowGlass", "MI_Hos_GlassHaze", "MI_Ext_RainStreak"):
+        m = bpy.data.materials.get(n)
+        if m:
+            m.cycles.emission_sampling = "NONE"
+    m = bpy.data.materials.get("MI_Ext_RainStreak")
+    if m:
+        nt = m.node_tree; nt.nodes.clear(); N, L = nt.nodes, nt.links; o = N.new("ShaderNodeOutputMaterial"); t = N.new("ShaderNodeBsdfTransparent"); e = N.new("ShaderNodeEmission"); a = N.new("ShaderNodeAddShader"); t.inputs[0].default_value = (.94, .94, .94, 1); e.inputs[0].default_value = (.45, .65, 1, 1); e.inputs[1].default_value = .012; L.new(t.outputs[0], a.inputs[0]); L.new(e.outputs[0], a.inputs[1]); L.new(a.outputs[0], o.inputs[0])
+
+
+def render(path, res=(960, 540), samples=48, exposure=0., look="AgX - Medium High Contrast", bounces=4, threads=2, time_limit=0, grade=True, clamp=3., step=2., denoise=True, tbounce=96, **g):
     s = bpy.context.scene; s.render.engine = "CYCLES"; c = s.cycles
     c.device = "CPU"; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .04
-    c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    c.max_bounces = bounces; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 2; c.transparent_max_bounces = 96; c.volume_bounces = 0
+    c.use_denoising = denoise; c.denoiser = "OPENIMAGEDENOISE"; c.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    c.max_bounces = bounces; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 2; c.transparent_max_bounces = tbounce; c.volume_bounces = 0
     c.sample_clamp_indirect = clamp; c.sample_clamp_direct = 0; c.caustics_reflective = c.caustics_refractive = False; c.time_limit = time_limit
     c.use_light_tree = True
     s.render.threads_mode = "FIXED"; s.render.threads = threads; s.render.resolution_x, s.render.resolution_y = res; s.render.resolution_percentage = 100

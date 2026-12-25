@@ -12,6 +12,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/TextureLightProfile.h"
 #include "Engine/World.h"
+#include "GameFramework/Actor.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Inventory/BSInventoryComponent.h"
@@ -104,8 +105,8 @@ void UBSFlashlightComponent::LoadMesh()
 	MeshComponent->SetOnlyOwnerSee(true);
 	MeshComponent->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
 	// Lens just behind the light source, so the beam appears to leave the mesh.
-	const FBox Bounds = Mesh->GetBoundingBox();
-	MeshComponent->SetRelativeLocation(FVector(-Bounds.Max.X - 1.5f, 0.f, 0.f));
+	const FBox MeshBox = Mesh->GetBoundingBox();
+	MeshComponent->SetRelativeLocation(FVector(-MeshBox.Max.X - 1.5f, 0.f, 0.f));
 	MeshComponent->SetVisibility(false);
 	MeshComponent->RegisterComponent();
 

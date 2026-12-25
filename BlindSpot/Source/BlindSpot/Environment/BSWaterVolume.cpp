@@ -44,10 +44,6 @@ ABSWaterVolume::ABSWaterVolume()
 void ABSWaterVolume::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
-	// Reaches a little below the floor and above the surface so that stairs and jumps count.
-	Volume->SetBoxExtent(FVector(Extent.X, Extent.Y, DepthCm * 0.5f + 10.f));
-	Volume->SetRelativeLocation(FVector(0.0, 0.0, DepthCm * 0.5f));
-
 	BSWorld::ApplyMesh(Surface, SurfaceMesh);
 	if (!Surface->GetStaticMesh()) { Surface->SetStaticMesh(FallbackPlane); }
 	if (UMaterialInterface* Material = SurfaceMaterial.IsNull() ? nullptr : SurfaceMaterial.LoadSynchronous()) { Surface->SetMaterial(0, Material); }
@@ -55,10 +51,30 @@ void ABSWaterVolume::OnConstruction(const FTransform& Transform)
 	{
 		const FBox Box = Shape->GetBoundingBox();
 		const FVector Size = Box.GetSize().ComponentMax(FVector(1.0));
-		const FVector Stretch(Extent.X * 2.0 / Size.X, Extent.Y * 2.0 / Size.Y, 1.0);
-		Surface->SetRelativeScale3D(Stretch);
-		Surface->SetRelativeLocation(FVector(0.0, 0.0, DepthCm - Box.Max.Z) - FVector(Box.GetCenter().X, Box.GetCenter().Y, 0.0) * Stretch);
+		Surface->SetRelativeScale3D(FVector(Extent.X * 2.0 / Size.X, Extent.Y * 2.0 / Size.Y, 1.0));
 	}
+	ApplyDepth();
+}
+
+void ABSWaterVolume::ApplyDepth()
+{
+	// Reaches a little below the floor and above the surface so that stairs and jumps count.
+	Volume->SetBoxExtent(FVector(Extent.X, Extent.Y, DepthCm * 0.5f + 10.f));
+	Volume->SetRelativeLocation(FVector(0.0, 0.0, DepthCm * 0.5f));
+	if (const UStaticMesh* Shape = Surface->GetStaticMesh())
+	{
+		const FBox Box = Shape->GetBoundingBox();
+		const FVector Middle = Box.GetCenter() * Surface->GetRelativeScale3D();
+		Surface->SetRelativeLocation(FVector(-Middle.X, -Middle.Y, DepthCm - Box.Max.Z));
+	}
+}
+
+void ABSWaterVolume::SetDepth(float Cm)
+{
+	const float Wanted = FMath::Max(Cm, 0.f);
+	if (FMath::IsNearlyEqual(Wanted, DepthCm, 0.001f)) { return; }
+	DepthCm = Wanted;
+	ApplyDepth();
 }
 
 void ABSWaterVolume::BeginPlay()

@@ -17,8 +17,8 @@ def glass():
         bs.reset(); g = Geo(); r = np.random.default_rng(500 + n)
         for i in range(4):
             for j in range(3):
-                x0, x1, z0, z1 = XS[i], XS[i + 1], ZS[j], ZS[j + 1]; t = r.normal(0, .0011, 4); o = r.random(2) * 1.3; w, h = x1 - x0, z1 - z0
-                P = np.array([[[x0, .206 + t[0], z0], [x0, .206 + t[1], z1]], [[x1, .206 + t[2], z0], [x1, .206 + t[3], z1]]]); uv = np.array([[[o[0], o[1]], [o[0], o[1] + h]], [[o[0] + w, o[1]], [o[0] + w, o[1] + h]]]) / 1.3
+                x0, x1, z0, z1 = XS[i], XS[i + 1], ZS[j], ZS[j + 1]; t = r.normal(0, .0011, 4); o = r.random(2) * .9; w, h = x1 - x0, z1 - z0
+                P = np.array([[[x0, .206 + t[0], z0], [x0, .206 + t[1], z1]], [[x1, .206 + t[2], z0], [x1, .206 + t[3], z1]]]); uv = np.array([[[o[0], o[1]], [o[0], o[1] + h]], [[o[0] + w, o[1]], [o[0] + w, o[1] + h]]]) / .9
                 g.grid(P, uv, "MI_Hos_WindowGlass"); c = 3 if crack == (i, j) else r.integers(3); f = r.random() < .5 and c != 3; q = P.copy(); q[..., 1] -= .0035
                 U = np.array([[cellv(c, 1. if f else 0., 0.), cellv(c, 1. if f else 0., 1.)], [cellv(c, 0. if f else 1., 0.), cellv(c, 0. if f else 1., 1.)]]); g.grid(q, U, "MI_Hos_GlassHaze")
         export(g.finish("SM_Ext_WindowGlass_" + nm), "Exterior", "box", nanite=False) if False else export_small(g.finish("SM_Ext_WindowGlass_" + nm), "box")
@@ -43,8 +43,9 @@ def nz(x, seed, scale, oct=4):
     return s
 
 
-RIDGES = {"Far": dict(d0=820., d1=1150., crest=lambda a: 118 + 34 * np.sin(a * 2.1 + .4) + 20 * np.sin(a * 5.3 + 2.), n=5200, h=(9, 17), col=0, foot=-60., teeth=5),
-          "Mid": dict(d0=330., d1=520., crest=lambda a: 62 + 26 * np.sin(a * 2.35 + 4.75) + 7 * np.sin(a * 7.1 + 1.0) + 3 * np.sin(a * 17), n=6500, h=(8, 15), col=1, foot=-48., teeth=7),
+RIDGES = {"Far": dict(d0=820., d1=1150., crest=lambda a: 176 + 36 * np.sin(a * 2.1 + 2.4) + 20 * np.sin(a * 5.3 + 2.), n=6500, h=(8, 13), col=0, foot=-60., teeth=5),
+          "Mid": dict(d0=330., d1=520., crest=lambda a: 77 + 13 * np.sin(a * 2.35 + .35) + 6 * np.sin(a * 7.1 + 1.0) + 3 * np.sin(a * 17), n=11500, h=(5, 9.5), col=1, foot=-48., teeth=5),
+          "Front": dict(d0=42., d1=112., crest=lambda a: -13 + 3 * np.sin(a * 3.7 + 1.) + 2 * np.sin(a * 9.1), n=420, h=(7, 15), col=3, foot=-27., teeth=15),
           "Near": dict(d0=120., d1=235., crest=lambda a: -4 + 9 * np.sin(a * 3.1 + 2.6) + 4 * np.sin(a * 8.3), n=2600, h=(8, 15), col=2, foot=-34., teeth=9)}
 
 
@@ -56,6 +57,11 @@ def profile(r, h, teeth):
     return p + [(0.004 * h, h)]
 
 
+def away(P):
+    """Normals towards the hospital and down: the moon stands behind and above the ridges, so they stay unlit silhouettes in every renderer."""
+    n = -P * [1, 1, 0]; n = n / np.linalg.norm(n, axis=-1, keepdims=True); return unit(n + [0, 0, -.75])
+
+
 def ridges():
     for nm, c in RIDGES.items():
         bs.reset(); r = np.random.default_rng(len(nm) * 31 + c["col"]); g = Geo(); na, nd = 150, 26; A = np.linspace(np.radians(-4), np.radians(184), na); T = np.linspace(0, 1.35, nd)
@@ -63,22 +69,22 @@ def ridges():
         def surf(a, t):
             top = c["crest"](a); s = np.clip(t, 0, 1); d = c["d0"] + (c["d1"] - c["d0"]) * t; x, y = d * np.cos(a), d * np.sin(a); rise = s ** .85 * (3 - 2 * s) * .5 + .5 * s ** 1.6; z = c["foot"] + (top - c["foot"]) * rise - np.clip(t - 1, 0, 1) ** 1.3 * 160; z = z + nz(np.stack([x, y], -1), 7 + c["col"], c["d0"] * .22) * (top - c["foot"]) * .055 * np.minimum(1, t * 3); return np.stack([x, y, z], -1)
         zmax = c["crest"](A).max() + c["h"][1]; vv = lambda z: np.clip((z - c["foot"]) / (zmax - c["foot"]), .002, .998); uc = lambda u: (c["col"] + .04 + .92 * u) / 4
-        a, t = np.meshgrid(A, T, indexing="ij"); P = surf(a, t); g.grid(P, np.stack([uc((np.sin(a * 23) * .5 + .5) * .9 + .05), vv(P[..., 2] - 2.5)], -1), "MI_Ext_RidgeMist", flip=True)
+        a, t = np.meshgrid(A, T, indexing="ij"); P = surf(a, t); g.grid(P, np.stack([uc((np.sin(a * 23) * .5 + .5) * .9 + .05), vv(P[..., 2] - 2.5)], -1), "MI_Ext_RidgeMist", flip=True, normals=away(P))
         # trees: 30 % on the crest line, the rest on the slope that faces the hospital
         n = c["n"]; a = r.uniform(A[0], A[-1], n); cr = r.random(n) < .30; t = np.where(cr, r.uniform(.93, 1.03, n), r.random(n) ** .8); B = surf(a, t); clump = nz(B[:, :2], 90 + c["col"], c["d0"] * .10, 3); keep = clump > -.85; pr = [profile(r, 1., c["teeth"]) for _ in range(24)]; V, Q, U, k0 = [], [], [], 0
         for i in np.nonzero(keep)[0]:
-            h = r.uniform(*c["h"]) * (1 + .22 * np.clip(clump[i], -1, 1)) * (1.25 if r.random() < .06 else 1); p = pr[r.integers(24)]; m = len(p); b = B[i] - [0, 0, .05 * h]; yaw0 = a[i] + np.pi / 2 + r.uniform(-.35, .35); uu = uc(r.random()); lean = r.normal(0, .025, 2)
-            for f in range(2):
-                dx, dy = np.cos(yaw0 + f * np.pi / 2), np.sin(yaw0 + f * np.pi / 2); R_ = np.array([q[0] for q in p]) * h; Z = np.array([q[1] for q in p]) * h; asym = r.uniform(.85, 1.15, m); vtx = np.empty((2 * m, 3))
+            h = r.uniform(*c["h"]) * (1 + .22 * np.clip(clump[i], -1, 1)) * (1.18 if r.random() < .06 else 1); p = pr[r.integers(24)]; m = len(p); b = B[i] - [0, 0, .05 * h]; yaw0 = a[i] + np.pi / 2 + r.uniform(-.35, .35); uu = uc(r.random()); lean = r.normal(0, .025, 2)
+            for f in range(3 if nm == "Front" else 2):
+                dx, dy = np.cos(yaw0 + f * np.pi / (3 if nm == "Front" else 2)), np.sin(yaw0 + f * np.pi / (3 if nm == "Front" else 2)); R_ = np.array([q[0] for q in p]) * h; Z = np.array([q[1] for q in p]) * h; asym = r.uniform(.85, 1.15, m); vtx = np.empty((2 * m, 3))
                 for s in (0, 1):
                     w = R_ * (asym if s else 2 - asym) * (1 if s else -1); vtx[s::2] = np.stack([b[0] + dx * w + lean[0] * Z, b[1] + dy * w + lean[1] * Z, b[2] + Z], -1)
-                j = np.arange(m - 1) * 2 + k0; Q.append(np.stack([j, j + 1, j + 3, j + 2], -1)); V.append(vtx); U.append(np.stack([np.full(2 * m, uu), vv(vtx[:, 2] + (vtx[:, 2] - b[2] - .6 * h) * 1.1 - 1.)], -1)); k0 += 2 * m
-        g.add(np.concatenate(V), np.concatenate(Q), np.concatenate(U), "MI_Ext_RidgeMist"); export(g.finish("SM_Ext_Ridge" + nm), "Exterior", "none")
+                j = np.arange(m - 1) * 2 + k0; Q.append(np.stack([j, j + 1, j + 3, j + 2], -1)); V.append(vtx); U.append(np.stack([np.full(2 * m, uu), vv(vtx[:, 2] + (vtx[:, 2] - b[2] - .6 * h) * (1.1 if nm in ("Near", "Front") else .5) - 1.)], -1)); k0 += 2 * m
+        g.add(np.concatenate(V), np.concatenate(Q), np.concatenate(U), "MI_Ext_RidgeMist", normals=away(np.concatenate(V))); export(g.finish("SM_Ext_Ridge" + nm, custom=True), "Exterior", "none")
 
 
 def ground():
     """Overgrown bank below the windows falling into the valley, 90 x 110 m, storey height 4.6 m above the outside ground."""
-    bs.reset(); g = Geo(); x = np.linspace(-45, 45, 91); y = .35 + np.linspace(0, 1, 70) ** 1.5 * 115; X, Y = np.meshgrid(x, y, indexing="ij"); Z = gz(X, Y); P = np.stack([X, Y, Z], -1); g.grid(P, P[..., :2], "MI_For_Ground"); export(g.finish("SM_Ext_WindowBank"), "Exterior", "complex")
+    bs.reset(); g = Geo(); x = np.linspace(-45, 45, 91); y = .35 + np.linspace(0, 1, 70) ** 1.5 * 115; X, Y = np.meshgrid(x, y, indexing="ij"); Z = gz(X, Y); P = np.stack([X, Y, Z], -1); g.grid(P, P[..., :2], "MI_Ext_BankNight"); export(g.finish("SM_Ext_WindowBank"), "Exterior", "complex")
 
 
 def gz(X, Y):
@@ -93,46 +99,68 @@ def leafmesh(g, p, d, up, L, r, curl=None):
 
 def spray(g, r, L=1.7, M=None, dens=1., leaf=(.075, .125), droop=.22):
     """Leafy branch along +X, drooping tips, alternate twigs that end in a hanging tuft."""
-    n = 26; t = np.linspace(0, 1, n); wob = np.cumsum(r.normal(0, .010, (n, 3)), 0); P = np.stack([t * L, wob[:, 1], wob[:, 2] + .10 * L * np.sin(t * 2.2) - droop * L * t ** 2.2], -1); T = unit(np.gradient(P, axis=0)); g2 = Geo(); g2.tube(P, .0085 * L / 1.7 * (1 - t) ** .8 + .0016, "MI_For_BarkBeech", seg=7)
+    n = 26; t = np.linspace(0, 1, n); wob = np.cumsum(r.normal(0, .010, (n, 3)), 0); P = np.stack([t * L, wob[:, 1], wob[:, 2] + .10 * L * np.sin(t * 2.2) - droop * L * t ** 2.2], -1); T = unit(np.gradient(P, axis=0)); g2 = Geo(); g2.tube(P, .0085 * L / 1.7 * (1 - t) ** .8 + .0016, "MI_Ext_BarkNight", seg=7)
 
     def tuft(p, d, k, s=1.):
         side = unit(np.cross(d, [0, 0, 1.]))
         for i in range(k):
-            a = (i - (k - 1) / 2) * r.uniform(.55, .85); dd = unit(d * np.cos(a) + side * np.sin(a) + np.array([0, 0, -r.uniform(.25, .95)])); st = p + dd * r.uniform(.008, .022); g2.tube(np.stack([p, st]), [.0014, .0010], "MI_For_BarkBeech", seg=4); leafmesh(g2, st, dd, unit(np.array([r.normal(0, .35), r.normal(0, .35), 1.])), r.uniform(*leaf) * s * (1.1 if abs(a) < .3 else .9), r)
+            a = (i - (k - 1) / 2) * r.uniform(.55, .85); dd = unit(d * np.cos(a) + side * np.sin(a) + np.array([0, 0, -r.uniform(.25, .95)])); st = p + dd * r.uniform(.008, .022); g2.tube(np.stack([p, st]), [.0014, .0010], "MI_Ext_BarkNight", seg=4); leafmesh(g2, st, dd, unit(np.array([r.normal(0, .35), r.normal(0, .35), 1.])), r.uniform(*leaf) * s * (1.1 if abs(a) < .3 else .9), r)
     sg = 1
-    for s in np.arange(.16, .985, .082 / dens * 1.7 / L):
-        i = int(s * (n - 1)); sg = -sg; tl = L * r.uniform(.12, .26) * (1.15 - s); S = unit(np.cross(T[i], [0, 0, 1.])) * sg; d = unit(T[i] * r.uniform(.5, .9) + S * r.uniform(.6, 1.) + np.array([0, 0, r.uniform(-.25, .35)])); m = 7; q = np.linspace(0, 1, m)[:, None]; W = P[i] + d * q * tl + np.array([0, 0, -.30 * tl]) * q ** 2 + np.cumsum(r.normal(0, .0035, (m, 3)), 0) * (q > 0); g2.tube(W, np.linspace(.0032, .0013, m), "MI_For_BarkBeech", seg=5); wd = unit(W[-1] - W[-2]); tuft(W[-1], wd, r.integers(3, 6))
+    for s in np.arange(.16, .985, .070 / dens * 1.7 / L):
+        i = int(s * (n - 1)); sg = -sg; tl = L * r.uniform(.12, .26) * (1.15 - s); S = unit(np.cross(T[i], [0, 0, 1.])) * sg; d = unit(T[i] * r.uniform(.5, .9) + S * r.uniform(.6, 1.) + np.array([0, 0, r.uniform(-.25, .35)])); m = 7; q = np.linspace(0, 1, m)[:, None]; W = P[i] + d * q * tl + np.array([0, 0, -.30 * tl]) * q ** 2 + np.cumsum(r.normal(0, .0035, (m, 3)), 0) * (q > 0); g2.tube(W, np.linspace(.0032, .0013, m), "MI_Ext_BarkNight", seg=5); wd = unit(W[-1] - W[-2]); tuft(W[-1], wd, r.integers(3, 6))
         for j in range(2, m - 1, 2 if dens > .8 else 3):
             wd = unit(W[j + 1] - W[j]); o = unit(np.cross(wd, [0, 0, 1.])) * (1 if j % 4 else -1); tuft(W[j], unit(wd * .5 + o), r.integers(1, 3), .92)
     tuft(P[-1], T[-1], 5, 1.05); g.merge(g2, M); return g
 
 
+def dark_twigs(g):
+    """Bark normals point away from the moon (which stands behind the branches), so twigs read as silhouettes instead of light grey lines."""
+    k = g.slot("MI_Ext_BarkNight"); n = -unit([.545, .65, .53])
+    for i, m in enumerate(g.m):
+        if m[0] == k:
+            g.nr[i] = np.broadcast_to(n.astype("f4"), g.nr[i].shape)
+    return g
+
+
 def sprays():
     for k, (L, dens, dr) in enumerate(((1.7, 1., .22), (1.35, .9, .34), (2.1, .85, .16), (1.0, 1.1, .45))):
-        bs.reset(); g = Geo(); spray(g, np.random.default_rng(800 + k * 3), L, None, dens, droop=dr); export(g.finish("SM_Ext_Spray_" + "ABCD"[k], smooth_angle=80), "Exterior", "none")
+        bs.reset(); g = Geo(); spray(g, np.random.default_rng(800 + k * 3), L, None, dens, droop=dr); export(dark_twigs(g).finish("SM_Ext_Spray_" + "ABCD"[k], custom=True), "Exterior", "none")
 
 
 def tree():
     """Hornbeam-like tree whose crown fills the lower part of a window; pivot at the trunk foot, crown top about 7.6 m."""
     for k in range(2):
-        bs.reset(); r = np.random.default_rng(900 + k * 7); g = Geo(); n = 40; t = np.linspace(0, 1, n); H = 7.4; P = np.stack([.35 * np.sin(t * 3 + k) + np.cumsum(r.normal(0, .012, n)), .25 * np.sin(t * 2.2 + 2 * k) + np.cumsum(r.normal(0, .012, n)), t * H - .3], -1); g.tube(P, .10 * (1 - t) ** .8 + .012, "MI_For_BarkBeech", seg=14)
+        bs.reset(); r = np.random.default_rng(900 + k * 7); g = Geo(); n = 40; t = np.linspace(0, 1, n); H = 7.4; P = np.stack([.35 * np.sin(t * 3 + k) + np.cumsum(r.normal(0, .012, n)), .25 * np.sin(t * 2.2 + 2 * k) + np.cumsum(r.normal(0, .012, n)), t * H - .3], -1); g.tube(P, .10 * (1 - t) ** .8 + .012, "MI_Ext_BarkNight", seg=14)
         for s in np.linspace(.40, .985, 20):
-            i = int(s * (n - 1)); az = r.random() * 2 * np.pi; L = 1.9 * (1.15 - s) + .45; d = np.array([np.cos(az), np.sin(az), r.uniform(.15, .7)]); m = 9; q = np.linspace(0, 1, m)[:, None]; W = P[i] + unit(d) * q * L * .9 + np.cumsum(r.normal(0, .014, (m, 3)), 0) * (q > 0); g.tube(W, np.linspace(.030, .009, m) * (1.2 - s * .6), "MI_For_BarkBeech", seg=7)
+            i = int(s * (n - 1)); az = r.random() * 2 * np.pi; L = 1.9 * (1.15 - s) + .45; d = np.array([np.cos(az), np.sin(az), r.uniform(.15, .7)]); m = 9; q = np.linspace(0, 1, m)[:, None]; W = P[i] + unit(d) * q * L * .9 + np.cumsum(r.normal(0, .014, (m, 3)), 0) * (q > 0); g.tube(W, np.linspace(.030, .009, m) * (1.2 - s * .6), "MI_Ext_BarkNight", seg=7)
             for j in (3, 5, 8):
                 a2 = az + r.uniform(-1., 1.); M = np.eye(4); M[:3, :3] = frame([np.cos(a2), np.sin(a2), r.uniform(-.15, .35)]); M[:3, 3] = W[j]; spray(g, r, r.uniform(.75, 1.25), M, .62, (.08, .13), .3)
-        export(g.finish("SM_Ext_WindowTree_" + "AB"[k], smooth_angle=80), "Exterior", "none")
+        export(dark_twigs(g).finish("SM_Ext_WindowTree_" + "AB"[k], custom=True), "Exterior", "none")
+
+
+NIGHT = {"MI_For_Spruce": "MI_Ext_SpruceNight", "MI_For_BarkSpruce": "MI_Ext_BarkNight", "MI_For_BarkBeech": "MI_Ext_BarkNight", "MI_For_Plants": "MI_Ext_PlantsNight", "MI_For_DeadWood": "MI_Ext_BarkNight"}
+
+
+def night():
+    """Copies of forest plants with materials for wet foliage seen against the light (dark, separate from the forest level)."""
+    meshes, _ = bs.load_manifests()
+    for a in ("Laurel_A",):
+        bs.reset(); bs._LIB.clear(); me = bs.import_mesh("SM_For_" + a, meshes); o = bpy.data.objects.new("SM_Ext_Night_" + a, me); bpy.context.scene.collection.objects.link(o)
+        for i, x in enumerate(me.materials):
+            n = NIGHT[x.name.split(".")[0]]; me.materials[i] = bpy.data.materials.get(n) or bpy.data.materials.new(n)
+        export(o, "Exterior", "none")
 
 
 def rain():
     """Falling rain, 3.6 x 3.0 x 4.2 m box of three-sided streaks (previs only; Unreal: Niagara, see the fragment notes)."""
     for k in range(2):
-        bs.reset(); g = Geo(); r = np.random.default_rng(60 + k); n = 1500; p = r.random((n, 3)) * [3.6, 3.0, 4.2]; L = r.uniform(.10, .34, n) * (.6 + .5 * r.random(n)); w = r.uniform(.00035, .0008, n) * (1 + p[:, 1] * .35); d = np.array([.045, -.03, -1.]) + r.normal(0, .012, (n, 3)); d = d / np.linalg.norm(d, axis=1, keepdims=True); V, U = [], []
+        bs.reset(); g = Geo(); r = np.random.default_rng(60 + k); n = 1100; p = r.random((n, 3)) * [3.6, 3.0, 4.2]; L = r.uniform(.10, .34, n) * (.6 + .5 * r.random(n)); w = r.uniform(.00025, .0006, n) * (1 + p[:, 1] * .35); d = np.array([.018, -.012, -1.]) + r.normal(0, .012, (n, 3)); d = d / np.linalg.norm(d, axis=1, keepdims=True); V, U = [], []
         for q in range(3):
             a = q * 2.094; o = np.stack([np.cos(a) * w, np.sin(a) * w, 0 * w], -1); V += [p + o * .3, p + d * (L * .5)[:, None] + o, p + d * L[:, None] + o * .3]; U += [np.zeros((n, 2))] * 3
         V = np.stack(V, 1).reshape(-1, 3); b = np.arange(n)[:, None] * 9; Q = np.concatenate([np.stack([b + 3 * q + s, b + 3 * ((q + 1) % 3) + s, b + 3 * ((q + 1) % 3) + s + 1, b + 3 * q + s + 1], -1).reshape(-1, 4) for q in range(3) for s in (0, 1)]); g.add(V, Q, np.zeros((len(V), 2)), "MI_Ext_RainStreak"); export_small(g.finish("SM_Ext_RainVolume_" + "AB"[k]))
 
 
 if __name__ == "__main__":
-    J = dict(glass=glass, sky=sky, ridges=ridges, ground=ground, sprays=sprays, tree=tree, rain=rain)
+    J = dict(glass=glass, sky=sky, ridges=ridges, ground=ground, sprays=sprays, tree=tree, night=night, rain=rain)
     for k in sys.argv[1:] or J:
         J[k]()
