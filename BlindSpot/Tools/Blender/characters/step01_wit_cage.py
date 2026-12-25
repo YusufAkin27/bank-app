@@ -25,14 +25,14 @@ O["head"] = (osp["head"], J["joint-head-2"]); N["head"] = (SP["head"], SP["head"
 S5 = rot_between(O["spine_05"][1] - O["spine_05"][0], N["spine_05"][1] - N["spine_05"][0])
 FING = {"thumb": 1, "index": 2, "middle": 3, "ring": 4, "pinky": 5}
 THICK = {"pelvis": 1.02, "spine_01": .98, "spine_02": .98, "spine_03": 1.0, "spine_04": 1.04, "spine_05": 1.05, "neck_01": .95, "neck_02": .95, "head": 1,
-         "clavicle": 1.0, "upperarm": 1.02, "lowerarm": 1.08, "thigh": .84, "calf": .84, "foot": 1.30, "ball": 1.36}
+         "clavicle": 1.08, "upperarm": 1.34, "lowerarm": 1.24, "thigh": .84, "calf": .84, "foot": 1.30, "ball": 1.36}
 A = {}
 for s in (1, -1):
     c = "l" if s > 0 else "r"; jj = lambda n: J["joint-%s-%s" % (c, n)]
     cl = SP["spine_05"] + S5 @ ((jj("clavicle") - osp["spine_05"]) * 1.10)
     dn = 0 if s > 0 else -.018                                  # right shoulder hangs lower, right forearm is longer
-    sh = np.array([.198 * s, -.088, 1.888 + dn]) + UP
-    el = np.array([.276 * s, .010, 1.548 + dn]); wr = np.array([.296 * s, -.112, 1.158 + dn * 1.8])
+    sh = np.array([.212 * s, -.088, 1.888 + dn]) + UP
+    el = np.array([.290 * s, .010, 1.548 + dn]); wr = np.array([.310 * s, -.112, 1.158 + dn * 1.8])
     hp = np.array([.118 * s, .012, 1.105]) + UP; kn = np.array([.132 * s, -.022, .615]); an = np.array([.145 * s, .035, .098])
     fb = np.array([.165 * s, -.140, .022]); ft = np.array([.175 * s, -.232, .016])
     for b, o, n in (("clavicle_", (jj("clavicle"), jj("shoulder")), (cl, sh)), ("upperarm_", (jj("shoulder"), jj("elbow")), (sh, el)),
@@ -72,7 +72,7 @@ WN /= np.maximum(WN.sum(1, keepdims=True), 1e-9)
 H = np.concatenate([V, np.ones((len(V), 1))], 1)
 V2 = sum(WN[:, bi[b]][:, None] * (H @ A[b].T)[:, :3] for b in bones)
 for c in "lr":                     # bony shoulder head, then the upper arm tapers to a stick; elbow and wrist stay knobbly
-    for b, prof in (("upperarm_", ([0, .10, .32, .7, 1], [1.25, 1.20, 1.0, .90, 1.05])), ("lowerarm_", ([0, .08, .3, .8, 1], [1.12, 1.10, .98, .92, 1.0]))):
+    for b, prof in (("upperarm_", ([0, .10, .32, .7, 1], [1.20, 1.30, 1.10, .95, .98])), ("lowerarm_", ([0, .08, .3, .8, 1], [1.02, 1.08, 1.02, .92, 1.0]))):
         a, e = N[b + c]; ax_ = norm(e - a); L = np.linalg.norm(e - a); r = V2 - a; tt = np.clip(r @ ax_ / L, 0, 1); w = WN[:, bi[b + c]]
         rad = r - (r @ ax_)[:, None] * ax_; V2 += rad * ((np.interp(tt, *prof) - 1) * w)[:, None]
 
@@ -94,7 +94,7 @@ loops, be = boundary_loops(Fb); loop = max(loops, key=len); L0 = np.array(loop);
 print("kept", len(Fb), "loops", [len(l) for l in loops], "neck loop", nL, V2[L0].mean(0))
 
 # --- egg ---------------------------------------------------------------------------------
-EC = np.array([-.008, -.446, 2.106]) + UP; eR = (.094, .104); eH = .150; eK = .20
+EC = np.array([-.008, -.446, 2.106]) + UP; eR = (.103, .114); eH = .161; eK = .20
 tilt = euler(10, -3, 3); ez, ex = tilt @ [0, 0, 1.], tilt @ [1., 0, 0]; ey = np.cross(ez, ex)   # wide end up/back, point down/forward
 def egg_radius(D):
     dz, dx, dy = D @ ez, D @ ex, D @ ey; lo, hi = np.zeros(len(D)), np.full(len(D), .4)
@@ -118,7 +118,7 @@ dphi = np.angle(np.exp(1j * (even - phi)))
 rings = [P0]
 for i in range(1, nr + 1):
     t = ts[i]; x, y = frame(Tn[i]); ph = phi + dphi * smooth(0, .8, t)
-    rx = np.interp(t, [0, .35, .75, 1], [.086, .066, .050, .054]); ry = np.interp(t, [0, .35, .75, 1], [.080, .066, .055, .060])
+    rx = np.interp(t, [0, .35, .75, 1], [.106, .084, .066, .064]); ry = np.interp(t, [0, .35, .75, 1], [.098, .080, .066, .068])
     r = 1 / np.sqrt((np.cos(ph) / rx) ** 2 + (np.sin(ph) / ry) ** 2); w = 1 - smooth(0, .55, t); r = r * (1 - w) + rad0 * w * (1 - .25 * t)
     rings.append(C[i] + r[:, None] * (np.cos(ph)[:, None] * x + np.sin(ph)[:, None] * y) + (w * off0)[:, None] * Tn[i])
 fw = -att; x, y = frame(fw); ph = phi + dphi; nh = 10

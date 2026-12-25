@@ -17,14 +17,14 @@ def build():
 
 if sys.argv[1] == "build":
     build(); sys.exit()
-out, view = sys.argv[1], (sys.argv[2:] + ["ref"])[0]; sm = int((sys.argv[3:] + ["40"])[0]); ex = float((sys.argv[4:] + ["0"])[0])
+out, view = sys.argv[1], (sys.argv[2:] + ["ref"])[0]; sm = int((sys.argv[3:] + ["40"])[0]); ex = float((sys.argv[4:] + ["1.05"])[0])
 bpy.ops.wm.open_mainfile(filepath=B)
 if len(sys.argv) > 5:                                       # refresh material values without rebuilding: any 5th argument
     _, mats = bs.load_manifests()
     for n in ("MI_Hos_WindowGlass", "MI_Hos_GlassHaze", "MI_Ext_NightSky", "MI_Ext_RidgeMist", "MI_Ext_RainStreak"):
         bs.TEX_LIMIT = 4096; bs.make_material(n, mats[n], bpy.data.materials[n])
 exterior_nodes(); K = next(c for c in json.load(open(os.path.join(SP, "_cams.json"))) if c["id"] == "Cam_REF1")
-C = {"ref": (K["loc"], K["rot"], K["fov"], (0, .30, .45, 1)), "face": ((1260, 210, 160), (2, -90, 0), 74, (0, 1, 0, 1)), "close": ((1200, 45, 170), (4, -62, 0), 60, (0, 1, 0, 1)), "far": ((2000, 180, 160), (3, -120, 0), 80, (0, 1, 0, 1))}[view]
+C = {"ref": (K["loc"], K["rot"], K["fov"], (0, .30, .45, 1)), "face": ((1260, 210, 160), (2, -90, 0), 74, (0, 1, 0, 1)), "close": ((1200, 45, 170), (4, -62, 0), 60, (0, 1, 0, 1)), "back": ((2420, 250, 160), (2, -152, 0), 78, (0, 1, 0, 1)), "far": ((2000, 180, 160), (3, -120, 0), 80, (0, 1, 0, 1))}[view]
 bs.camera_ue(C[0], C[1], fov=C[2]); s = bpy.context.scene; s.render.use_border = True; s.render.use_crop_to_border = True; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = C[3]
 render(out, (1672, 941) if view == "ref" else (880, 495), sm, ex, bounces=3, time_limit=150, grade=False, denoise="raw" not in sys.argv, tbounce=28)
 

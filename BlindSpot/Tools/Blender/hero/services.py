@@ -111,13 +111,13 @@ def tube_tex():
     dirt = tc.fbm((H, W), "td", 3, None, 1.8)
     tc.save_bc("T_Hero_Tube", bc * (.6 + .4 * dirt)[..., None])
     write_mats({TB: {"master": "M_Emissive", "textures": {"BC": "T_Hero_Tube_BC", "E": "T_Hero_Tube_E"}, "circuit": "Ward", "surface": "Glass",
-                     "scalars": {"Tiling": 1, "RoughnessScale": 1, "NormalStrength": 1, "EmissiveStrength": 2600, "Roughness": .22}, "vectors": {"Tint": [.95, 1.0, .42]}}})
+                     "scalars": {"Tiling": 1, "RoughnessScale": 1, "NormalStrength": 1, "EmissiveStrength": 170, "Roughness": .22}, "vectors": {"Tint": [.86, 1.0, .34]}}})
 
 
 def fixture_tex(cs):
     c = cs[FX]
     K = lambda *k: np.isin(c.kind, k).astype("f4")
-    ht.painted(c, K(SHEET), "fx", "#8f907a", "#6d7663", "#6b4a35", 1.25, 1.0, .38, .4, chip_f=36)
+    ht.painted(c, K(SHEET), "fx", "#77785f", "#5c6352", "#4d3324", 1.1, 1.0, .40, .5, chip_f=40, bias=-.09)
     w = K(WHITE)
     n1, n2 = c.noise(12, "f1", 4), c.noise(80, "f2", 4)
     ht.painted(c, w, "fw", "#c9c4ae", "#a49d84", "#6b4a35", .7, .8, .30, .2, chip_f=40)
@@ -427,15 +427,29 @@ CAM = {   # asset, camera, target, fov
     "lamp": ("SM_Hos_EmergencyLamp", (.22, -.42, .14), (0, -.03, .01), 36), "switch": ("SM_Hos_ConduitSwitch", (.28, -.62, 1.58), (0, -.02, 1.46), 36),
     "pipes": ("SM_Hos_PipesCeil_400", (.1, 1.0, -.6), (1.0, .12, -.08), 46), "rail": ("SM_Hos_Rail_100", (.1, -.62, 1.2), (.42, 0, .93), 46)}
 
+def lit():
+    """REF1 crop: the fixture burning under a stained ceiling, with the loose flex. The rect light stands in for the light actor."""
+    def on(o):
+        bs.world((.02, .024, .03), 1.0)
+        plane("ceil", [(-3, -3, 0), (-3, 3, 0), (3, 3, 0), (3, -3, 0)], "MI_Hos_Ceiling", [(0, 0), (0, 2.4), (2.4, 2.4), (2.4, 0)])
+        _, m = bs.load_manifests()
+        bs.build_materials(m)
+        area((0, 0, -.115), (0, 0, -3), 1.0, 20, (.93, 1, .55), size_y=.18)
+    stage(["SM_Hos_Fluoro", "SM_Hos_HangCable"], [None, T(.02, .07, 0)], (1000, 490), ((.15, -2.35, -1.05), (.38, 0, -.32)), "ref", 44, out="sv_lit.png", floor=False, setup=on, exposure=-.3)
+    side_by_side("REF1_corridor_207.png", (848, 64, 1181, 226), "sv_lit.png", "hero_fluoro.png", 490)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    who = [q for q in a if q in PROPS or q == "tube"] or list(PROPS) + ["tube"]
+    who = [q for q in a if q in PROPS or q == "tube"] or ["tube"] + list(PROPS)
     steps = [q for q in a if q not in PROPS and q != "tube"] or ["geo", "bake", "tex", "export"]
     for w in who:
         for q in steps:
             if w == "tube":
                 if q == "tex":
                     tube_tex()
+            elif q == "lit":
+                lit()
             elif q == "look":
                 nm, cam, tgt, fov = CAM[w]
                 stage([nm], None, (1000, 800), (cam, tgt), out="sv_%s.png" % w, fov=fov, floor=False)

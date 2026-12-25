@@ -25,6 +25,8 @@ def spline(P, n=60):
     from scipy.interpolate import CubicSpline
     P = np.asarray(P, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; return CubicSpline(s, P)(np.linspace(0, s[-1], n))
 
+KN = cKDTree(V[:n2]); NN2 = N[:n2]
+def NQ(Q): return NN2[KN.query(Q)[1]]
 CURVES = []           # (points, amp per point, width per point)
 def ridge(P, A, w, taper=(.12, .12), on=True, spl=True):
     P = spline(P) if spl and len(P) > 2 else np.asarray(P)
@@ -72,7 +74,7 @@ for sd, c in ((1, "l"), (-1, "r")):
     ridge([p for p in (cl(t_, .030, .75) for t_ in np.linspace(.10, .80, 7)) if p is not None], -.0200, .0150, (.25, .25))       # supraclavicular pit
     ridge([p for p in (cl(t_, -.030, .1) for t_ in np.linspace(.15, .95, 7)) if p is not None], -.0100, .0125, (.25, .15))       # below the clavicle
     # shoulder head, acromion, coracoid shadow
-    sh = b; knob(near(sh + [.05 * sd, -.02, .01]), .013, .030); knob(near(sh + [.03 * sd, .03, .04]), .011, .012); knob(near(sh + [.05 * sd, .0, .035]), -.0050, .010); ridge([near(sh + [.055 * sd, -.02, -.03]), near(sh + [.050 * sd, -.005, -.08]), near(sh + [.045 * sd, .015, -.130])], .0060, .012); knob(near(sh + [-.035 * sd, -.06, -.045]), -.009, .020)
+    sh = b; knob(near(sh + [.05 * sd, -.02, -.01]), .012, .046); knob(near(sh + [.03 * sd, .03, .04]), .011, .012); knob(near(sh + [.05 * sd, .0, .035]), -.0050, .010); ridge([near(sh + [.055 * sd, -.02, -.03]), near(sh + [.050 * sd, -.005, -.08]), near(sh + [.045 * sd, .015, -.130])], .0060, .012); knob(near(sh + [-.035 * sd, -.06, -.045]), -.009, .020)
     # trapezius edge: neck to acromion
     nb = JH["neck_02"]; ridge([near(nb + [.045 * sd, .055, .02]), near(JH["neck_01"] + [.070 * sd, .035, .035]), near(JH["neck_01"] + [.115 * sd, .040, .012]), near(q1 + [-.02 * sd, .03, .01])], .020, .026, (.15, .2))
     ridge([near(nb + [.040 * sd, .0, -.010]), near(JH["neck_01"] + [.075 * sd, -.005, -.010]), near(JH["neck_01"] + [.120 * sd, .005, -.030])], .013, .020, (.15, .3))
@@ -89,16 +91,15 @@ def neckpt(s, a, d_=.0):
 S0, S1 = Lsp["neck_01"], Lsp["head"]
 def strand(P, A_, w0, w1):
     P = np.array([near(p) for p in resample(spline(P), .006)[0]]); P = laplace_line(P, 6); P, t = resample(P)
-    k = 1 + .5 * fbm(P, 14, 2, int(1000 * A_)); w = w0 + (w1 - w0) * t ** 1.3; e = smooth(0, .10, t) * (1 - smooth(.72, 1, t) * .75) * np.clip(k, .35, 1.6)
-    CURVES.append((P, A_ * e, w)); off = np.array([.0, .0, -1.]); CURVES.append((P + off * (w * 1.9)[:, None], -.55 * A_ * e, w * 1.05))
+    k = 1 + .22 * fbm(P, 8, 2, int(1000 * A_)); w = w0 + (w1 - w0) * t ** 1.3; e = smooth(0, .10, t) * (1 - smooth(.72, 1, t) * .75) * np.clip(k, .35, 1.6)
+    CURVES.append((P, A_ * e, w)); sidew = np.cross(norm(np.gradient(P, axis=0)), NQ(P)); CURVES.append((P + sidew * (w * 2.3)[:, None], -.42 * A_ * e, w * 1.6)); CURVES.append((P - sidew * (w * 2.3)[:, None], -.42 * A_ * e, w * 1.6))      # soft hollows on both sides, along the strand
 def laplace_line(P, n):
     P = P.copy()
     for _ in range(n): P[1:-1] = .5 * P[1:-1] + .25 * (P[:-2] + P[2:])
     return P
 for sd, c in ((1, "l"), (-1, "r")):
     b = JH["upperarm_" + c]; CLP = lambda t_: near(ray([(.017 + .150 * t_) * sd, -.045 - .012 * t_, 1.842 + .046 * t_ ** .8 + (b[2] - 1.888) * t_ + .012], [0, -1, .45]))
-    base = [(CLP(.03), 152, .0125, .0042, .0095), (CLP(.17), 132, .0085, .0036, .0085), (CLP(.42), 110, .0075, .0034, .0090), (near(JH["neck_01"] + [.105 * sd, -.030, -.045]), 88, .0065, .0034, .0100),
-            (near(JH["neck_01"] + [.120 * sd, .035, -.040]), 64, .0070, .0036, .0120), (near(JH["neck_01"] + [.080 * sd, .085, -.045]), 38, .0060, .0036, .0110)]
+    base = [(CLP(.03), 150, .0150, .0068, .0120), (CLP(.36), 118, .0095, .0065, .0130), (near(JH["neck_01"] + [.112 * sd, .010, -.040]), 74, .0080, .0085, .0170)]      # sternomastoid, scalene, front edge of the trapezius
     for e_, a1, A_, w0, w1 in base:
         a1 += rng.uniform(-5, 5); q = neckpt(S1 + .010, sd * a1); m1 = neckpt(S0 + (S1 - S0) * .62, sd * (a1 + 2)); m2 = neckpt(S0 + (S1 - S0) * .26, sd * (a1 + 5)) if a1 > 60 else neckpt(S0 + (S1 - S0) * .26, sd * a1)
         if q is None or m1 is None or m2 is None: continue
@@ -111,7 +112,7 @@ for sd, c in ((1, "l"), (-1, "r")):
     pt = lambda o, e, t_, a: ray(o + (e - o) * t_, np.cos(np.radians(a)) * back + np.sin(np.radians(a)) * out)
     for a0, a1, A_, w_ in ((150, 172, .0068, .0085), (100, 60, .0055, .008), (20, 5, .0070, .009), (200, 214, .0048, .007), (62, 78, -.0050, .007), (128, 128, -.0050, .007), (182, 190, -.0045, .007)):
         ridge([p for p in (pt(sh, el, t_, a0 + (a1 - a0) * t_) for t_ in np.linspace(.16, .97, 9)) if p is not None], A_, w_, (.2, .15), spl=False)
-    knob(pt(sh, el, 1.0, 0), .0150, .0125); knob(pt(sh, el, .97, 85), .0095, .0105); knob(pt(sh, el, .97, 268), .0100, .0105); knob(pt(el, wr, .035, 30), .0060, .011); knob(pt(sh, el, .90, 60), -.0060, .012); knob(pt(sh, el, .90, 300), -.0060, .012); knob(pt(sh, el, .955, 178), -.0045, .010)
+    knob(pt(sh, el, 1.0, 0), .0080, .0170); knob(pt(sh, el, .97, 85), .0062, .0130); knob(pt(sh, el, .97, 268), .0062, .0130); knob(pt(el, wr, .035, 30), .0060, .011); knob(pt(sh, el, .90, 60), -.0060, .012); knob(pt(sh, el, .90, 300), -.0060, .012); knob(pt(sh, el, .955, 178), -.0045, .010)
     for a0, a1, A_, w_ in ((10, 30, .0080, .0065), (120, 95, .0072, .0060), (170, 164, .0066, .0038), (188, 178, .0070, .0036), (206, 194, .0060, .0038), (60, 62, -.0058, .0068), (148, 138, -.0056, .006), (235, 240, -.0054, .006)):
         ridge([p for p in (pt(el, wr, t_, a0 + (a1 - a0) * t_) for t_ in np.linspace(.06, .97, 10)) if p is not None], A_, w_, (.12, .10), spl=False)
     # dorsal side of the hand = away from the curl of the fingers
@@ -152,8 +153,6 @@ def macro(P, Nn):
         else: neg[m] = np.minimum(neg[m], h) + .25 * np.maximum(neg[m], np.minimum(h, 0))
     return pos + neg
 def region_hand(b): return b.startswith('hand') or b[-5:-3] == '_0' or b[-4:-3] == '0' or b.startswith(('foot', 'ball'))
-KN = cKDTree(V[:n2]); NN2 = N[:n2]
-def NQ(Q): return NN2[KN.query(Q)[1]]
 h = macro(V, N)
 hd = W[:, bi["head"]]; tor = W[:, :6].sum(1)
 # emaciation: hollow belly and flank, sagging skin noise; nothing on the egg (REF5: perfectly smooth volume)
@@ -163,7 +162,7 @@ h += sk * (.0016 * fbm(V, 14, 3, 11) + .0008 * fbm(V * [1, 1, .45], 38, 3, 12))
 h += hd * .0009 * fbm(V, 9, 2, 13)
 # stretched skin folds that run from the shoulder down the chest side
 q = V @ norm(np.array([.55, .2, .8])); q2 = V @ norm(np.array([-.55, .2, .8])); arm = np.clip(W[:, bi["clavicle_l"]] + W[:, bi["clavicle_r"]], 0, 1)
-h += arm * .0014 * np.sin(np.where(V[:, 0] > 0, q2, q) * 2 * np.pi / .017 + 3 * fbm(V, 20, 2, 5)) * smooth(-.3, .8, fbm(V, 12, 2, 6))
+h += arm * .0004 * np.sin(np.where(V[:, 0] > 0, q2, q) * 2 * np.pi / .017 + 3 * fbm(V, 20, 2, 5)) * smooth(-.3, .8, fbm(V, 12, 2, 6))
 VS = V + N * h[:, None]
 bad = laplace(h, F, 1); VS = laplace(VS, F, 1, .3)
 NS = vnormals(VS, F)
@@ -187,7 +186,7 @@ def tree_from(root_p, idx, nt, wmax, seed):
     for p in paths:
         Q = VS[p].copy(); fl = np.array([flow[a] for a in p], float)
         for _ in range(3): Q[1:-1] = .5 * Q[1:-1] + .25 * (Q[:-2] + Q[2:])
-        q_, t_ = resample(Q, .0011); s0 = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; f_ = np.interp(t_ * s0[-1], s0, fl)
+        q_, t_ = resample(Q, .0005); s0 = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; f_ = np.interp(t_ * s0[-1], s0, fl)
         VEIN_P.append(q_); VEIN_W.append(wmax * (f_ / nt) ** .38 * (.25 + .75 * smooth(0, .12, t_)))
 sideL, sideR = hv[(rel[hv] @ ex) > .03], hv[(rel[hv] @ ex) < -.03]
 tree_from(EC + ex * .12 + ey * .05 - ez * .05, sideL, 26, .0030, 1); tree_from(EC - ex * .12 + ey * .05 - ez * .05, sideR, 30, .0032, 2)

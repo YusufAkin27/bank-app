@@ -58,7 +58,7 @@ for _ in range(10):
 ang = np.degrees(a); ri = np.arange(nr); E = np.where(ri < TRl, (ri - TRl) * 1.6, np.degrees(np.r_[np.zeros(TRl), el])[ri] if True else 0)
 AA, EE = np.meshgrid(ang, E); dl = np.abs((AA + 180) % 360 - 180); drr = np.abs(AA - 180); sidea = np.minimum(dl, drr)      # angle from the side
 # armholes: deep ellipse on each side; neckline: wide low scoop in front, shallow behind
-isb = np.sin(np.radians(AA)) > 0; arm = ((sidea) / np.where(isb, 17., 30.)) ** 2 + ((EE - 24.) / np.where(EE > 24., 28., 25.)) ** 2 < 1
+isb = np.sin(np.radians(AA)) > 0; arm = ((sidea) / np.where(isb, 21., 33.)) ** 2 + ((EE - 26.) / np.where(EE > 26., 30., 27.)) ** 2 < 1
 front = np.cos(np.radians(AA - 270)); front = np.clip(front, -1, 1)
 neckE = np.interp(front, [-1, -.5, 0., .5, .8, 1], [74, 72, 65, 60, 50, 46])
 cut = arm | (EE > neckE)

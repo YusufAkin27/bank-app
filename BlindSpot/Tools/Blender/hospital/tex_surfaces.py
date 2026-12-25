@@ -33,17 +33,17 @@ def Hos_Terrazzo():
     det = np.clip(d / (blur(d, 30) + .01), .5, 1.6)
     col = lerp(srgb("#6f6a60"), srgb("#87806f"), np.clip(mid * .6 + fine * .5 - .1, 0, 1)) * det[..., None]
     H = fine * .06
-    pal = [srgb(c) for c in ("#2a2826", "#8d8676", "#5f584d", "#b3aa94", "#3f3b35", "#7d6748", "#393b3f", "#c9c1ac", "#57534e", "#5a4833", "#1c1b1b")]
+    pal = [srgb(c) for c in ("#2a2826", "#8d8676", "#5f584d", "#b3aa94", "#3f3b35", "#7d6748", "#393b3f", "#b9b09a", "#57534e", "#5a4833", "#1c1b1b")]
     wts = np.array([.19, .09, .14, .06, .15, .08, .10, .04, .07, .05, .10])
     chipm = np.zeros(S, "f4")
     wx, wy = (n("wx", lo=30, hi=260, beta=1) - .5) * 9, (n("wy", lo=30, hi=260, beta=1) - .5) * 9
-    for k, (cells, gap, keep, scale) in enumerate(((52000, 2.0, .42, 1), (13000, 4.0, .46, 1), (4300, 7.0, .36, 2))):
+    for k, (cells, gap, keep, scale) in enumerate(((120000, 1.5, .40, 1), (34000, 2.6, .40, 1), (13000, 4.6, .22, 1))):
         e, c, _ = voronoi(S, cells, N + f"v{k}", scale)
         e, c = warp(e, wx, wy), warp(c, wx, wy)
         m = ss(e, gap - .8, gap + .8) * (np.modf(c * 977)[0] < keep)
         idx = np.searchsorted(np.cumsum(wts) / wts.sum(), np.modf(c * 131.7)[0]).clip(0, len(pal) - 1)
         cc = np.stack(pal)[idx] * (.80 + .40 * np.modf(c * 53.3)[0])[..., None] * (.82 + .36 * fine)[..., None]
-        col = lerp(col, cc, m * .94)
+        col = lerp(col, cc, m * .80)
         chipm = np.maximum(chipm * (1 - m), m)
     H = H + chipm * .035
     y, x = np.mgrid[0:2048, 0:2048]

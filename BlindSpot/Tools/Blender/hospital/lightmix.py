@@ -4,18 +4,12 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 
-GROUPS = (("Moon", "Moon"), ("Light_WindowSky", "Sky"), ("Light_Ward_01", "Tube"), ("Light_Ward_02", "Pool"), ("Light_CorridorEnd", "Red"), ("Light_207_Lamp", "Lamp"), ("Light_207", "Room"))
+GROUPS = (("Moon", "Moon"), ("Light_WindowSky", "Sky"), ("Light_Ward_01", "Tube"), ("Light_Ward_02", "Pool"), ("Light_PierLamp", "Pier"), ("Light_CorridorEnd", "Red"), ("Light_207_Lamp", "Lamp"), ("Light_207", "Room"))
 
 
 def render(mp, cam, out, samples):
-    import bpy, bslib as bs
-    bs.PHOTO = .02
-    bs.reset()
-    bs.TEX_LIMIT = 4096
-    d = bs.load_layout(mp, variants=("Ward_Before", "Previs"))
-    c = next(c for c in d["cameras"] if c["id"] == cam)
-    bs.camera_ue(c["loc"], c["rot"], fov=c["fov"])
-    bs.world((.006, .008, .012))
+    import bpy, preview
+    preview.scene(mp, cam)
     vl = bpy.context.view_layer
     for g in sorted({g for _, g in GROUPS}) + ["Emit"]:
         vl.lightgroups.add(name=g)
@@ -34,7 +28,7 @@ def render(mp, cam, out, samples):
     s.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'
     c = s.cycles
     s.render.engine, c.device, c.samples, c.use_denoising = 'CYCLES', 'CPU', samples, False
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces, c.sample_clamp_indirect = 6, 4, 4, 12, 4
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces, c.sample_clamp_indirect = 6, 4, 4, 64, 4
     c.caustics_reflective = c.caustics_refractive = False
     s.render.threads_mode, s.render.threads = 'FIXED', 3
     s.render.resolution_x, s.render.resolution_y = 640, 360

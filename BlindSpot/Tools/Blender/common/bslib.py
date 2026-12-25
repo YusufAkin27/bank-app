@@ -928,7 +928,7 @@ def fog_box(lo, hi, density=.02, color=(.8, .85, .9), aniso=.35):
 
 
 def render(path, res=(960, 540), samples=48, exposure=0.0, look="AgX - Medium High Contrast", bounces=4, threads=2, clamp=4.0,
-           time_limit=0, noise=.03, volume_bounces=0, grade=True, vignette=.35, grain=.018, sat=.85):
+           time_limit=0, noise=.03, volume_bounces=0, transparent=12, grade=True, vignette=.35, grain=.018, sat=.85):
     """Cycles CPU render, OIDN denoised, optional light grade. Returns seconds."""
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
@@ -946,7 +946,7 @@ def render(path, res=(960, 540), samples=48, exposure=0.0, look="AgX - Medium Hi
         print("denoiser:", ex)
     c.max_bounces = bounces
     c.diffuse_bounces = c.glossy_bounces = min(3, bounces) if bounces <= 4 else bounces - 2
-    c.transparent_max_bounces = 12
+    c.transparent_max_bounces = transparent
     c.transmission_bounces = 2
     c.volume_bounces = volume_bounces
     c.sample_clamp_indirect = clamp

@@ -1,12 +1,13 @@
 """SM_Hos_Radiator for REF1/REF11: 14 cast column sections, valve, unions, elbows, wall brackets.
-Pivot floor centre; the back faces +Y (UE -Y), wall plane at y = +0.14; pipes leave towards -X at z 0.24 and 0.135.
+Pivot floor centre; the back faces +Y (UE -Y), wall plane at y = +0.14; the supply leaves towards -X at z 0.76,
+a riser drops beside it into the floor.
     python3 radiator.py [geo bake tex export] [neutral ref close]"""
 from heroprop import *
 from heroprop import _aim
 
 SL = "MI_Hero_Radiator"
 IRON, PIPE, BRASS, WHEEL, RUSTY = range(1, 6)
-N, PITCH, Z0, Z1, D = 14, .060, .105, .735, .095      # sections, spacing, bottom, top, half depth
+N, PITCH, Z0, Z1, D = 14, .060, .105, .815, .095      # sections, spacing, bottom, top, half depth
 
 
 def section(h, x, first, last):
@@ -170,35 +171,44 @@ def build(h):
     h.add(verts, F, U, C)
     h.use(kind=PIPE)
     yw = .055                                           # pipe line in front of the wall
-    p = [Vector(q) for q in ((x0 - .080, 0, zt), (x0 - .175, 0, zt), (x0 - .175, yw, zt - .05), (x0 - .175, yw, .240), (-1.060, yw, .240))]
-    h.tube([p[0], p[1] + Vector((.03, 0, 0))], r, seg=18)
-    h.tube([p[2] - (p[2] - p[1]).normalized() * .038 + Vector((0, 0, 0)), p[2] - (p[2] - p[1]).normalized() * .03], r, seg=18)
-    elbow(h, p[0], p[1], p[2], r)
-    h.tube([p[1] + (p[2] - p[1]).normalized() * .03, p[2] - (p[2] - p[1]).normalized() * .025], r, seg=18)
-    elbow(h, p[1], p[2], p[3], r)
-    h.tube([p[2] + Vector((0, 0, -.03)), Vector((p[2].x + .003, yw, .47)), p[3] + Vector((0, 0, .03))], r, rad=.4, seg=18)
-    elbow(h, p[2], p[3], p[4], r)
-    h.tube([p[3] + Vector((-.03, 0, 0)), Vector((-.85, yw + .001, .2385)), p[4]], r, rad=.5, seg=18, caps=False)
-    # ---- return: lock-shield, elbow back to the wall
-    zb2 = .135
+    # REF1: the supply runs along the wall at the height of the upper connection, a riser drops beside the radiator into the floor
+    xr = x0 - .190
+    zs = zt - .010
+    p0, c1 = Vector((x0 - .080, 0, zt)), Vector((xr + .075, 0, zt))
+    h.tube([p0, c1 + Vector((.02, 0, 0))], r, seg=18)
+    d = Vector((xr, yw, zs))
+    elbow(h, p0, c1, Vector((xr + .035, yw - .012, zs)), r * .98)                         # set-off towards the wall
+    h.tube([c1 + (Vector((xr + .035, yw, zs)) - c1).normalized() * .020, Vector((xr + .040, yw - .004, zs)), d], r, rad=.02, seg=18)
+
+    def tee(c, d1, d2, d3):
+        """Beaded cast tee: straight body and one branch."""
+        c = Vector(c)
+        h.tube([c + Vector(d1) * r * 2.5, c + Vector(d2) * r * 2.5], r * 1.24, seg=20)
+        h.tube([c, c + Vector(d3) * r * 2.5], r * 1.22, seg=18)
+        for e in (d1, d2, d3):
+            h.lathe([(r * 1.0, -.0065), (r * 1.42, -.0065), (r * 1.52, -.0035), (r * 1.52, .0005), (r * 1.36, .0035), (r * 1.0, .0035)], align(c + Vector(e) * r * 2.5, e), 20)
+    tee(d, (1, 0, 0), (-1, 0, 0), (0, 0, -1))
+    h.tube([d, Vector((-.88, yw + .001, zs - .0015)), Vector((-1.060, yw, zs))], r, rad=.5, seg=18, caps=False)
+    # lower connection into the riser
     h.use(kind=BRASS)
     h.lathe([(.0150, 0), (.0220, 0), (.0230, .002), (.0230, .016), (.0215, .018), (.0150, .0185)], align((x0 - .013, 0, zb), (-1, 0, 0)), 6)
     h.lathe([(.0185, -.016), (.0200, -.012), (.0200, .012), (.0185, .016)], align((x0 - .050, 0, zb), (-1, 0, 0)), 20)
     h.lathe([(.0110, .014), (.0110, .034), (.0095, .037), (0, .038)], align((x0 - .050, 0, zb), (0, -1, 0)), 16)
     h.use(kind=PIPE)
-    q = [Vector(a) for a in ((x0 - .030, 0, zb), (x0 - .105, 0, zb), (x0 - .105, yw, zb2), (-1.060, yw, zb2))]
-    h.tube([q[0], q[1] + Vector((.03, 0, 0))], r, seg=18)
-    e = (q[2] - q[1]).normalized()
-    elbow(h, q[0], q[1], q[2], r)
-    h.tube([q[1] + e * .025, q[2] - e * .025], r, seg=18)
-    elbow(h, q[1], q[2], q[3], r)
-    h.tube([q[2] + Vector((-.03, 0, 0)), Vector((-.80, yw - .001, zb2 + .001)), q[3]], r, rad=.5, seg=18, caps=False)
+    c2 = Vector((xr + .075, 0, zb))
+    h.tube([Vector((x0 - .030, 0, zb)), c2 + Vector((.02, 0, 0))], r, seg=18)
+    elbow(h, Vector((x0 - .030, 0, zb)), c2, Vector((xr + .035, yw - .012, zb)), r * .98)
+    h.tube([c2 + (Vector((xr + .035, yw, zb)) - c2).normalized() * .020, Vector((xr + .040, yw - .004, zb)), Vector((xr, yw, zb))], r, rad=.02, seg=18)
+    tee((xr, yw, zb), (0, 0, 1), (0, 0, -1), (1, 0, 0))
+    h.tube([d, Vector((xr + .0015, yw, (zs + zb) / 2)), Vector((xr, yw, zb))], r, rad=.5, seg=18)
+    h.tube([Vector((xr, yw, zb)), Vector((xr, yw, 0))], r, seg=18, caps=False)
+    h.lathe([(r, .0085), (.0230, .0080), (.0310, .0035), (.0330, 0)][::-1], T(xr, yw, 0), 24)             # floor rosette
     # ---- couplings and two-part wall clips
-    for x, z in ((-.735, .239), (-.70, zb2)):
+    for x, z in ((-.80, zs - .001),):
         h.lathe([(r, -.024), (.0190, -.024), (.0200, -.021), (.0200, .021), (.0190, .024), (r, .024)], align((x, yw, z), (-1, 0, 0)), 20)
     h.use(kind=RUSTY)
-    for x in (-.615, -.985):
-        for z in (.240, zb2):
+    for x in (-.70, -.985):
+        for z in (zs - .001,):
             for s in (-1, 1):
                 h.lathe([(r + .0004, -.0095), (r + .0030, -.0090), (r + .0030, .0090), (r + .0004, .0095)], align((x, yw + .0008 * s, z), (-1, 0, 0)), 20)
             for s in (-1, 1):
@@ -214,7 +224,7 @@ def paint(cs):
     k = K(IRON, PIPE)
     low = ht.ss(c.z, .24, .08)
     c.edge = np.clip(c.edge + .02 * low, 0, 1)
-    v, lv, halo = ht.painted(c, k, "rad", "#b3ab95", "#7f8b77", "#6b3b28", 1.10, 1.0, .33, 1.1, chip_f=34, orange=1.8)
+    v, lv, halo = ht.painted(c, k, "rad", "#918a78", "#6a6a5b", "#4a2d21", 1.0, .8, .36, 1.2, chip_f=44, orange=1.8, bias=-.12)
     # cast skin under the paint, thick sagging coats
     c.h += K(IRON) * (c.noise(420, "cast", 3) - .5) * .11
     sag = c.noise(60, "sag", 4, stretch=(1, 1, .25))
@@ -222,19 +232,27 @@ def paint(cs):
     # flakes elongated along the columns, like REF1: dark vertical nicks on every rib
     f = c.noise(55, "fl", 5, stretch=(1, 1, .33)) * .7 + c.noise(200, "fl2", 3) * .3
     rim = ht.ss(np.abs(np.abs(c.y) - D), .020, .002) * K(IRON)
-    m = ht.ss(f + rim * .055 + low * .07 + (1 - c.ao) * .10 + (np.abs(c.x) > .40) * .02, .735, .755) * k
-    c.lay(ht.ss(f + rim * .055 + low * .07 + (1 - c.ao) * .10, .69, .735) * k * .7, ht.srgb("#83765c"), .6)
+    m = ht.ss(f + rim * .055 + low * .07 + (1 - c.ao) * .10 + (np.abs(c.x) > .40) * .02, .825, .840) * k
+    c.lay(ht.ss(f + rim * .055 + low * .07 + (1 - c.ao) * .10, .75, .80) * k * .6, ht.srgb("#6d614b"), .6)
+    # small vertical nicks along the rib noses, dark to the iron
+    _, cr, f1 = c.cells(.017, "nick", .7, stretch=(1, 1, .42))
+    rd = .0005 + .0030 * cr ** 4
+    nk = (1 - ht.ss(f1 + (c.noise(700, "nj", 2) - .5) * .0016, rd * .8, rd)) * (cr > .62 - .22 * rim - .15 * low) * k
+    c.lay(nk, ht.srgb("#2a1c14"), .75, 0, -.10)
+    c.lay(nk * (cr > .9), ht.RUST_M, .82)
+    gr = c.noise(70, "gr", 4, stretch=(1, 1, .06))
+    c.tint(k * ht.ss(gr, .48, .74) * .75, (.56, .49, .38))
     c.h -= m * .10
     ht.rust(c, m, "rf", dh=.10)
     # water: brown weeps out of joints and from the unions
     src = ht.ss(1 - c.ao, .35, .75) * ht.ss(c.noise(38, "ws", 3), .52, .66) * ht.ss(c.z, .55, .66) + m * .9
     ht.runs(c, k, np.clip(src, 0, 1), "rw", .11, (.47, .28, .15), .75)
     ht.rust(c, k * ht.ss(low * .55 + c.noise(45, "lr", 4) * .6, .80, .92), "lr", dh=.2)
-    c.tint(k * ht.ss(1 - c.aol, .35, .9) * .55, (.42, .37, .30))
+    c.tint(k * ht.ss(1 - c.aol, .22, .80) * .85, (.30, .25, .19))
     # brass, bakelite, bare clips
     b = K(BRASS)
     n = c.noise(60, "br", 4)
-    c.lay(b, ht.srgb("#8a6a34")[None] * (.55 + .7 * n[:, None]), .34 + .25 * n, 1)
+    c.lay(b, ht.srgb("#6b5532")[None] * (.45 + .7 * n[:, None]), .40 + .25 * n, 1)
     c.lay(b * ht.ss(n + (1 - c.ao) * .4, .55, .75) * .8, ht.srgb("#2f3a2c") * (.6 + n[:, None]), .8, 0)
     c.lay(b * ht.ss(c.noise(90, "bp", 4), .62, .66) * .9, ht.srgb("#a9a18c"), .5, 0, .05)            # paint slopped over it
     w = K(WHEEL)
@@ -251,14 +269,14 @@ P = Prop("SM_Hos_Radiator", build, paint, {SL: surf("T_Hero_Radiator")}, {SL: 20
 if __name__ == "__main__":
     def rl(o):
         bs.world((.02, .026, .035), 1.0)
-        spot((.9, -3.0, 1.9), (.1, 0, .35), 330, (1, .88, .70), 34, .1, .9)
+        spot((.9, -3.0, 1.9), (.1, 0, .35), 520, (1, .88, .70), 40, .1, .9)
         area((-1.2, .1, 2.2), (0, -.4, .3), 1.5, 26, (.55, .72, 1))
 
     def neutral():
         stage(["SM_Hos_Radiator"], None, (1200, 850), ((-1.5, -2.1, 1.15), (-.22, 0, .36)), out="rad_neutral.png", fov=34, wall=.14)
 
     def ref():
-        stage(["SM_Hos_Radiator"], None, (900, 900), ((-1.55, -1.05, 1.25), (-.18, 0, .38)), "ref", 42, wall=.14, out="rad_ref.png", setup=rl, exposure=.5)
+        stage(["SM_Hos_Radiator"], None, (900, 900), ((-1.52, -.92, 1.12), (-.24, 0, .44)), "ref", 42, wall=.14, out="rad_ref.png", setup=rl, exposure=.5)
         side_by_side("REF11_room_207.jpg", (0, 500, 440, 941), "rad_ref.png", "hero_radiator.png")
 
     def close():

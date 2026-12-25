@@ -201,8 +201,8 @@ def sill_tex(cs):
     c.h += lip * .55
     bl = ht.ss(c.noise(24, "bl", 3), .60, .76) * film
     c.h += bl * 1.3
-    crk, _, _ = c.cells(.018, "sc", .9)
-    ck = (1 - ht.ss(crk, .0002, .0010)) * film * ht.ss(n2 * .6 + n1 * .4, .42, .6)
+    crk, _, _ = c.cells(.021, "sc", 1.8)
+    ck = (1 - ht.ss(crk, .0002, .0010)) * film * ht.ss(n2 * .6 + n1 * .4, .42, .6) * (.12 + .88 * top) * ht.ss(c.noise(15, "ckm", 3), .36, .56)
     c.lay(ck, ht.srgb("#241d15"), .85, 0, -.5)
     c.tint((1 - ht.ss(np.abs(f - .506), 0, .02)) * .8, (.45, .40, .33))
     # silt, mould, rust weeping from the frame along the back

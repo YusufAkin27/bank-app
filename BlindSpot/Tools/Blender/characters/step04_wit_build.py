@@ -74,7 +74,8 @@ def push_out(P, F, gap, it=3, tree=BVHB, rad=.07):
 
 # ---------------------------------------------------------------- tunic
 F, R, Cc = K["tF"], K["tR"].astype(int), K["tC"].astype(int); nr, nc = int(K["tNR"]), int(K["tNC"]); fr = K["tFr"]
-P = laplace(K["tV"], F, 1, .4); N, F = outward(P, F, np.stack([0 * P[:, 2], 0 * P[:, 2], P[:, 2]], 1)); zz = P[:, 2]
+P = laplace(K["tV"], F, 1, .4); q_ = K["tV"]; side_ = smooth(.075, .115, np.abs(q_[:, 0])) * smooth(1.24, 1.32, q_[:, 2]) * (1 - smooth(1.62, 1.70, q_[:, 2])) * (fr > -.2); P = laplace(P, F, 70, .6, side_)      # flat flanks: folds live in the middle, the chest stays a narrow box
+N, F = outward(P, F, np.stack([0 * P[:, 2], 0 * P[:, 2], P[:, 2]], 1)); zz = P[:, 2]
 az = Cc / nc * 2 * np.pi
 azd = np.degrees(az); fq = np.stack([az * .19, zz * .10, 0 * zz], 1); u_ = az * .19 / .046 + .9 * fbm(fq, 9, 2, 91) + .10 * np.sin(zz * 5); fp = u_ - np.floor(u_); fold = np.where(fp < .62, np.maximum(np.sin(np.pi * fp / .62), 0) ** 1.4, -.55 * np.sin(np.pi * (fp - .62) / .38))
 fold *= smooth(-.35, .35, fr) * (1 - smooth(1.36, 1.56, zz)) * (.55 + .45 * smooth(-.5, .5, vnoise(fq, 14, 92))) * (.0085 + .0060 * (1 - smooth(.80, 1.20, zz)))      # long hanging folds that end under the cowl
@@ -117,15 +118,16 @@ hV, hF, hU, hW = map(np.concatenate, A)
 # ---------------------------------------------------------------- game resolution cloth: decimate, protect torn borders
 me = bpy.data.meshes.new("c"); me.from_pydata(hV.tolist(), [], hF.tolist()); l = me.uv_layers.new(name="UVMap"); l.data.foreach_set("uv", hU.ravel())
 ob = bpy.data.objects.new("c", me); bpy.context.collection.objects.link(ob)
-md = ob.modifiers.new("d", "DECIMATE"); md.ratio = .215; md.use_collapse_triangulate = True
+md = ob.modifiers.new("d", "DECIMATE"); md.ratio = .21; md.use_collapse_triangulate = True
 m2 = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); lV = np.zeros(len(m2.vertices) * 3); m2.vertices.foreach_get("co", lV); lV = lV.reshape(-1, 3)
 lT = np.array([list(p.vertices) for p in m2.polygons]); lU = np.zeros(len(m2.loops) * 2); m2.uv_layers[0].data.foreach_get("uv", lU); lU = lU.reshape(-1, 3, 2)
 dd, i = cKDTree(hV).query(lV, k=3); w = 1 / (dd + 1e-4); w /= w.sum(1, keepdims=True); lW = (hW[i] * w[..., None]).sum(1); print("cloth tris", len(lT), "from", 2 * len(hF))
 # frayed threads: thin bent strips hanging from the torn edges
 be = boundary_loops(lT)[1]; hN = vnormals(lV, lT); tV, tT, tU, tW = [], [], [], []; o = len(lV); uvof = {int(a): b for t, u in zip(lT, lU) for a, b in zip(t, u)}
-for a, b in be[rng.rand(len(be)) < .44]:
-    r_ = rng.rand(); p = lV[a] * r_ + lV[b] * (1 - r_); ed = norm(lV[b] - lV[a]); L = rng.gamma(1.4, .0095) + .003
-    dn = norm(np.array([0, 0, -1.]) + rng.normal(0, .45, 3) + .35 * hN[a]); wd = ed * rng.uniform(.00018, .00045); q1 = p + dn * L * .55; q2 = q1 + norm(dn + rng.normal(0, .35, 3) + [0, 0, -.4]) * L * .45
+tb_ = lV[be].mean(1)[:, 2] > 1.42
+for a, b in np.concatenate([be[(rng.rand(len(be)) < .38) & ~tb_], be[tb_]]):
+    r_ = rng.rand(); p = lV[a] * r_ + lV[b] * (1 - r_); ed = norm(lV[b] - lV[a]); up_t = lV[a, 2] > 1.42; L = rng.gamma(1.4, .0032) + .003 if up_t else rng.gamma(1.4, .0095) + .003
+    dn = norm(np.array([0, 0, -1.]) * (.25 if up_t else 1) + rng.normal(0, .60 if up_t else .45, 3) + (.8 if up_t else .35) * hN[a]); wd = ed * rng.uniform(.00018, .00045); q1 = p + dn * L * .55; q2 = q1 + norm(dn + rng.normal(0, .35, 3) + [0, 0, -.4]) * L * .45
     tV += [p - wd - dn * .002, p + wd - dn * .002, q1 - wd * .8, q1 + wd * .8, q2]; tT += [[o, o + 1, o + 3], [o, o + 3, o + 2], [o + 2, o + 3, o + 4]]; tU += [[uvof[int(a)]] * 3] * 3; tW += [lW[a]] * 5; o += 5
 nthr = len(tT); lE = boundary_loops(lT)[1]; adj = {}
 for a, b in lE: adj.setdefault(int(a), []).append(int(b)); adj.setdefault(int(b), []).append(int(a))
@@ -141,8 +143,8 @@ for v0 in adj:
     if Pp[:, 2].min() < 1.40 or ln < .35: continue
     s_ = np.r_[0, np.cumsum(np.linalg.norm(np.roll(Pp, -1, 0) - Pp, axis=1))]; n_ = int(ln / .021); q_ = np.linspace(0, ln, n_, endpoint=False); C_ = np.stack([np.interp(q_, s_, np.r_[Pp[:, k_], Pp[:1, k_]]) for k_ in range(3)], 1)
     for _ in range(3): C_ = .5 * C_ + .25 * (np.roll(C_, 1, 0) + np.roll(C_, -1, 0))
-    iv = np.array([ring_[k_] for k_ in cKDTree(Pp).query(C_)[1]]); tg = norm(np.roll(C_, -1, 0) - np.roll(C_, 1, 0)); nn = norm(hN[iv] - tg * (hN[iv] * tg).sum(1)[:, None]); bb = np.cross(tg, nn); rr = .0044 * (1 + .18 * np.sin(np.arange(n_) * 1.9) + .12 * rng.rand(n_))
-    for k_ in range(5): an_ = 2 * np.pi * k_ / 5; tV += list(C_ + nn * (np.cos(an_) * rr * .85 + .0008)[:, None] + bb * (np.sin(an_) * rr * 1.15)[:, None]); tW += list(lW[iv])
+    iv = np.array([ring_[k_] for k_ in cKDTree(Pp).query(C_)[1]]); tg = norm(np.roll(C_, -1, 0) - np.roll(C_, 1, 0)); nn = norm(hN[iv] - tg * (hN[iv] * tg).sum(1)[:, None]); bb = np.cross(tg, nn); rr = .0026 * (1 + .18 * np.sin(np.arange(n_) * 1.9) + .12 * rng.rand(n_))
+    for k_ in range(5): an_ = 2 * np.pi * k_ / 5; tV += list(C_ + nn * (np.cos(an_) * rr * .55 + .0008)[:, None] + bb * (np.sin(an_) * rr * 1.9)[:, None]); tW += list(lW[iv])
     fl = np.linalg.det(np.stack([tg[0], nn[0], bb[0]])) > 0
     for i_ in range(n_):
         for k_ in range(5):

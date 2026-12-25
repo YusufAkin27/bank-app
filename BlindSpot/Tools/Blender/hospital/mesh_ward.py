@@ -315,6 +315,40 @@ def curtain(L, H, folds):
     return f
 
 
+@mesh("Hospital", collision="none", nanite=False, status="placeholder", note="Blender previews only; Unreal uses a Niagara dust emitter")
+def SM_Env_DustMotes(b):
+    """Fine dust drifting in the air of 10 m of corridor: tiny flat specks, 0.3-1.1 mm."""
+    for _ in range(5200):
+        x, y, z = b.rng.uniform(0, 10), b.rng.uniform(.1, 3.5), b.rng.uniform(.2, 2.95)
+        r = .00030 + .0008 * b.rng.random() ** 4
+        u, v = Vector([b.rng.gauss(0, 1) for _ in range(3)]).normalized(), Vector([b.rng.gauss(0, 1) for _ in range(3)]).normalized()
+        p = Vector((x, -y, z))
+        b.quad([p + u * r, p + v * r, p - u * r, p - v * r], "MI_Env_Dust", double=True)
+
+
+@mesh("Hospital")
+def SM_Hos_BatteryLamp(b):
+    """Battery emergency floodlight: sheet-steel box on a wall bracket, one round head with reflector, prismatic glass and wire guard.
+    Pivot on the wall face at the lamp centre, front +Y, head turned down the corridor."""
+    m = "MI_Hos_MetalGrey"
+    b.box((.24, .085, .17), (0, -.052, -.17), m, bevel=.006)
+    b.box((.20, .004, .035), (0, -.096, -.215), "MI_Prop_PlasticBlack", bevel=.001)
+    b.cyl(.004, .006, (.075, -.099, -.215), "MI_Hos_RedLens", (90, 0, 0), 10)
+    for x in (-.09, .09):
+        b.box((.03, .012, .03), (x, -.006, -.075), m, bevel=.002)
+    b.tube([(0, -.05, -.085), (0, -.05, -.045), (.01, -.075, -.01), (.02, -.09, 0)], .008, "MI_Hos_Rust", 10, .02)
+    R = Matrix.Translation((.045, -.125, 0)) @ Matrix.Rotation(math.radians(-41), 4, 'Z') @ Matrix.Rotation(math.radians(-27), 4, 'Y') @ Matrix.Rotation(math.radians(90), 4, 'Y')
+    n0 = len(b.bm.verts) if hasattr(b, "bm") else 0
+    rot = [math.degrees(a) for a in R.to_euler()]
+    p = R.translation
+    b.lathe([(.012, -.075), (.040, -.060), (.066, -.020), (.072, .006), (.072, .016), (.067, .016)], p, m, rot, 28)
+    b.lathe([(.067, .012), (.055, -.012), (.030, -.036), (.012, -.045)], p, "MI_Prop_Alu", rot, 28)
+    b.lathe([(.066, .010), (.034, .016), (0, .018)], p, "MI_Prop_LampFront", rot, 28)
+    for a in range(0, 180, 45):
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        b.tube([R @ Vector((.072 * c * t, .072 * s_ * t, .018 + .020 * (1 - t * t))) - Vector((0, 0, 0)) for t in (-1, -.7, -.35, 0, .35, .7, 1)], .0016, "MI_Prop_Alu", 6)
+
+
 add("SM_Prop_Curtain_080", curtain(.8, 1.95, 6), "Furniture")
 add("SM_Prop_Curtain_200", curtain(2.0, 2.05, 13), "Furniture")
 

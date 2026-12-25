@@ -168,7 +168,7 @@ def run(w, v=3.85, T=.8):
         a = 2 * np.pi * t; d["pz"] = -.150 - .040 * np.cos(2 * a - 1.15); d["py"] = .02; d["px"] = .020 * np.sin(a - .4); d["prz"] = -13 * np.cos(a - .1); d["pry"] = 4 * np.sin(a - .3); d["prx"] = 14
         d["bend"] = 33 + 5 * np.cos(2 * a - .4); d["twist"] = 21 * np.cos(a - .25); d["side"] = 2 - 4 * np.sin(a - .3)
         # the long arms reach ahead in turn, hands open
-        d["sw_l"] = 38 + 44 * np.cos(a - .55); d["sw_r"] = 42 - 42 * np.cos(a - .75); d["el_l"] = 42 + 20 * np.cos(a - 1.5); d["el_r"] = 46 - 20 * np.cos(a - 1.7); d["out_l"] = 9 + 5 * np.cos(a - .5); d["out_r"] = 10 - 5 * np.cos(a - .7)
+        d["sw_l"] = 27 + 36 * np.cos(a - .55); d["sw_r"] = 30 - 34 * np.cos(a - .75); d["el_l"] = 34 + 15 * np.cos(a - 1.5); d["el_r"] = 38 - 15 * np.cos(a - 1.7); d["out_l"] = 9 + 5 * np.cos(a - .5); d["out_r"] = 10 - 5 * np.cos(a - .7)
         d["hp_l"] = 14 * np.cos(a - 1.9); d["hp_r"] = -14 * np.cos(a - 2.1); d["curl_l"] = 24 - 14 * np.cos(a - .8); d["curl_r"] = 24 + 14 * np.cos(a - 1.0); d["spread_l"] = 11; d["spread_r"] = 12
         d["neck"] = 4 + 4 * np.cos(2 * a - 1.5); d["headp"] = -6 + 3 * np.cos(2 * a - 2.0); d["heady"] = 4 * np.sin(a); d["headr"] = 8 * np.sin(a - .6); return d
     return loop(w, T, f)
@@ -195,7 +195,7 @@ def attack(w):
 def inspect(w):
     """3.2 s, code looks inside at 1.7 s: hand to the slats, head slides in and tilts, holds, then withdraws."""
     a0 = dict(IDLE)
-    ik = dict(ix_r=-.30, iy_r=-.56, iz_r=1.62, dx_r=-.15, dy_r=-.30, dz_r=.95, pmy_r=-1., pmz_r=0., pole_r=0.)
+    ik = dict(ix_r=-.24, iy_r=-.74, iz_r=1.46, dx_r=-.05, dy_r=-.40, dz_r=.90, pmy_r=-1., pmz_r=0., pole_r=0.)
     arr = with_(a0, bend=9, neck=2, headp=-2, headr=-6, heady=8, py=-.02, pz=-.03, ik_r=.35, el_r=40, sw_r=20, curl_r=16, spread_r=8, **ik)
     touch = with_(a0, bend=17, comp=.80, neck=0, headp=-3, headr=-4, heady=12, py=-.050, pz=-.045, ik_r=1, curl_r=9, spread_r=13, side=-4, fy_l=-.07, sw_l=10, el_l=14, **ik)
     peer = with_(touch, bend=33, comp=.86, headr=24, heady=-6, headp=5, side=9, twist=-7, px=.03, py=-.095, pz=-.085, neck=4, curl_r=14, sw_l=20, el_l=30, curl_l=30)

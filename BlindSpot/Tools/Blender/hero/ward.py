@@ -199,7 +199,7 @@ def bed_tex(cs):
     lo = ht.ss(c.z, .45, .10)
     n1, n2 = c.noise(26, "b1", 5), c.noise(130, "b2", 4)
     j = ht.ss(1 - c.ao, .10, .55)
-    m = ht.ss(n1 * .55 + n2 * .22 + j * .16 + lo * .05 + c.edge * .6, .60, .655) * k
+    m = ht.ss(n1 * .55 + n2 * .22 + j * .16 + lo * .05 + c.edge * .6, .655, .70) * k
     ht.rust(c, m, "br", dh=.13)
     ht.runs(c, k, np.clip(m + j * ht.ss(n2, .5, .62), 0, 1), "brn", .10, (.58, .36, .19), .85)
     c.tint(k * ht.ss(n1, .5, .72) * .35, (.62, .50, .36))
@@ -359,7 +359,7 @@ def cabinet_tex(cs):
     ht.painted(c, t, "ct", "#b8ab8a", "#7b8a78", "#6b3f2b", 1.3, 1.3, .34, .3, chip_f=22)
     n1, n2 = c.noise(22, "c1", 5), c.noise(130, "c2", 4)
     lo = ht.ss(c.z, .30, .04)
-    m = ht.ss(n1 * .55 + n2 * .22 + lo * .12 + (1 - c.ao) * .14 + c.edge * .6, .635, .69) * (g + t)
+    m = ht.ss(n1 * .55 + n2 * .22 + lo * .12 + (1 - c.ao) * .14 + c.edge * .6, .70, .745) * (g + t)
     ht.rust(c, m, "cr", dh=.13)
     ht.runs(c, g, np.clip(m + ht.ss(1 - c.ao, .3, .6) * ht.ss(n2, .5, .6), 0, 1), "crn", .10, (.50, .33, .21), .8)
     # ring marks and scratches on the top
@@ -595,7 +595,7 @@ def trolley_tex(cs):
     ht.rust(c, t * ht.ss(n1 * .55 + n2 * .25 + (1 - c.ao) * .4 + lo * .08, .64, .74), "trr", dh=.05)
     flat = t * (np.abs(c.up) > .8)
     c.tint(flat * ht.ss(c.noise(8, "tst", 5), .48, .66) * .7, (.52, .42, .31))
-    ht.rust(c, K(TRAY) * ht.ss(n1 * .6 + n2 * .2 + c.edge * .9, .66, .72), "tre")
+    ht.rust(c, K(TRAY) * ht.ss(n1 * .6 + n2 * .2 + c.edge * .9, .73, .78), "tre")
     c.lay(K(PIN), ht.srgb("#6b655b"), .45, .9)
     ht.rubber(c, K(RUB), "tru", "#2b2723", "#57504a", .6)
     cl = K(CLOTH)
