@@ -1,6 +1,6 @@
 // Hand-written mock, not engine code. See Tools/UEStubs/README.md.
 #pragma once
-#include "CoreTypes.h"
+#include "Containers/Array.h"
 template<class T> struct TObjectPtr
 {
 	using ElementType = T; using UEStubObjectPtr = void;

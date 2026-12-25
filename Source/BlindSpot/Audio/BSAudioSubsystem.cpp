@@ -10,6 +10,7 @@
 #include "Engine/StreamableManager.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/WorldSettings.h"
 #include "Interaction/BSDoorActor.h"

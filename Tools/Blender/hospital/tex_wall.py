@@ -68,7 +68,7 @@ def flat(a, s=60):
     return np.clip(a / (ndi.gaussian_filter(a, s, mode="wrap") + 1e-3), .3, 2.2)
 
 
-def make(seed, damp=1.0, loss=0.0):
+def make(seed, damp=1.0, loss=0.0):       # loss also adds large bare areas
     S = (H_, W_)
     z = ((H_ - .5 - np.arange(H_)) / H_ * HM).astype("f4")[:, None]
     n = lambda s, **k: fbm(S, seed + s, **dict(dict(ay=WM / HM), **k))
@@ -109,9 +109,21 @@ def make(seed, damp=1.0, loss=0.0):
     leak = ss(z, 2.75 - 1.1 * hx[:, ::-1] ** 2, 3.1) * ss(n("lk", lo=1, hi=5), .45, .75)     # water from the ceiling
     kick = np.exp(-((z - .28) / .17) ** 2) * .5 + np.exp(-((z - .74) / .07) ** 2) * .35      # footrests, cart bumpers
     lip = np.exp(-((z - DADO + .05) / .07) ** 2) * .45                                       # thick paint edge lets go at the dado line
-    isg = 1 - ss(z + (n("ln", lo=2, hi=40) - .5) * .008, DADO - .0015, DADO + .0015)
-    big = ss(n("big", lo=2, hi=22, beta=1.6), .50, .95)
-    field = big * .50 + rise * .34 * damp + leak * .30 + (kick + lip) * .46 * isg * ss(mid, .3, .75) + (lowf - .5) * .20 + loss
+    # hand-painted line: slow wobble of the brush, short overlaps, a second pass that missed the first by a centimetre here and there
+    wob = (fbm((8, W_), seed + "l1", lo=2, hi=14, beta=1.6)[4][None] - .5) * .030 + (fbm((8, W_), seed + "l2", lo=30, hi=260, beta=1.0)[4][None] - .5) * .009
+    lap = ss(fbm((8, W_), seed + "l3", lo=2, hi=16)[4][None], .60, .66) * .012
+    isg = 1 - ss(z - wob - (n("ln", lo=20, hi=400, beta=1) - .5) * .004, DADO - .0018, DADO + .0018)
+    second = np.clip(1 - ss(z - wob - lap, DADO - .003, DADO + .003), 0, 1) * (1 - isg) * ss(n("br", lo=4, hi=400, ax=.12, beta=1), .35, .55)      # thin, streaky overlap
+    clus = ss(n("cluster", lo=1, hi=5, beta=1.6), .52, .80)                                  # where the wall is sick at all: clean stretches in between
+    rr = rng(seed + "areas")
+    area = np.zeros(S, "f4")                                                                 # a few 30-60 cm fields that have lost everything
+    yy, xx = np.arange(H_)[:, None], np.arange(W_)[None]
+    qx, qy = (n("ax", lo=3, hi=60, beta=1.6) - .5) * .34, (n("ay", lo=3, hi=60, beta=1.6) - .5) * .34
+    for k in range(3 + int(loss * 30)):
+        ax_, az, rx_, rz = rr.uniform(.55, 3.45), rr.choice([.22, .45, .95, 1.22, 2.7], p=[.32, .22, .14, .20, .12]), rr.uniform(.16, .34), rr.uniform(.13, .26)
+        area = np.maximum(area, np.exp(-(((xx / PX - ax_ + qx) / rx_) ** 2 + ((z - az + qy) / rz) ** 2) ** 1.5).astype("f4"))
+    big = np.clip(clus * .55 + area * 1.35, 0, 1.5) * (.55 + .45 * n("big", lo=3, hi=30, beta=1.5))
+    field = big * .62 - .10 * (1 - clus) + rise * .34 * damp + leak * .30 + (kick + lip) * .46 * isg * ss(mid, .3, .75) * (.25 + .75 * clus) + (lowf - .5) * .20 + loss
     # losses follow the outlines of the scans: field only decides how far they have grown
     score = field + w_sd * .62 + p_wide * .55 + (p_gone - .5) * .16 + (mid - .5) * .16 + (fine - .5) * .05
     thr = .70 - .085 * isg
@@ -119,7 +131,7 @@ def make(seed, damp=1.0, loss=0.0):
     top = 1 - ss(dd, -.006, .006)
     top = np.minimum(top, 1 - ss(p_gone * ss(field, .16, .34), .35, .6))                     # single flakes and open cracks
     under = (1 - ss(dd + (mid - .5) * .22, .07, .085)) * (1 - top)                           # older coat still holding on
-    deep = ss(dd + (lowf - .5) * .15, .22, .25)                                              # skim coat gone
+    deep = ss(dd + (lowf - .5) * .15 + (r_det - 1) * .10, .26, .34) * (1 - ss(z, DADO - .1, DADO + .25) * (1 - area))       # bare render only low down or in the big areas                                              # skim coat gone
     g_ = lambda a, s: ndi.gaussian_filter(a, s, mode="wrap")
     edge = np.clip(g_(1 - top, 2.6) - g_(1 - top, .6), 0, 1) * top
     near = np.clip(g_(1 - top, 12) * 2.2, 0, 1) * top
@@ -127,14 +139,15 @@ def make(seed, damp=1.0, loss=0.0):
 
     # ---- colour -----------------------------------------------------------------------------------------------------
     one = np.ones((*S, 3), "f4")
-    cream = lerp(srgb("#cdc3a8") * one, srgb("#b8ab8b"), np.clip(lowf * .7 + mid * .3, 0, 1))
+    cream = lerp(srgb("#cbc5b4") * one, srgb("#b3aa96"), np.clip(lowf * .7 + mid * .3, 0, 1))
     green = lerp(srgb("#64786f") * one, srgb("#50625a"), np.clip(lowf * .6 + mid * .5, 0, 1))
+    cream = lerp(cream, green * 1.12, second * .72)
     coat = lerp(cream, green, isg) * (p_det ** .8)[..., None] * (1 + (fine - .5) * .08)[..., None]
     fade = ss(n("fd", lo=2, hi=40, ay=.5, beta=1.6), .45, .85)
     coat = lerp(coat, coat * lerp(srgb("#e9dfc6") * one, srgb("#d9e2da"), isg) * 1.25, fade * .35)
     old = lerp(srgb("#a9b39c") * one, srgb("#c3b795"), ss(mid + (lowf - .5), .35, .65)) * (w_det ** .8)[..., None]
     plaster = lerp(srgb("#c9c0aa") * one, srgb("#a39a85"), np.clip(mid * .7 + rise * .5, 0, 1)) * (w_det ** .9)[..., None]
-    render = lerp(srgb("#8d8576") * one, srgb("#6d665a"), fine) * r_det[..., None]
+    render = lerp(srgb("#a29a89") * one, srgb("#837b6c"), fine) * r_det[..., None]
     col = lerp(plaster, render, deep)
     col = lerp(col, old, under)
     col = lerp(col, coat, top)
@@ -143,8 +156,8 @@ def make(seed, damp=1.0, loss=0.0):
     # ---- history ----------------------------------------------------------------------------------------------------
     r = rng(seed + "src")
     brown, rust, soot = srgb("#4a3a26"), srgb("#6e4220"), srgb("#26231d")
-    grime = np.clip(n("cl1", lo=1, hi=14, beta=1.7) * .6 + n("cl2", lo=10, hi=200, beta=1.3) * .45 + ss(z, 1.7, 3.1) * .30 - .36, 0, 1)
-    col = col * lerp(np.ones(3, "f4"), srgb("#a8956f"), np.clip(grime * 1.0, 0, .9) * (1 - isg * .4))
+    grime = np.clip(n("cl1", lo=1, hi=14, beta=1.7) * .6 + n("cl2", lo=10, hi=200, beta=1.3) * .45 + ss(z, 1.9, 3.1) * .42 - .36, 0, 1)
+    col = col * lerp(np.ones(3, "f4"), srgb("#a3967c"), np.clip(grime * 1.0, 0, .9) * (1 - isg * .4))
     run = np.zeros(S, "f4")
     xs = np.arange(W_)
     for i in range(int(230 * damp)):
@@ -155,7 +168,7 @@ def make(seed, damp=1.0, loss=0.0):
         cols = np.where(dx < wd * 4)[0]
         t = (np.arange(H_) - y0)[:, None]
         prof = np.exp(-(dx[cols] / wd) ** 2) * .8 + np.exp(-((dx[cols] - wd) / (wd * .35 + .6)) ** 2) * .35
-        run[:, cols] += 1.8 * (np.where(t >= 0, np.exp(-t / L), 0) * prof[None] * amp).astype("f4")
+        run[:, cols] += 1.8 * (np.where(t >= 0, np.exp(-t / L) * (1 if y0 == 0 else ss(t, 0, 10 + 9 * wd)), 0) * prof[None] * amp).astype("f4")
     wander = (n("wan", lo=2, hi=30, ax=2) - .5) * 34
     run = ndi.map_coordinates(run, [np.broadcast_to(np.arange(H_, dtype="f4")[:, None], S), xs[None] + wander * .8], order=1, mode="grid-wrap")
     run = np.clip(run, 0, 1) * (.2 + .8 * ss(n("rb", lo=2, hi=120, ay=7), .25, .75))
@@ -173,7 +186,7 @@ def make(seed, damp=1.0, loss=0.0):
     mould = moss * ss(leak * .8 + rise * .45 + wet * .25 + (n("mo", lo=3, hi=60) - .5) * .9, .42, .85)
     col = lerp(col, soot, mould * .78)
     foot, ceil = ss(-z, -.30, -.02) * (.45 + .55 * mid), ss(z, 2.80, 3.08) * (.35 + .65 * lowf)
-    col = lerp(col, soot, np.clip(foot * .50 + ceil * .38, 0, .7))
+    col = lerp(col, soot, np.clip(foot * .50 + ceil * .55, 0, .7))
     hand = np.exp(-((z - 1.08) / .18) ** 2) * ss(n("hd", lo=2, hi=30), .5, .85)
     col = lerp(col, brown, hand * .22 * (.5 + .5 * fine))
     sc = scratches(S, 260, seed + "s1", 60, 900, 0, .05, 2) * np.exp(-((z - .72) / .22) ** 2)
@@ -215,7 +228,7 @@ def save(tag, L):
     Image.fromarray((L["top"] * 255).astype("u1")).save(os.path.join(CACHE, f"wall_{tag}_top.png"))
 
 
-SPEC = {"A": ("Wall", 1.15, .0), "B": ("WallB", .85, .0), "C": ("WallC", 1.0, .05), "D": ("WallD", .75, -.04)}
+SPEC = {"A": ("Wall", 1.15, .03), "B": ("WallB", .85, .03), "C": ("WallC", 1.0, .07), "D": ("WallD", .75, .0)}
 
 if __name__ == "__main__":
     a = sys.argv[1]

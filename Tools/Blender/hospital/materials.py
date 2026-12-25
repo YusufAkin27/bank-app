@@ -6,7 +6,7 @@ import bslib as bs
 M = {}
 
 
-def m(name, tex=None, master="M_Surface", surface="Default", tint=(1, 1, 1), maps="BC N ORM", status="final", circuit=None, note=None, **sc):
+def m(name, tex=None, master="M_Surface", surface="Default", tint=(1, 1, 1), maps="BC N ORM", status="final", circuit=None, note=None, source=None, **sc):
     t = {}
     if tex:
         t = {k: f"T_{tex}_{k}" for k in maps.split()}
@@ -18,16 +18,20 @@ def m(name, tex=None, master="M_Surface", surface="Default", tint=(1, 1, 1), map
     e = {"master": master, "textures": t, "scalars": s, "vectors": {"Tint": list(tint)}, "surface": surface, "status": status}
     if circuit:
         e["circuit"] = circuit
+    if source:
+        e["source"] = source
     if note:
         e["note"] = note
     M["MI_" + name] = e
 
 
 # architecture (walls carry their own 0..1-in-height UVs, so Tiling stays 1)
-m("Hos_Wall", "Hos_Wall", surface="Concrete")
-m("Hos_WallB", "Hos_WallB", surface="Concrete")
-m("Hos_Terrazzo", "Hos_Terrazzo", surface="Tile", Tiling=.5, Wetness=.85, WetRoughness=.07, DryPatches=.7, PuddleAmount=.42, MacroStrength=.3, MacroScale=2.6)
-m("Hos_Ceiling", "Hos_Ceiling", surface="Concrete", Tiling=.25)
+m("Hos_FlakeBack", "Hos_Rubble", surface="Concrete", Tiling=2, tint=(1.5, 1.45, 1.3))
+SRC = "Poly Haven CC0 scans peeling_painted_wall, worn_plaster_wall, rough_plaster_broken, worn_mossy_plasterwall, re-coloured and re-assembled (tex_wall.py)"
+for w in ("", "B", "C", "D"):
+    m("Hos_Wall" + w, "Hos_Wall" + w, surface="Concrete", source=SRC)
+m("Hos_Terrazzo", "Hos_Terrazzo", surface="Tile", Tiling=.5, Wetness=1, WetRoughness=.06, DryPatches=.35, PuddleAmount=.62, RoughnessScale=.75, MacroStrength=.3, MacroScale=2.6, tint=(1.0, 1.0, 1.02), source="procedural aggregate, micro relief and roughness detail from Poly Haven terrazzo_tiles (CC0)")
+m("Hos_Ceiling", "Hos_Ceiling", surface="Concrete", Tiling=.25, MacroStrength=.35, MacroScale=3.4, source="stains and layers procedural, detail from Poly Haven worn_plaster_wall, rough_plaster_broken, dirty_concrete (CC0)")
 m("Hos_Concrete", "Hos_Concrete", surface="Concrete", Tiling=.5)
 m("Hos_Tile", "Hos_Tile", surface="Tile", Tiling=.6667)
 m("Hos_FloorTile", "Hos_FloorTile", surface="Tile", Tiling=.625)
@@ -49,9 +53,9 @@ m("Hos_Rubble", "Hos_Rubble", surface="Concrete", Tiling=2)
 m("Hos_GlassWet", "Hos_GlassWet", "M_Glass", "Glass", maps="BC N ORM E", Opacity=.02, EmissiveStrength=20, GlassTint=.94)
 m("Hos_GlassWired", "Hos_GlassWired", "M_Glass", "Glass", Tiling=4, Opacity=.1)
 # lights
-m("Hos_TubeOn", None, "M_Emissive", "Glass", tint=(.95, 1.0, .42), EmissiveStrength=2600, Roughness=.3, circuit="Ward")
+m("Hos_TubeOn", None, "M_Emissive", "Glass", tint=(.80, 1.0, .30), EmissiveStrength=620, Roughness=.3, circuit="Ward")
 m("Hos_TubeEnd", None, surface="Glass", tint=(.035, .026, .018), Roughness=.35)
-m("Hos_RedLens", None, "M_Emissive", "Glass", tint=(1.0, .02, .012), EmissiveStrength=900, Roughness=.25)
+m("Hos_RedLens", None, "M_Emissive", "Glass", tint=(1.0, .02, .012), EmissiveStrength=420, Roughness=.25)
 m("Prop_BulbWarm", None, "M_Emissive", "Glass", tint=(1.0, .62, .28), EmissiveStrength=2500)
 m("Prop_ShadeInner", None, surface="Metal", tint=(.62, .55, .42), Roughness=.5)
 # props

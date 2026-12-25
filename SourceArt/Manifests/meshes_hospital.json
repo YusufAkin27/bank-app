@@ -144,6 +144,34 @@
   "triangles": 5200,
   "note": "Silhouette ridge for interior windows; no shadows."
  },
+ "SM_Hos_Beam_360": {
+  "file": "Meshes/Hospital/SM_Hos_Beam_360.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   36.0,
+   360.0,
+   15.11
+  ],
+  "min_cm": [
+   -18.0,
+   -0.0,
+   -15.11
+  ],
+  "max_cm": [
+   18.0,
+   360.0,
+   0.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_Ceiling"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1620
+ },
  "SM_Hos_Ceiling_400": {
   "file": "Meshes/Hospital/SM_Hos_Ceiling_400.fbx",
   "category": "Hospital",
@@ -232,166 +260,6 @@
   "mass_kg": 0.0,
   "status": "final",
   "triangles": 616
- },
- "SM_Hos_DoorFrame": {
-  "file": "Meshes/Hospital/SM_Hos_DoorFrame.fbx",
-  "category": "Hospital",
-  "bounds_cm": [
-   122.9,
-   25.6,
-   219.15
-  ],
-  "min_cm": [
-   -8.95,
-   -22.9,
-   0.0
-  ],
-  "max_cm": [
-   113.95,
-   2.7,
-   219.15
-  ],
-  "nanite": true,
-  "collision": "complex",
-  "slots": [
-   "MI_Hos_MetalGreen",
-   "MI_Prop_Alu"
-  ],
-  "physics": false,
-  "mass_kg": 0.0,
-  "status": "final",
-  "triangles": 1692
- },
- "SM_Hos_DoorHandle": {
-  "file": "Meshes/Hospital/SM_Hos_DoorHandle.fbx",
-  "category": "Hospital",
-  "bounds_cm": [
-   14.9,
-   16.72,
-   2.64
-  ],
-  "min_cm": [
-   -13.6,
-   -10.56,
-   -1.36
-  ],
-  "max_cm": [
-   1.3,
-   6.16,
-   1.28
-  ],
-  "nanite": true,
-  "collision": "none",
-  "slots": [
-   "MI_Prop_Chrome"
-  ],
-  "physics": false,
-  "mass_kg": 0.0,
-  "status": "final",
-  "triangles": 832
- },
- "SM_Hos_DoorLeaf": {
-  "file": "Meshes/Hospital/SM_Hos_DoorLeaf.fbx",
-  "category": "Hospital",
-  "bounds_cm": [
-   106.0,
-   6.2,
-   209.2
-  ],
-  "min_cm": [
-   0.0,
-   -5.3,
-   0.8
-  ],
-  "max_cm": [
-   106.0,
-   0.9,
-   210.0
-  ],
-  "nanite": true,
-  "collision": "complex",
-  "slots": [
-   "MI_Hos_Door",
-   "MI_Hos_MetalGreenWorn",
-   "MI_Prop_Alu",
-   "MI_Hos_MetalGreen",
-   "MI_Hos_GlassWired",
-   "MI_Prop_Chrome",
-   "MI_Prop_PlasticBlack"
-  ],
-  "physics": false,
-  "mass_kg": 0.0,
-  "status": "final",
-  "triangles": 2140
- },
- "SM_Hos_DoorLeafBlind": {
-  "file": "Meshes/Hospital/SM_Hos_DoorLeafBlind.fbx",
-  "category": "Hospital",
-  "bounds_cm": [
-   106.0,
-   5.4,
-   209.2
-  ],
-  "min_cm": [
-   0.0,
-   -4.9,
-   0.8
-  ],
-  "max_cm": [
-   106.0,
-   0.5,
-   210.0
-  ],
-  "nanite": true,
-  "collision": "complex",
-  "slots": [
-   "MI_Hos_Door",
-   "MI_Hos_MetalGreenWorn",
-   "MI_Prop_Alu",
-   "MI_Prop_Chrome",
-   "MI_Prop_PlasticBlack"
-  ],
-  "physics": false,
-  "mass_kg": 0.0,
-  "status": "final",
-  "triangles": 1236
- },
- "SM_Hos_DoorLeaf_207": {
-  "file": "Meshes/Hospital/SM_Hos_DoorLeaf_207.fbx",
-  "category": "Hospital",
-  "bounds_cm": [
-   106.0,
-   6.2,
-   209.2
-  ],
-  "min_cm": [
-   0.0,
-   -5.3,
-   0.8
-  ],
-  "max_cm": [
-   106.0,
-   0.9,
-   210.0
-  ],
-  "nanite": true,
-  "collision": "complex",
-  "slots": [
-   "MI_Hos_Door",
-   "MI_Hos_MetalGreenWorn",
-   "MI_Prop_Alu",
-   "MI_Hos_MetalGreen",
-   "MI_Hos_GlassWired",
-   "MI_Prop_Chrome",
-   "MI_Prop_PlasticBlack",
-   "MI_Hos_MetalCream",
-   "MI_Sign_Room207",
-   "MI_Hos_Rust"
-  ],
-  "physics": false,
-  "mass_kg": 0.0,
-  "status": "final",
-  "triangles": 2552
  },
  "SM_Hos_EmergencyLamp": {
   "file": "Meshes/Hospital/SM_Hos_EmergencyLamp.fbx",
@@ -810,7 +678,7 @@
   "category": "Hospital",
   "bounds_cm": [
    200.0,
-   23.2,
+   23.23,
    310.0
   ],
   "min_cm": [
@@ -820,19 +688,20 @@
   ],
   "max_cm": [
    200.0,
-   1.6,
+   1.63,
    310.0
   ],
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_WallB",
+   "MI_Hos_Wall",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 512
+  "triangles": 1088
  },
  "SM_Hos_WallDoor_200_B": {
   "file": "Meshes/Hospital/SM_Hos_WallDoor_200_B.fbx",
@@ -855,13 +724,14 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_WallB",
+   "MI_Hos_Wall",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 512
+  "triangles": 896
  },
  "SM_Hos_WallDoor_200_C": {
   "file": "Meshes/Hospital/SM_Hos_WallDoor_200_C.fbx",
@@ -885,12 +755,163 @@
   "collision": "complex",
   "slots": [
    "MI_Hos_WallB",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 512
+  "triangles": 800
+ },
+ "SM_Hos_WallDoor_200_D": {
+  "file": "Meshes/Hospital/SM_Hos_WallDoor_200_D.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallB",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 992
+ },
+ "SM_Hos_WallDoor_200_E": {
+  "file": "Meshes/Hospital/SM_Hos_WallDoor_200_E.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallC",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 992
+ },
+ "SM_Hos_WallDoor_200_F": {
+  "file": "Meshes/Hospital/SM_Hos_WallDoor_200_F.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallC",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 992
+ },
+ "SM_Hos_WallDoor_200_G": {
+  "file": "Meshes/Hospital/SM_Hos_WallDoor_200_G.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallD",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 704
+ },
+ "SM_Hos_WallDoor_200_H": {
+  "file": "Meshes/Hospital/SM_Hos_WallDoor_200_H.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallD",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 608
  },
  "SM_Hos_WallWin_360_A": {
   "file": "Meshes/Hospital/SM_Hos_WallWin_360_A.fbx",
@@ -914,12 +935,13 @@
   "collision": "complex",
   "slots": [
    "MI_Hos_Wall",
-   "MI_Hos_StoneDark"
+   "MI_Hos_StoneDark",
+   "MI_Hos_FlakeBack"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 730
+  "triangles": 2842
  },
  "SM_Hos_WallWin_360_B": {
   "file": "Meshes/Hospital/SM_Hos_WallWin_360_B.fbx",
@@ -942,13 +964,14 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_Wall",
-   "MI_Hos_StoneDark"
+   "MI_Hos_WallB",
+   "MI_Hos_StoneDark",
+   "MI_Hos_FlakeBack"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 730
+  "triangles": 3130
  },
  "SM_Hos_WallWin_360_C": {
   "file": "Meshes/Hospital/SM_Hos_WallWin_360_C.fbx",
@@ -971,13 +994,44 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_Wall",
-   "MI_Hos_StoneDark"
+   "MI_Hos_WallC",
+   "MI_Hos_StoneDark",
+   "MI_Hos_FlakeBack"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 730
+  "triangles": 2458
+ },
+ "SM_Hos_WallWin_360_D": {
+  "file": "Meshes/Hospital/SM_Hos_WallWin_360_D.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   360.0,
+   47.6,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -32.0,
+   0.0
+  ],
+  "max_cm": [
+   360.0,
+   15.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallD",
+   "MI_Hos_StoneDark",
+   "MI_Hos_FlakeBack"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2266
  },
  "SM_Hos_Wall_040_A": {
   "file": "Meshes/Hospital/SM_Hos_Wall_040_A.fbx",
@@ -1001,12 +1055,13 @@
   "collision": "complex",
   "slots": [
    "MI_Hos_WallB",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 236
+  "triangles": 428
  },
  "SM_Hos_Wall_060_A": {
   "file": "Meshes/Hospital/SM_Hos_Wall_060_A.fbx",
@@ -1030,12 +1085,13 @@
   "collision": "complex",
   "slots": [
    "MI_Hos_WallB",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 236
+  "triangles": 908
  },
  "SM_Hos_Wall_100_A": {
   "file": "Meshes/Hospital/SM_Hos_Wall_100_A.fbx",
@@ -1058,13 +1114,14 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_WallB",
+   "MI_Hos_Wall",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 256
+  "triangles": 1696
  },
  "SM_Hos_Wall_100_B": {
   "file": "Meshes/Hospital/SM_Hos_Wall_100_B.fbx",
@@ -1087,13 +1144,14 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_Wall",
+   "MI_Hos_WallB",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 256
+  "triangles": 1408
  },
  "SM_Hos_Wall_100_C": {
   "file": "Meshes/Hospital/SM_Hos_Wall_100_C.fbx",
@@ -1116,13 +1174,44 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_WallB",
+   "MI_Hos_WallC",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 256
+  "triangles": 928
+ },
+ "SM_Hos_Wall_100_D": {
+  "file": "Meshes/Hospital/SM_Hos_Wall_100_D.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   100.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   100.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallD",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 928
  },
  "SM_Hos_Wall_200_A": {
   "file": "Meshes/Hospital/SM_Hos_Wall_200_A.fbx",
@@ -1145,13 +1234,14 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_WallB",
+   "MI_Hos_Wall",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 276
+  "triangles": 2388
  },
  "SM_Hos_Wall_200_B": {
   "file": "Meshes/Hospital/SM_Hos_Wall_200_B.fbx",
@@ -1175,15 +1265,46 @@
   "collision": "complex",
   "slots": [
    "MI_Hos_Wall",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 276
+  "triangles": 1428
  },
  "SM_Hos_Wall_200_C": {
   "file": "Meshes/Hospital/SM_Hos_Wall_200_C.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.25,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.65,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallB",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2196
+ },
+ "SM_Hos_Wall_200_D": {
+  "file": "Meshes/Hospital/SM_Hos_Wall_200_D.fbx",
   "category": "Hospital",
   "bounds_cm": [
    200.0,
@@ -1204,12 +1325,133 @@
   "collision": "complex",
   "slots": [
    "MI_Hos_WallB",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 276
+  "triangles": 1908
+ },
+ "SM_Hos_Wall_200_E": {
+  "file": "Meshes/Hospital/SM_Hos_Wall_200_E.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallC",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2676
+ },
+ "SM_Hos_Wall_200_F": {
+  "file": "Meshes/Hospital/SM_Hos_Wall_200_F.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.4,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.8,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallC",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2772
+ },
+ "SM_Hos_Wall_200_G": {
+  "file": "Meshes/Hospital/SM_Hos_Wall_200_G.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallD",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1620
+ },
+ "SM_Hos_Wall_200_H": {
+  "file": "Meshes/Hospital/SM_Hos_Wall_200_H.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   200.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   200.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallD",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1332
  },
  "SM_Hos_Wall_400_A": {
   "file": "Meshes/Hospital/SM_Hos_Wall_400_A.fbx",
@@ -1232,13 +1474,14 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_WallB",
+   "MI_Hos_Wall",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 356
+  "triangles": 3812
  },
  "SM_Hos_Wall_400_B": {
   "file": "Meshes/Hospital/SM_Hos_Wall_400_B.fbx",
@@ -1261,13 +1504,14 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_Wall",
+   "MI_Hos_WallB",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 356
+  "triangles": 3620
  },
  "SM_Hos_Wall_400_C": {
   "file": "Meshes/Hospital/SM_Hos_Wall_400_C.fbx",
@@ -1290,13 +1534,44 @@
   "nanite": true,
   "collision": "complex",
   "slots": [
-   "MI_Hos_WallB",
+   "MI_Hos_WallC",
+   "MI_Hos_FlakeBack",
    "MI_Hos_StoneDark"
   ],
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 356
+  "triangles": 3428
+ },
+ "SM_Hos_Wall_400_D": {
+  "file": "Meshes/Hospital/SM_Hos_Wall_400_D.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   400.0,
+   23.2,
+   310.0
+  ],
+  "min_cm": [
+   0.0,
+   -21.6,
+   0.0
+  ],
+  "max_cm": [
+   400.0,
+   1.6,
+   310.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_WallD",
+   "MI_Hos_FlakeBack",
+   "MI_Hos_StoneDark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2372
  },
  "SM_Hos_WindowBars_260": {
   "file": "Meshes/Hospital/SM_Hos_WindowBars_260.fbx",
@@ -1657,37 +1932,6 @@
   "mass_kg": 0.0,
   "status": "final",
   "triangles": 7704
- },
- "SM_Prop_Wheelchair": {
-  "file": "Meshes/Furniture/SM_Prop_Wheelchair.fbx",
-  "category": "Furniture",
-  "bounds_cm": [
-   67.1,
-   91.14,
-   98.13
-  ],
-  "min_cm": [
-   -33.55,
-   -41.44,
-   0.0
-  ],
-  "max_cm": [
-   33.55,
-   49.71,
-   98.13
-  ],
-  "nanite": true,
-  "collision": "complex",
-  "slots": [
-   "MI_Prop_Rubber",
-   "MI_Prop_Chrome",
-   "MI_Prop_Leather",
-   "MI_Prop_Alu"
-  ],
-  "physics": true,
-  "mass_kg": 19.0,
-  "status": "final",
-  "triangles": 16676
  },
  "SM_Sign_Door_201": {
   "file": "Meshes/Hospital/SM_Sign_Door_201.fbx",

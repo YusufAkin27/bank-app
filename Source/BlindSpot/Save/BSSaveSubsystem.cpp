@@ -13,6 +13,7 @@
 #include "Environment/BSPowerSubsystem.h"
 #include "Environment/BSVariantSubsystem.h"
 #include "GameFramework/PlayerStart.h"
+#include "HAL/PlatformTime.h"
 #include "Horror/BSHorrorDirector.h"
 #include "Horror/BSRealityComponent.h"
 #include "ImageUtils.h"

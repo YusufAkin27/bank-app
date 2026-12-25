@@ -20,7 +20,7 @@ def ray(o, dr):
 def near(p): return np.array(TREE.find_nearest(Vector(p))[0][:])
 def resample(P, step=.0025):
     P = np.asarray(P, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-    n = max(2, int(s[-1] / step)); q = np.linspace(0, s[-1], n); return np.stack([np.interp(q, s, P[:, k]) for k in range(3)], 1), q / s[-1]
+    n = max(2, int(s[-1] / step)); q = np.linspace(0, s[-1], n); return np.stack([np.interp(q, s, P[:, k]) for k in range(3)], 1), q / max(s[-1], 1e-9)
 def spline(P, n=60):
     from scipy.interpolate import CubicSpline
     P = np.asarray(P, float); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; return CubicSpline(s, P)(np.linspace(0, s[-1], n))
@@ -112,19 +112,19 @@ for sd, c in ((1, "l"), (-1, "r")):
     for a0, a1, A_, w_ in ((150, 172, .0068, .0085), (100, 60, .0055, .008), (20, 5, .0070, .009), (200, 214, .0048, .007), (62, 78, -.0050, .007), (128, 128, -.0050, .007), (182, 190, -.0045, .007)):
         ridge([p for p in (pt(sh, el, t_, a0 + (a1 - a0) * t_) for t_ in np.linspace(.16, .97, 9)) if p is not None], A_, w_, (.2, .15), spl=False)
     knob(pt(sh, el, 1.0, 0), .0150, .0125); knob(pt(sh, el, .97, 85), .0095, .0105); knob(pt(sh, el, .97, 268), .0100, .0105); knob(pt(el, wr, .035, 30), .0060, .011); knob(pt(sh, el, .90, 60), -.0060, .012); knob(pt(sh, el, .90, 300), -.0060, .012); knob(pt(sh, el, .955, 178), -.0045, .010)
-    for a0, a1, A_, w_ in ((10, 30, .0068, .0065), (120, 95, .0058, .0062), (172, 166, .0048, .0036), (190, 180, .0050, .0034), (208, 196, .0044, .0036), (60, 62, -.0048, .0068), (148, 138, -.0044, .006), (235, 240, -.0044, .006)):
+    for a0, a1, A_, w_ in ((10, 30, .0080, .0065), (120, 95, .0072, .0060), (170, 164, .0066, .0038), (188, 178, .0070, .0036), (206, 194, .0060, .0038), (60, 62, -.0058, .0068), (148, 138, -.0056, .006), (235, 240, -.0054, .006)):
         ridge([p for p in (pt(el, wr, t_, a0 + (a1 - a0) * t_) for t_ in np.linspace(.06, .97, 10)) if p is not None], A_, w_, (.12, .10), spl=False)
     # dorsal side of the hand = away from the curl of the fingers
     v1 = norm(JT["middle_01_" + c] - JH["middle_01_" + c]); v3 = norm(JT["middle_03_" + c] - JH["middle_03_" + c]); dor = -norm((v3 - v1) - v1 * ((v3 - v1) @ v1))
     mid_h = JH["middle_01_" + c]; lat = norm(JH["pinky_01_" + c] - JH["index_01_" + c]); knob(ray(wr, dor + .9 * lat), .0100, .0088); knob(ray(wr, dor - 1.2 * lat), .0060, .0085); knob(ray(wr + norm(mid_h - wr) * .018, dor), -.0032, .010)
     for f in ("index", "middle", "ring", "pinky"):
         j = [JH["%s_0%d_%s" % (f, k, c)] for k in (1, 2, 3)] + [JT["%s_03_%s" % (f, c)]]
-        knob(ray(j[0], dor), .0085, .0098); w0 = wr + (j[0] - wr) * .12 + lat * .004
+        knob(ray(j[0], dor), .0086, .0100); w0 = wr + (j[0] - wr) * .12 + lat * .004
         ridge([p for p in (ray(w0 + (j[0] - w0) * t_, dor) for t_ in np.linspace(.05, .95, 8)) if p is not None], .0052, .0036, (.25, .10), spl=False)
-        for k, A_ in ((1, .0046), (2, .0034)):
-            for dr in (dor, lat, -lat): knob(ray(j[k], dr), A_ * (1. if dr is dor else .62), .0078)
+        for k, A_ in ((1, .0041), (2, .0031)):
+            for dr in (dor, lat, -lat): knob(ray(j[k], dr), A_ * (1. if dr is dor else .42), .0084)
         for a, b in ((0, 1), (1, 2)):
-            for dr in (dor, -dor, lat, -lat): knob(ray((j[a] + j[b]) / 2, dr), -.0017, .012)
+            for dr in (dor, -dor, lat, -lat): knob(ray((j[a] + j[b]) / 2, dr), -.0013, .012)
     for f in ("index", "middle", "ring"):
         g = {"index": "middle", "middle": "ring", "ring": "pinky"}[f]; m_ = (JH[f + "_01_" + c] + JH[g + "_01_" + c]) / 2
         ridge([p for p in (ray(wr + (m_ - wr) * t_, dor) for t_ in np.linspace(.3, .9, 6)) if p is not None], -.0052, .0062, (.2, .2), spl=False)

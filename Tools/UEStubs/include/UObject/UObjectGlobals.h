@@ -11,3 +11,5 @@ template<class T> T* FindObject(UObject* Outer, const TCHAR* Name, bool = false)
 FName MakeUniqueObjectName(UObject*, const UClass*, FName = NAME_None); void GetDerivedClasses(const UClass*, TArray<UClass*>&, bool = true);
 struct FCoreUObjectDelegates { static TMulticastDelegate<void(const FString&)> PreLoadMap; static TMulticastDelegate<void(UWorld*)> PostLoadMapWithWorld; static FSimpleMulticastDelegate& GetPostGarbageCollect(); };
 struct FReferenceCollector { template<class T> void AddReferencedObject(TObjectPtr<T>&, const UObject* = nullptr) {} };
+UObject* StaticLoadObject(UClass* Class, UObject* InOuter, const TCHAR* Name, const TCHAR* Filename = nullptr, uint32 LoadFlags = LOAD_None); UObject* StaticFindObject(UClass* Class, UObject* InOuter, const TCHAR* Name, bool bExactClass = false);
+FString GetNameSafe(const UObject* Object); FString GetPathNameSafe(const UObject* Object);

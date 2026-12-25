@@ -1,0 +1,7 @@
+// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
+#pragma once
+#include "Components/MeshComponent.h"
+#include "Blueprint/UserWidget.h"
+class UTextureRenderTarget2D;
+enum class EWidgetSpace : uint8 { World, Screen }; enum class EWidgetTimingPolicy : uint8 { RealTime, GameTime }; enum class EWidgetBlendMode : uint8 { Opaque, Masked, Transparent }; enum class EWidgetGeometryMode : uint8 { Plane, Cylinder }; enum class ETickMode : uint8 { Disabled, Enabled, Automatic };
+class UWidgetComponent : public UMeshComponent { UE_STUB_CLASS(UWidgetComponent, UMeshComponent) virtual void InitWidget(); virtual void ReleaseResources(); UUserWidget* GetUserWidgetObject() const; UUserWidget* GetWidget() const; virtual void SetWidget(UUserWidget*); UTextureRenderTarget2D* GetRenderTarget() const; UMaterialInstanceDynamic* GetMaterialInstance() const; void SetDrawSize(FVector2D); FVector2D GetDrawSize() const; virtual void RequestRedraw(); virtual void RequestRenderUpdate(); void SetBlendMode(EWidgetBlendMode); void SetTwoSided(bool); void SetBackgroundColor(const FLinearColor); void SetTintColorAndOpacity(const FLinearColor); void SetPivot(const FVector2D&); void SetWidgetSpace(EWidgetSpace); void SetWidgetClass(TSubclassOf<UUserWidget>); void SetManuallyRedraw(bool); void SetRedrawTime(float); void SetTickWhenOffscreen(const bool); void SetTickMode(ETickMode); void SetGeometryMode(EWidgetGeometryMode); void SetWindowFocusable(bool); void SetDrawAtDesiredSize(bool); protected: EWidgetSpace Space; FIntPoint DrawSize; FVector2D Pivot; };

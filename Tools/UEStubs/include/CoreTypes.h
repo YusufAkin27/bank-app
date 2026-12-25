@@ -38,14 +38,14 @@ enum ENoInit { NoInit };
 namespace UEStub { template<class T, size_t N> char (&ArrayCountHelper(const T (&)[N]))[N + 1]; }
 #define PREPROCESSOR_JOIN(x, y) x##y
 #define ENUM_CLASS_FLAGS(Enum) \
-	inline constexpr Enum operator|(Enum L, Enum R) { return Enum(__underlying_type(Enum)(L) | __underlying_type(Enum)(R)); } \
-	inline constexpr Enum operator&(Enum L, Enum R) { return Enum(__underlying_type(Enum)(L) & __underlying_type(Enum)(R)); } \
-	inline constexpr Enum operator~(Enum E) { return Enum(~__underlying_type(Enum)(E)); } \
+	inline constexpr Enum operator|(Enum L, Enum R) { return Enum(std::underlying_type_t<Enum>(L) | std::underlying_type_t<Enum>(R)); } \
+	inline constexpr Enum operator&(Enum L, Enum R) { return Enum(std::underlying_type_t<Enum>(L) & std::underlying_type_t<Enum>(R)); } \
+	inline constexpr Enum operator~(Enum E) { return Enum(~std::underlying_type_t<Enum>(E)); } \
 	inline Enum& operator|=(Enum& L, Enum R) { return L = L | R; } \
 	inline Enum& operator&=(Enum& L, Enum R) { return L = L & R; } \
-	inline constexpr bool operator!(Enum E) { return !__underlying_type(Enum)(E); }
-template<typename Enum> constexpr bool EnumHasAnyFlags(Enum F, Enum C) { return (__underlying_type(Enum)(F) & __underlying_type(Enum)(C)) != 0; }
-template<typename Enum> constexpr bool EnumHasAllFlags(Enum F, Enum C) { return (__underlying_type(Enum)(F) & __underlying_type(Enum)(C)) == __underlying_type(Enum)(C); }
+	inline constexpr bool operator!(Enum E) { return !std::underlying_type_t<Enum>(E); }
+template<typename Enum> constexpr bool EnumHasAnyFlags(Enum F, Enum C) { return (std::underlying_type_t<Enum>(F) & std::underlying_type_t<Enum>(C)) != 0; }
+template<typename Enum> constexpr bool EnumHasAllFlags(Enum F, Enum C) { return (std::underlying_type_t<Enum>(F) & std::underlying_type_t<Enum>(C)) == std::underlying_type_t<Enum>(C); }
 template<typename T> constexpr std::remove_reference_t<T>&& MoveTemp(T&& V) noexcept { static_assert(std::is_lvalue_reference_v<T>, "MoveTemp called on an rvalue"); static_assert(!std::is_const_v<std::remove_reference_t<T>>, "MoveTemp called on a const object"); return static_cast<std::remove_reference_t<T>&&>(V); }
 template<typename T> constexpr std::remove_reference_t<T>&& MoveTempIfPossible(T&& V) noexcept { return static_cast<std::remove_reference_t<T>&&>(V); }
 template<typename T> constexpr T&& Forward(std::remove_reference_t<T>& V) noexcept { return static_cast<T&&>(V); }
@@ -76,3 +76,5 @@ template<> struct TNumericLimits<double> { static constexpr double Min() { retur
 #define LIKELY(x) (x)
 #define UNLIKELY(x) (x)
 template<class TEnum> class TEnumAsByte { public: TEnumAsByte() = default; TEnumAsByte(TEnum V) : Value(uint8(V)) {} explicit TEnumAsByte(int32 V) : Value(uint8(V)) {} explicit TEnumAsByte(uint8 V) : Value(V) {} operator TEnum() const { return TEnum(Value); } TEnum GetValue() const { return TEnum(Value); } uint8 GetIntValue() const { return Value; } bool operator==(TEnum O) const { return TEnum(Value) == O; } private: uint8 Value = 0; };
+template<typename T> requires (std::is_arithmetic_v<T> || std::is_enum_v<T>) constexpr uint32 GetTypeHash(T V) { return uint32(V); }
+template<typename T> uint32 GetTypeHash(T* V) { return 0; }

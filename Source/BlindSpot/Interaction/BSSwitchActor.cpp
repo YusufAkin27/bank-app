@@ -3,6 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Environment/BSPowerSubsystem.h"
+#include "GameFramework/Pawn.h"
 #include "Interaction/BSWorldHelpers.h"
 
 ABSSwitchActor::ABSSwitchActor()

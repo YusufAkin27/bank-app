@@ -8,13 +8,14 @@ bs.PHOTO = .02          # physical light scale, see bslib.light_energy
 
 def shot(mp, cam, out, samples=32, exposure=0, fog=0.0, res=(960, 540), variants=("Ward_Before", "Previs"), world=(.006, .008, .012), ws=1.0, **kw):
     bs.reset()
+    bs.TEX_LIMIT = 4096
     d = bs.load_layout(mp, variants=variants, **kw)
     c = next(c for c in d["cameras"] if c["id"] == cam)
     bs.camera_ue(c["loc"], c["rot"], fov=c["fov"])
     bs.world(world, ws)
     if fog:
-        bs.fog_box((2750, 0, 0), (4316, 360, 308), fog, (.9, .9, .9), .2)
-    return bs.render(out, res, samples, exposure, bounces=8, threads=int(os.environ.get("BS_THREADS", 2)), clamp=6)
+        bs.fog_box((1, 1, 1), (4316, 359, 309), fog, (.9, .9, .9), .45)       # whole corridor: thin haze, forward scattering
+    return bs.render(out, res, samples, exposure, bounces=8, threads=int(os.environ.get("BS_THREADS", 2)), clamp=6, noise=float(os.environ.get("BS_NOISE", .03)))
 
 
 if __name__ == "__main__":

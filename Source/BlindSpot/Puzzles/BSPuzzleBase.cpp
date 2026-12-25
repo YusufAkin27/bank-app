@@ -280,7 +280,7 @@ void ABSPuzzleBase::SetScreenText(UWidgetComponent* Screen, const FText& Text, c
 	if (Widget)
 	{
 		Widget->SetContent(Text, Color, FontSize, bMirrored);
-		Screen->RequestRedraw();
+		Screen->RequestRenderUpdate();
 	}
 }
 

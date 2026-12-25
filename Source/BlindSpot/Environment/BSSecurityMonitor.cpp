@@ -38,7 +38,7 @@ namespace BSMonitorTuning
 
 ABSSecurityMonitor::ABSSecurityMonitor()
 {
-	ScreenMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/BlindSpot/Materials/M_Emissive.M_Emissive")));
+	ScreenMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/BlindSpot/Materials/M_Screen.M_Screen")));
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 

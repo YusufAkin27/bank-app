@@ -13,7 +13,7 @@ def load_rig():
     # jaw: no visible mouth, it only stretches the lower egg
     allb = ["root"] + bones + ["jaw"]; jh = [np.zeros(3)] + jh + [jh[h] + [0, -.060, .000]]; jt = [np.array([0, 0, .12])] + jt + [jh[h + 1] + [0, -.120, -.075]]
     V, W = L["V"], L["W"]; E = np.load(cache("wit_cage.npz"))["egg"]; q = V - E[0]; w = np.zeros(len(V)); hm = W[:, h] > .9
-    w[hm] = .75 * smooth(.02, -.12, q[hm] @ E[3]) if False else .75 * (1 - smooth(-.13, -.01, q[hm] @ E[3])) * smooth(-.02, .06, -(q[hm] @ np.array([0, 1., 0])) + .03)
+    w[hm] = .75 * (1 - smooth(-.13, -.01, q[hm] @ E[3])) * smooth(-.02, .06, -(q[hm] @ np.array([0, 1., 0])) + .03)
     W2 = np.concatenate([np.zeros((len(V), 1)), W, w[:, None]], 1); W2[:, 1 + h] -= w * W[:, h] ; W2[:, -1] = w * W[:, h]; return Rig(allb, jh, jt), limit_weights(W2, 4), allb, L
 
 class Wit:

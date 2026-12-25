@@ -8,6 +8,7 @@ class ACharacter;
 class UBoxComponent;
 class UMaterialInterface;
 class UNiagaraSystem;
+class UStaticMesh;
 class UStaticMeshComponent;
 
 /**
@@ -42,6 +43,8 @@ public:
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Water", meta = (Units = "cm")) float StrideCm = 50.f;
 
 	UFUNCTION(BlueprintPure, Category = "BlindSpot") float GetSurfaceZ() const;
+	/** Raises or lowers the surface at runtime; cheap enough to call every frame. */
+	UFUNCTION(BlueprintCallable, Category = "BlindSpot") void SetDepth(float Cm);
 	UFUNCTION(BlueprintCallable, Category = "BlindSpot") void SpawnRipple(FVector Location, float Strength01);
 
 	virtual void OnConstruction(const FTransform& Transform) override;
@@ -55,6 +58,7 @@ private:
 	void HandleBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 	UFUNCTION()
 	void HandleEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+	void ApplyDepth();
 	void AddWader(AActor* Actor);
 	void UpdateWaders();
 	void ScheduleDrip();

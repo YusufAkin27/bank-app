@@ -59,7 +59,7 @@ void ABSPlayerController::SetupInputComponent()
 void ABSPlayerController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
-	if (ABSPlayerCharacter* Player = GetBSCharacter()) { Player->SetInputLocked(bUIMode, BSController::UILock); }
+	if (ABSPlayerCharacter* PlayerCharacter = GetBSCharacter()) { PlayerCharacter->SetInputLocked(bUIMode, BSController::UILock); }
 }
 
 void ABSPlayerController::ApplyMappingContext()
@@ -98,8 +98,8 @@ ABSPlayerCharacter* ABSPlayerController::GetBSCharacter() const
 
 bool ABSPlayerController::CanOpenScreens() const
 {
-	const ABSPlayerCharacter* Player = GetBSCharacter();
-	return Player && Player->GetHealth() > 0.f && (bUIMode || !Player->IsInputLocked());
+	const ABSPlayerCharacter* PlayerCharacter = GetBSCharacter();
+	return PlayerCharacter && PlayerCharacter->GetHealth() > 0.f && (bUIMode || !PlayerCharacter->IsInputLocked());
 }
 
 void ABSPlayerController::SetUIMode(bool bUI)
@@ -119,19 +119,19 @@ void ABSPlayerController::SetUIMode(bool bUI)
 		SetInputMode(FInputModeGameOnly());
 		GetWorldTimerManager().ClearTimer(BagTimer);
 	}
-	if (ABSPlayerCharacter* Player = GetBSCharacter())
+	if (ABSPlayerCharacter* PlayerCharacter = GetBSCharacter())
 	{
-		Player->SetInputLocked(bUI, BSController::UILock);
-		if (!bUI) { Player->SetBagGesture(false); }
+		PlayerCharacter->SetInputLocked(bUI, BSController::UILock);
+		if (!bUI) { PlayerCharacter->SetBagGesture(false); }
 	}
 }
 
 void ABSPlayerController::HandlePause()
 {
 	UBSUISubsystem* UI = GetUI();
-	const ABSPlayerCharacter* Player = GetBSCharacter();
+	const ABSPlayerCharacter* PlayerCharacter = GetBSCharacter();
 	// Pause stays available during cinematics, but not on the main menu or after death.
-	if (UI && Player && Player->GetHealth() > 0.f) { UI->TogglePause(); }
+	if (UI && PlayerCharacter && PlayerCharacter->GetHealth() > 0.f) { UI->TogglePause(); }
 }
 
 void ABSPlayerController::HandleInventory()
@@ -139,14 +139,14 @@ void ABSPlayerController::HandleInventory()
 	UBSUISubsystem* UI = GetUI();
 	if (!UI || !CanOpenScreens()) { return; }
 
-	ABSPlayerCharacter* Player = GetBSCharacter();
-	if (UI->IsAnyMenuOpen() || Player->IsHidden_BS() || Player->IsSeated())
+	ABSPlayerCharacter* PlayerCharacter = GetBSCharacter();
+	if (UI->IsAnyMenuOpen() || PlayerCharacter->IsHidden_BS() || PlayerCharacter->IsSeated())
 	{
 		UI->ToggleInventory();
 		return;
 	}
 	if (GetWorldTimerManager().IsTimerActive(BagTimer)) { return; }
-	Player->SetBagGesture(true);
+	PlayerCharacter->SetBagGesture(true);
 	GetWorldTimerManager().SetTimer(BagTimer, this, &ABSPlayerController::OpenInventoryNow, BSController::BagGestureSeconds, false);
 }
 
@@ -154,7 +154,7 @@ void ABSPlayerController::OpenInventoryNow()
 {
 	UBSUISubsystem* UI = GetUI();
 	if (UI && CanOpenScreens() && !UI->IsAnyMenuOpen()) { UI->ToggleInventory(); }
-	else if (ABSPlayerCharacter* Player = GetBSCharacter()) { Player->SetBagGesture(false); }
+	else if (ABSPlayerCharacter* PlayerCharacter = GetBSCharacter()) { PlayerCharacter->SetBagGesture(false); }
 }
 
 void ABSPlayerController::HandleJournal()

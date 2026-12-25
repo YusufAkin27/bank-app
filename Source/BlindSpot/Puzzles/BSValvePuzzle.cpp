@@ -41,14 +41,6 @@ void ABSValvePuzzle::BuildPuzzle()
 
 float ABSValvePuzzle::WantedDepth() const { return FMath::Lerp(FloodedDepthCm, FMath::Min(DrainedDepthCm, FloodedDepthCm), Model.Drained01()); }
 
-void ABSValvePuzzle::SetWaterDepth(float DepthCm)
-{
-	if (!Water || FMath::IsNearlyEqual(Water->DepthCm, DepthCm, 0.01f)) { return; }
-	// The volume has no runtime setter; this is the function that lays out its box and surface from DepthCm.
-	Water->DepthCm = DepthCm;
-	Water->OnConstruction(Water->GetActorTransform());
-}
-
 void ABSValvePuzzle::RefreshVisuals()
 {
 	for (const FBSPuzzlePart& Part : Parts)
@@ -111,7 +103,7 @@ void ABSValvePuzzle::Tick(float DeltaSeconds)
 	const bool bSettling = Model.Settle(DeltaSeconds, HeldValve);
 	RefreshVisuals();
 	const float Wanted = WantedDepth();
-	if (Water) { SetWaterDepth(FMath::FInterpConstantTo(Water->DepthCm, Wanted, DeltaSeconds, DrainCmPerSecond)); }
+	if (Water) { Water->SetDepth(FMath::FInterpConstantTo(Water->DepthCm, Wanted, DeltaSeconds, DrainCmPerSecond)); }
 	const bool bFalling = Water && !FMath::IsNearlyEqual(Water->DepthCm, Wanted, 0.02f);
 	if (HeldValve == INDEX_NONE && !bSettling && !bFalling) { SetActorTickEnabled(false); }
 }
@@ -131,5 +123,5 @@ FString ABSValvePuzzle::SaveModel() const { return BSPuzzle::ToFString(Model.Ser
 void ABSValvePuzzle::LoadModel(const FString& Text)
 {
 	Model.Restore(BSPuzzle::ToStd(Text));
-	SetWaterDepth(WantedDepth());
+	if (Water) { Water->SetDepth(WantedDepth()); }
 }

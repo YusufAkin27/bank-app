@@ -4,13 +4,14 @@ import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 
-GROUPS = (("Moon", "Moon"), ("Light_WindowSky", "Sky"), ("Light_Ward_01", "Tube"), ("Light_Ward_02", "Pool"), ("Light_CorridorEnd", "Red"), ("Light_207", "Lamp"))
+GROUPS = (("Moon", "Moon"), ("Light_WindowSky", "Sky"), ("Light_Ward_01", "Tube"), ("Light_Ward_02", "Pool"), ("Light_CorridorEnd", "Red"), ("Light_207_Lamp", "Lamp"), ("Light_207", "Room"))
 
 
 def render(mp, cam, out, samples):
     import bpy, bslib as bs
     bs.PHOTO = .02
     bs.reset()
+    bs.TEX_LIMIT = 4096
     d = bs.load_layout(mp, variants=("Ward_Before", "Previs"))
     c = next(c for c in d["cameras"] if c["id"] == cam)
     bs.camera_ue(c["loc"], c["rot"], fov=c["fov"])

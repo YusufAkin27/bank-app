@@ -1,0 +1,50 @@
+{
+ "MI_Wit_Cloth": {
+  "master": "M_Cloth",
+  "scalars": {
+   "NormalStrength": 1,
+   "RoughnessScale": 1,
+   "Tiling": 1,
+   "UseORM": 1
+  },
+  "surface": "Tile",
+  "textures": {
+   "BC": "T_Wit_Cloth_BC",
+   "N": "T_Wit_Cloth_N",
+   "ORM": "T_Wit_Cloth_ORM"
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "MI_Wit_Skin": {
+  "master": "M_Skin",
+  "scalars": {
+   "NormalStrength": 1,
+   "PoreStrength": 0.2,
+   "RoughnessScale": 1,
+   "SkinWet": 0.7,
+   "Tiling": 1,
+   "UseORM": 1,
+   "VeinStrength": 0.15
+  },
+  "surface": "Tile",
+  "textures": {
+   "BC": "T_Wit_Skin_BC",
+   "M": "T_Wit_Skin_M",
+   "N": "T_Wit_Skin_N",
+   "ORM": "T_Wit_Skin_ORM"
+  },
+  "vectors": {
+   "Tint": [
+    1,
+    1,
+    1
+   ]
+  }
+ }
+}

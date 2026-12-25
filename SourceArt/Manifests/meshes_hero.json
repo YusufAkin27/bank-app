@@ -1,0 +1,184 @@
+{
+ "SM_Hos_DoorFrame": {
+  "file": "Meshes/Hero/SM_Hos_DoorFrame.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   122.9,
+   25.6,
+   219.15
+  ],
+  "min_cm": [
+   -8.95,
+   -22.9,
+   0.0
+  ],
+  "max_cm": [
+   113.95,
+   2.7,
+   219.15
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_DoorFrame"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5252
+ },
+ "SM_Hos_DoorHandle": {
+  "file": "Meshes/Hero/SM_Hos_DoorHandle.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   14.16,
+   15.51,
+   2.58
+  ],
+  "min_cm": [
+   -12.94,
+   -9.96,
+   -1.36
+  ],
+  "max_cm": [
+   1.22,
+   5.56,
+   1.22
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Hero_DoorHandle"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 3176
+ },
+ "SM_Hos_DoorLeaf": {
+  "file": "Meshes/Hero/SM_Hos_DoorLeaf.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   107.01,
+   6.56,
+   209.2
+  ],
+  "min_cm": [
+   -0.82,
+   -5.48,
+   0.8
+  ],
+  "max_cm": [
+   106.19,
+   1.08,
+   210.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Door207A",
+   "MI_Hero_DoorHardware",
+   "MI_Hero_Door207B",
+   "MI_Hero_GlassWired"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 12984,
+  "note": "Slit z 134-194 (REF1). Back plates and hinge knuckles belong to the leaf; the axis is the pivot."
+ },
+ "SM_Hos_DoorLeafBlind": {
+  "file": "Meshes/Hero/SM_Hos_DoorLeafBlind.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   107.01,
+   6.56,
+   209.2
+  ],
+  "min_cm": [
+   -0.82,
+   -5.48,
+   0.8
+  ],
+  "max_cm": [
+   106.19,
+   1.08,
+   210.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Door207A",
+   "MI_Hero_DoorHardware",
+   "MI_Hero_Door207B"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 11538,
+  "note": "Slit z 134-194 (REF1). Back plates and hinge knuckles belong to the leaf; the axis is the pivot."
+ },
+ "SM_Hos_DoorLeaf_207": {
+  "file": "Meshes/Hero/SM_Hos_DoorLeaf_207.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   107.01,
+   6.56,
+   209.2
+  ],
+  "min_cm": [
+   -0.82,
+   -5.48,
+   0.8
+  ],
+  "max_cm": [
+   106.19,
+   1.08,
+   210.0
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hero_Door207A",
+   "MI_Hero_DoorHardware",
+   "MI_Hero_Door207B",
+   "MI_Hero_GlassWired"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 14218,
+  "note": "Slit z 134-194 (REF1). Back plates and hinge knuckles belong to the leaf; the axis is the pivot."
+ },
+ "SM_Prop_Wheelchair": {
+  "file": "Meshes/Hero/SM_Prop_Wheelchair.fbx",
+  "category": "Hero",
+  "bounds_cm": [
+   67.17,
+   117.43,
+   99.32
+  ],
+  "min_cm": [
+   -33.73,
+   -53.71,
+   -0.02
+  ],
+  "max_cm": [
+   33.44,
+   63.72,
+   99.3
+  ],
+  "nanite": true,
+  "collision": "convex",
+  "slots": [
+   "MI_Hero_WheelchairFrame",
+   "MI_Hero_WheelchairVinyl"
+  ],
+  "physics": true,
+  "mass_kg": 19.0,
+  "status": "final",
+  "triangles": 88792,
+  "note": "Frame, wheels, castors from Poly Haven wheelchair_01 (CC0), heavily modified; upholstery, spokes, pads, footrests ours.",
+  "source": "polyhaven/wheelchair_01"
+ }
+}

@@ -43,7 +43,7 @@ public:
 	template<typename... A> static FString Printf(UEStub::TCheckedFormat<typename UEStub::TIdentity<A>::Type...> Fmt, A... Args) { return {}; }
 	template<typename... A> FString& Appendf(UEStub::TCheckedFormat<typename UEStub::TIdentity<A>::Type...> Fmt, A... Args) { return *this; }
 	friend uint32 GetTypeHash(const FString&);
-	auto begin() const { return Data.begin(); } auto end() const { return Data.end(); }
+	auto begin() { return Data.begin(); } auto end() { return Data.end(); } auto begin() const { return Data.begin(); } auto end() const { return Data.end(); }
 private: TArray<TCHAR> Data;
 };
 struct FCString { static int32 Atoi(const TCHAR*); static int64 Atoi64(const TCHAR*); static float Atof(const TCHAR*); static double Atod(const TCHAR*); static int32 Strlen(const TCHAR*); static int32 Strcmp(const TCHAR*, const TCHAR*); static int32 Stricmp(const TCHAR*, const TCHAR*); static bool IsNumeric(const TCHAR*); static bool ToBool(const TCHAR*); };
@@ -57,5 +57,4 @@ FString LexToString(int32); FString LexToString(float); FString LexToString(doub
 template<class T> requires (std::is_arithmetic_v<T>) void LexFromString(T&, const TCHAR*); template<class T> requires (std::is_arithmetic_v<T>) bool LexTryParseString(T&, const TCHAR*);
 struct FMemory { static void* Memcpy(void*, const void*, SIZE_T); static void* Memset(void*, uint8, SIZE_T); static void* Memzero(void*, SIZE_T); static void* Memmove(void*, const void*, SIZE_T); static int32 Memcmp(const void*, const void*, SIZE_T); template<class T> static void Memzero(T& X) { static_assert(!std::is_pointer_v<T>); } static void* Malloc(SIZE_T, uint32 = 0); static void Free(void*); };
 template<class T> uint32 PointerHash(const T*, uint32 = 0); uint32 HashCombine(uint32, uint32); uint32 HashCombineFast(uint32, uint32);
-template<typename T> requires (std::is_arithmetic_v<T> || std::is_enum_v<T>) constexpr uint32 GetTypeHash(T V) { return uint32(V); }
-template<typename T> uint32 GetTypeHash(T* V) { return 0; }
+struct FChar { static TCHAR ToUpper(TCHAR); static TCHAR ToLower(TCHAR); static bool IsDigit(TCHAR); static bool IsAlpha(TCHAR); static bool IsAlnum(TCHAR); static bool IsWhitespace(TCHAR); static bool IsUpper(TCHAR); static bool IsLower(TCHAR); static bool IsPunct(TCHAR); static int32 ConvertCharDigitToInt(TCHAR); };

@@ -1,6 +1,6 @@
 """Textures seen through and on the corridor windows. Usage: python3 window_textures.py [sky] [glass] [haze] [leaf] [mist]
 T_Ext_NightSky_E       yaw 180 deg x elevation -8..82 deg; clouds from Poly Haven kloppenheim_07_puresky (CC0), graded, moon painted procedurally
-T_Ext_RainGlass_*      1.30 m tile: beads, merging rivulets (BC alpha = opacity, N, ORM, E = refracted sky in the drops, M = drip mask)
+T_Ext_RainGlass_*      0.90 m tile: beads, merging rivulets (BC alpha = opacity, N, ORM, E = refracted sky in the drops, M = drip mask)
 T_Ext_GlassHaze_*      2 x 2 atlas, one pane per cell: condensation at the edges, corner dirt; cell 3 is cracked
 T_Ext_LeafWet_*        one ovate leaf (u across, v base to tip), veins, water film
 T_Ext_RidgeMist_E      mist colour against height for far / mid / near ridge (columns; the fourth repeats the third)"""
@@ -9,7 +9,7 @@ import sys
 from scipy import ndimage as ndi
 from tex_core import *
 
-MOON_U, MOON_EL = 0.8194, 14.6     # texture u of the moon (u = (yaw + 180) / 180, yaw -32.5) and elevation in degrees
+MOON_U, MOON_EL = 0.8222, 13.3     # texture u of the moon (u = (yaw + 180) / 180, yaw -32) and elevation in degrees
 EL0, EL1 = -8., 82.
 
 
@@ -23,28 +23,28 @@ def sky():
     v, u = np.mgrid[0:H, 0:W].astype("f4"); yaw = u / W * 180 - 180; el = EL1 - v / H * (EL1 - EL0); myaw = MOON_U * 180 - 180
     # brightest cloud gap of the photograph (u .60, elevation 36) goes behind the moon; the horizon glow of the source is skipped
     su = (.604 + (yaw - myaw) / 360 * 1.0) % 1.0 * w; se = np.interp(el, [-8, 0, MOON_EL, 52, 82], [17, 23, 35.5, 70, 86]); sv = (90 - se) / 180 * h
-    c = np.stack([ndi.map_coordinates(src[..., k], [sv, su], order=1, mode="grid-wrap") for k in range(3)], -1); L = c @ np.array([.25, .55, .20], "f4"); lo = blur(L, 160); det = np.clip(L / lo, .3, 3.2) ** 1.7
+    c = np.stack([ndi.map_coordinates(src[..., k], [sv, su], order=1, mode="grid-wrap") for k in range(3)], -1); L = c @ np.array([.25, .55, .20], "f4"); lo = blur(L, 160); det = np.clip(L / lo, .3, 3.2) ** 2.1
     dx = (yaw - myaw) * np.cos(np.radians(el)); d = np.hypot(dx, el - MOON_EL)
-    glow = 1.35 * np.exp(-(d / 3.2) ** 1.1) + .42 * np.exp(-(d / 13) ** 1.2) + .16 * np.exp(-(d / 45) ** 2) + .06; hz = .85 + .35 * np.exp(-np.clip(el, 0, 99) / 9); I = glow * (.35 + .65 * det) * hz
-    t = np.clip(I / 1.1, 0, 1)[..., None]; col = I[..., None] * lerp(np.array([.16, .30, .62], "f4"), np.array([.58, .78, 1.0], "f4"), t ** .8)
-    # moon: 2.1 degrees like the reference, maria, soft limb, thin cloud veil
-    R = 1.03; r = d / R; mx, my = dx / R, (el - MOON_EL) / R; n = fbm(1024, 5, 2.6, 2, 60); mar = ndi.map_coordinates(ss(.46, .66, n), [(my * .27 + .42) * 1023, (mx * .27 + .55) * 1023], order=1, mode="wrap"); fine = ndi.map_coordinates(fbm(1024, 6, 1.6, 6), [(my * .4 + .5) * 1023, (mx * .4 + .5) * 1023], order=1, mode="wrap")
+    glow = .60 * np.exp(-(d / 2.6) ** 1.1) + .105 * np.exp(-(d / 12) ** 1.2) + .060 * np.exp(-(d / 45) ** 2) + .024; hz = .85 + .35 * np.exp(-np.clip(el, 0, 99) / 9); I = glow * (.25 + .75 * det) * hz
+    t = np.clip(I / .5, 0, 1)[..., None]; col = I[..., None] * lerp(np.array([.13, .29, .66], "f4"), np.array([.42, .70, 1.0], "f4"), t ** .8)
+    # moon: 1.6 degrees (40 px in the REF1 framing) like the reference, maria, soft limb, thin cloud veil
+    R = .80; r = d / R; mx, my = dx / R, (el - MOON_EL) / R; n = fbm(1024, 5, 2.6, 2, 60); mar = ndi.map_coordinates(ss(.46, .66, n), [(my * .27 + .42) * 1023, (mx * .27 + .55) * 1023], order=1, mode="wrap"); fine = ndi.map_coordinates(fbm(1024, 6, 1.6, 6), [(my * .4 + .5) * 1023, (mx * .4 + .5) * 1023], order=1, mode="wrap")
     disc = ss(1.03, .97, r) * (.80 + .20 * np.sqrt(np.clip(1 - r * r, 0, 1))) * (1 - .34 * mar) * (.90 + .2 * fine); veil = np.clip(1.15 - .40 * np.clip(det - .9, 0, 1.2), .5, 1)
-    m = (disc * veil)[..., None]; col = col * (1 - .8 * ss(1.03, .97, r)[..., None]) + m * np.array([.86, .94, 1.0], "f4") * 3.2
-    col = col + .35 * np.exp(-(np.clip(r - 1, 0, None) / .45))[..., None] * np.array([.5, .75, 1.], "f4") * (r > 1)[..., None]
+    m = (disc * veil)[..., None]; col = col * (1 - .8 * ss(1.03, .97, r)[..., None]) + m * np.array([.74, .90, 1.0], "f4") * 3.35
+    col = col + .30 * np.exp(-(np.clip(r - 1, 0, None) / .55))[..., None] * np.array([.5, .75, 1.], "f4") * (r > 1)[..., None]
     x = col / 3.4; s = np.where(x < .0031308, x * 12.92, 1.055 * np.clip(x, 1e-6, 1) ** (1 / 2.4) - .055); s = s + np.random.default_rng(1).normal(0, .0016, s.shape[:2])[..., None]; save("T_Ext_NightSky", e=s)
 
 
-def glass(S=2048, M=1.30):
-    """All sizes in mm; 0.635 mm per pixel."""
+def glass(S=2048, M=.90):
+    """All sizes in mm; 0.44 mm per pixel."""
     px = S / (M * 1000); r = np.random.default_rng(42); H = np.zeros((S, S), "f4"); trk = np.zeros((S, S), "f4"); ph = np.zeros((S, S), "f4"); yy, xx = np.mgrid[0:S, 0:S].astype("f4")
 
     def drop(cx, cy, a, b, hgt, sag=.0, wob=0.):
         k = int(max(a, b) * 1.5) + 2; iy = np.arange(int(cy) - k, int(cy) + k + 1); ix = np.arange(int(cx) - k, int(cx) + k + 1); Y, X = np.meshgrid(iy - cy, ix - cx, indexing="ij"); th = np.arctan2(Y, X); q = 1 + wob * (np.sin(2 * th + cx) * .6 + np.sin(3 * th + cy) * .4); s = 1 + sag * Y / b; d = (X / (a * q * s)) ** 2 + (Y / (b * q)) ** 2; hh = hgt * np.sqrt(np.clip(1 - d, 0, 1)); w = np.ix_(iy % S, ix % S); H[w] = np.maximum(H[w], hh)
     # rivulets: slow meander, width pulses, breaks up into beads, fat head
     clear = np.zeros((S, S), "f4")
-    for i in range(270):
-        x = r.random() * S; y = r.random() * S; L = min(S * .98, (90 + r.exponential(330)) * px); w = r.choice([.7, 1.0, 1.5, 2.2], p=[.52, .32, .12, .04]) * r.uniform(.8, 1.2); n = int(L); drift = np.cumsum(ndi.gaussian_filter1d(r.normal(0, 1, n + 60), 26)[:n]) * .085; kinks = np.cumsum((r.random(n) < .008) * r.normal(0, 2.8, n)); kinks = ndi.gaussian_filter1d(kinks, 3); X = x + drift + kinks; Y = y + np.arange(n)
+    for i in range(430):
+        x = r.random() * S; y = r.random() * S; L = min(S * .98, (90 + r.exponential(330)) * px); w = r.choice([.6, .9, 1.35, 2.1], p=[.52, .32, .12, .04]) * r.uniform(.8, 1.2); n = int(L); drift = np.cumsum(ndi.gaussian_filter1d(r.normal(0, 1, n + 60), 26)[:n]) * .085; kinks = np.cumsum((r.random(n) < .008) * r.normal(0, 2.8, n)); kinks = ndi.gaussian_filter1d(kinks, 3); X = x + drift + kinks; Y = y + np.arange(n)
         g = ndi.gaussian_filter1d(r.random(n + 40), 9)[:n]; g = (g - g.min()) / (np.ptp(g) + 1e-6); cont = r.random() < .45; W = w * px * (.55 + .7 * g) * np.interp(np.arange(n), [0, n * .12, n], [.35, .9, 1]); on = np.ones(n) if cont else ss(.30, .46, g); p = r.random()
         for k in range(0, n, 1):
             ww = W[k] * on[k]
@@ -56,13 +56,13 @@ def glass(S=2048, M=1.30):
         a = max(1.3, w * 1.25) * px; drop(X[-1], Y[-1], a, a * r.uniform(1.25, 1.8), a * .75, .22, .06)
     # beads: density follows a soft noise and avoids the cleaned tracks
     dn = fbm(S, 9, 2.4, 2, 24)
-    for cnt, lo, hi, flat in ((42000, .30, .62, .55), (10000, .6, 1.10, .6), (1500, 1.15, 2.2, .62), (170, 2.2, 3.6, .55)):
+    for cnt, lo, hi, flat in ((26000, .35, .75, .55), (6000, .75, 1.3, .6), (900, 1.3, 2.3, .62), (90, 2.3, 3.6, .55)):
         X, Y = r.random(cnt) * S, r.random(cnt) * S; ok = (r.random(cnt) < ss(.25, .72, dn[Y.astype(int), X.astype(int)]) * 1.1 + .1) & (r.random(cnt) > clear[Y.astype(int), X.astype(int)] * 1.05); X, Y = X[ok], Y[ok]; A = r.uniform(lo, hi, len(X)) * px
         for x, y, a in zip(X, Y, A):
             drop(x, y, a, a * r.uniform(.95, 1.45), a * flat, .12 if lo > 1 else 0, .10 if lo > 1 else .04)
     Hs = ndi.gaussian_filter(H, .55, mode="wrap"); wet = ss(.10, .55, Hs); gx = (np.roll(Hs, -1, 1) - np.roll(Hs, 1, 1)) * .5; gy = (np.roll(Hs, -1, 0) - np.roll(Hs, 1, 0)) * .5; nz = 1 / np.sqrt(1 + gx * gx + gy * gy); nx, ny = -gx * nz, -gy * nz
     # what a drop shows: the inverted scene. Lower part = sky, upper part = dark ground, plus a small hot glint of the moon
-    sky_ = ss(-.05, .75, ny) ; rim = ss(.45, .9, np.hypot(nx, ny)) * ss(-.2, .5, ny); lum = wet * (.10 + .62 * sky_ + .45 * rim); gl = np.exp(-(((nx + .30) / .17) ** 2 + ((ny - .50) / .17) ** 2)); var = .35 + 1.3 * fbm(S, 12, 1.5, 3, 200) ** 1.5; lum = lum * var; e = lum[..., None] * np.array([.42, .64, .95], "f4") + (gl * wet * (.4 + var))[..., None] * np.array([.8, .93, 1.], "f4")
+    sky_ = ss(-.05, .75, ny) ; rim = ss(.45, .9, np.hypot(nx, ny)) * ss(-.2, .5, ny); lum = wet * (.10 + .62 * sky_ + .45 * rim); gl = np.exp(-(((nx + .30) / .17) ** 2 + ((ny - .50) / .17) ** 2)); var = .35 + 1.3 * fbm(S, 12, 1.5, 3, 200) ** 1.5; lum = lum * var; lum = lum * (1 + .9 * trk * ss(.4, .8, fbm(S, 15, 1.6, 3, ay=.15))); e = lum[..., None] * np.array([.42, .64, .95], "f4") + (gl * wet * (.4 + var))[..., None] * np.array([.8, .93, 1.], "f4")
     film = fbm(S, 13, 2.2, 2) ; streak = fbm(S, 14, 1.8, 2, ay=.06); dirt = np.clip(ss(.52, .95, film) * .05 + ss(.55, .9, streak) * .045, 0, 1); al = np.clip(np.maximum(dirt, wet * (.16 + .62 * np.clip(lum + gl, 0, 1))), 0, 1)
     bc = np.zeros((S, S, 3), "f4") + np.array([.34, .37, .38], "f4"); bc = mixc(bc, (.05, .07, .09), wet); n = np.stack([nx, ny, nz], -1) * .5 + .5; ro = lerp(.10 + .30 * ss(.4, .8, film), .03, wet)
     save("T_Ext_RainGlass", bc=bc, n=n, orm=(np.ones_like(H), ro, np.zeros_like(H)), alpha=al, e=np.clip(e, 0, 1) ** .4545)
@@ -77,7 +77,11 @@ def haze(S=2048):
         cond = np.exp(-np.clip(d + wv * .5, 0, 1) / .040) * .34 + np.exp(-np.clip(db + wv, 0, 1) / .13) * .30 + np.exp(-np.clip(np.minimum(x, 1 - x) + wv, 0, 1) / .06) * .10; cond *= (.55 + .9 * n2) * (.25 + .75 * ss(.10, .60, n1 + .1)); runs = ss(.62, .80, n3) * ss(.02, .4, y) * .55; cond = cond * (1 - runs)
         cor = np.minimum.reduce([np.hypot(x - a, y - b) * k for a, b, k in ((0, 1, 1), (1, 1, 1.05), (0, 0, 1.6), (1, 0, 1.6))]); dirt = np.clip(np.exp(-np.clip(cor + wv * .6, 0, 2) / .055) * .75 + np.exp(-np.clip(d, 0, 1) / .008) * .55, 0, .9) * (.5 + .8 * n2)
         col = np.zeros((C, C, 3), "f4") + np.array([.58, .66, .74], "f4"); col = mixc(col, (.16, .14, .11), np.clip(dirt / (dirt + cond + 1e-4), 0, 1)); a = np.clip(cond + dirt * (1 - cond), 0, 1); h = n2 * .3
-        em = cond[..., None] * np.array([.30, .47, .78], "f4") * .55
+        em = cond[..., None] * np.array([.30, .47, .78], "f4") * .10
+        B = np.zeros((C, C), "f4")
+        for cnt, ra in ((16000, 1.0), (6000, 1.5), (1500, 2.2)):
+            px_, py_ = r.random(cnt), r.random(cnt); dd = np.minimum.reduce([px_, 1 - px_, py_]); w = np.clip(np.exp(-dd / .035) * .8 + np.exp(-(1 - py_) / .09) * .75 + .02, 0, 1); ok = r.random(cnt) < w; X, Y = (px_[ok] * (C - 1)).astype(int), (py_[ok] * (C - 1)).astype(int); q = np.zeros((C, C), "f4"); q[Y, X] = r.uniform(.3, 1., len(X)); B = np.maximum(B, ndi.gaussian_filter(q, ra * .55) * 2 * np.pi * (ra * .55) ** 2)
+        B = np.clip(B, 0, 1); low = np.clip(B - ndi.shift(B, (-1.3, 0), order=1), 0, 1); a = np.maximum(a, B * .55); em = em + (low * 1.5 + B * .25)[..., None] * np.array([.50, .72, 1.], "f4") * .75; h = h + B * 3
         if c == 3:                                                  # impact near the lower right, radial cracks with a few concentric arcs
             P = np.array([.70, .66]); crk = np.zeros((C, C), "f4"); segs = []
             from PIL import ImageDraw
@@ -104,13 +108,13 @@ def leaf(S=512):
     h = -mid * 1.2 - side * .8 - net * .15 + (np.sin((v - .30 * np.abs(u) ** 1.25) * 64) * .5) * .35 * (1 - mid); dr = np.zeros((S, S), "f4"); r = np.random.default_rng(3)
     for _ in range(90):
         a = r.uniform(3, 9); cx, cy = r.random(2) * S; d = ((x * S - cx) / a) ** 2 + ((y * S - cy) / (a * 1.15)) ** 2; dr = np.maximum(dr, np.sqrt(np.clip(1 - d, 0, 1)) * a * .35)
-    film = ss(.35, .62, fbm(S, 35, 2., 2, 40)); n = normal(blur(h, .8) * 1.0 + dr, 1.1); save("T_Ext_LeafWet", bc=g, n=n, orm=(np.clip(1 - .3 * mid, 0, 1), np.clip(lerp(.42, .16, film) - .1 * (dr > .3), .07, 1), 0 * u))
+    film = ss(.35, .62, fbm(S, 35, 2., 2, 40)); n = normal(blur(h, .8) * 1.0 + dr, 1.1); save("T_Ext_LeafWet", bc=g, n=n, orm=(np.clip(1 - .3 * mid, 0, 1), np.clip(lerp(.20, .10, film) - .04 * (dr > .3), .06, 1), 0 * u))
 
 
 def mist():
     """v = height above the foot of the ridge (0..1). Emission stands for moonlit mist in front of the slope; black trees keep their silhouette on the crest."""
     H, W = 512, 512; v = np.linspace(1, 0, H)[:, None]; n = fbm(512, 61, 2.6, 2); e = np.zeros((H, W, 3), "f4")
-    for i, (top, bot, c) in enumerate((((.052), .105, (.30, .52, 1.0)), (.0145, .066, (.27, .50, 1.0)), (.0030, .030, (.25, .50, .95)), (.0030, .030, (.25, .50, .95)))):
+    for i, (top, bot, c) in enumerate((((.075), .125, (.28, .52, 1.0)), (.036, .092, (.25, .50, 1.0)), (.0150, .058, (.25, .50, .95)), (.0050, .034, (.25, .50, .95)))):
         s = np.s_[:, i * 128:(i + 1) * 128]; f = top + (bot - top) * np.clip(1 - v / .85, 0, 1) ** 1.6 * (.75 + .5 * n[s]); e[s] = f[..., None] * np.array(c, "f4")
     save("T_Ext_RidgeMist", e=np.where(e < .0031308, e * 12.92, 1.055 * np.clip(e, 1e-6, 1) ** (1 / 2.4) - .055))
 

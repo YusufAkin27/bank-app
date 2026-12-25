@@ -22,3 +22,4 @@
 #include "Math/UnrealMathUtility.h"
 #include "Math/RandomStream.h"
 class UObject; class UClass; class UScriptStruct; class UWorld; class AActor;
+bool IsInGameThread();

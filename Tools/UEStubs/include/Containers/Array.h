@@ -62,7 +62,7 @@ public:
 	void SetNumUninitialized(SizeType N, EAllowShrinking = EAllowShrinking::Default) {}
 	template<typename OtherElement, typename OtherAllocator> requires std::is_constructible_v<T, const OtherElement&> void Append(const TArray<OtherElement, OtherAllocator>& Source) {}
 	void Append(const T* Ptr, SizeType N) {} void Append(std::initializer_list<T>) {}
-	template<typename Range> requires requires(const Range& R) { GetData(R); GetNum(R); } void Append(const Range&) {}
+	template<typename Range> requires requires(const Range& R) { R.GetData(); R.Num(); } void Append(const Range&) {}
 	TArray& operator+=(const TArray&) { return *this; } TArray& operator+=(TArray&&) { return *this; }
 	template<typename... Args> SizeType Emplace(Args&&... A) { new (Data) T(Forward<Args>(A)...); return 0; }
 	template<typename... Args> T& Emplace_GetRef(Args&&... A) { new (Data) T(Forward<Args>(A)...); return Data[0]; }

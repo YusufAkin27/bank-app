@@ -1,0 +1,5 @@
+// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
+#pragma once
+#include "CoreMinimal.h"
+#define UE_STUB_FLAG(N) uint32 N : 1; void Set##N(bool);
+struct FEngineShowFlags { UE_STUB_FLAG(MotionBlur) UE_STUB_FLAG(TemporalAA) UE_STUB_FLAG(AntiAliasing) UE_STUB_FLAG(LumenGlobalIllumination) UE_STUB_FLAG(LumenReflections) UE_STUB_FLAG(ScreenSpaceReflections) UE_STUB_FLAG(GlobalIllumination) UE_STUB_FLAG(Fog) UE_STUB_FLAG(VolumetricFog) UE_STUB_FLAG(Bloom) UE_STUB_FLAG(EyeAdaptation) UE_STUB_FLAG(Atmosphere) UE_STUB_FLAG(SkyLighting) UE_STUB_FLAG(DynamicShadows) UE_STUB_FLAG(AmbientOcclusion) UE_STUB_FLAG(DepthOfField) UE_STUB_FLAG(LensFlares) UE_STUB_FLAG(Particles) UE_STUB_FLAG(PostProcessing) UE_STUB_FLAG(Translucency) UE_STUB_FLAG(Grain) UE_STUB_FLAG(Vignette) UE_STUB_FLAG(DistanceFieldAO) UE_STUB_FLAG(Tonemapper) UE_STUB_FLAG(ReflectionEnvironment) UE_STUB_FLAG(Decals) UE_STUB_FLAG(Lighting) UE_STUB_FLAG(Cloud) UE_STUB_FLAG(DirectionalLights) UE_STUB_FLAG(PointLights) UE_STUB_FLAG(SpotLights) };
