@@ -25,6 +25,15 @@ HORROR_MINIMUM = {
     "L_Forest": {"HT_Figure": 2, "HT_Phone": 1, "HT_Radio": 1},
 }
 FRAGMENT_TARGETS = {"corridor": ("L_Hospital", "L_Test_Corridor"), "hospital": ("L_Hospital",), "forest": ("L_Forest",)}
+# V05_BRIEF sections 15 and 14: every clip is A_Wit_<name> or A_Ply_<name>
+ANIMATIONS = {
+    "A_Wit_": "Idle_Normal Idle_Breathing Idle_Twitch Idle_HeadTilt Walk_Slow Walk_Stalk Walk_Investigate Run_Chase Turn_Left Turn_Right Turn_180 Look_Up Look_Down Listen Reach "
+              "Open_Door Inspect_Locker Search_Under_Bed Crouch Crawl Stand_Up Attack Grab Retreat Disappear".split(),
+    "A_Ply_": "Idle Walk Run Flashlight_Hold Flashlight_Toggle Battery_Change Door_Grip Door_Push Drawer_Open Key_Use Pickup Photo_Inspect Document_Read Locker_Hide Recoil".split(),
+}
+# Names BSCreatureAnimInstance.cpp loads -> V05 clip that is imported under this name too when no file of that name exists
+ANIMATION_ALIASES = {"A_Wit_Idle": "A_Wit_Idle_Normal", "A_Wit_Walk": "A_Wit_Walk_Stalk", "A_Wit_Run": "A_Wit_Run_Chase", "A_Wit_Search": "A_Wit_Walk_Investigate",
+                     "A_Wit_Observe": "A_Wit_Idle_HeadTilt", "A_Wit_InspectLocker": "A_Wit_Inspect_Locker"}
 BUILTIN_MATERIALS = {"MI_FX_Dust": {"master": "M_Dust", "surface": "Default", "status": "final"}}  # used by bs_maps
 
 
@@ -89,6 +98,9 @@ class Source:
                 for a, info in anims.items():
                     if isinstance(info, dict) and info.get("file"):
                         out[a] = {"folder": v.get("folder"), **info, "kind": "animation", "mesh": k, "manifest": stem}
+        for old, new in ANIMATION_ALIASES.items():
+            if old not in out and new in out:
+                out[old] = {**out[new], "alias_of": new}
         return out
 
     @cached_property
@@ -140,6 +152,7 @@ class Source:
                     walk(x)
 
         walk(self.layouts)
+        words |= {q["asset"] for k in words & set(self.meshes) for q in self.meshes[k].get("assembly", [])}
         meshes = {k: v for k, v in self.meshes.items() if k in words and v["kind"] == "static"}
         mats = {k: v for k, v in self.materials.items() if k in words or k in BUILTIN_MATERIALS or any(k in m.get("slots", []) for m in meshes.values())}
         tex = {t for m in mats.values() for t in m.get("textures", {}).values()}
@@ -324,6 +337,56 @@ class Source:
                     self.err(f"{k}: a physics mesh needs simple collision, not {m['collision']!r}")
             elif m["kind"] == "animation" and m.get("mesh") and m["mesh"] not in self.meshes:
                 self.err(f"{k}: skeletal mesh {m['mesh']} is unknown")
+            if m.get("assembly"):
+                self.check_assembly(k, m)
+            for f in m.get("lods", []):
+                if isinstance(f, str) and not (ART / f).exists():
+                    self.err(f"{k}: {f} is missing")
+        if self._full:
+            self.check_animations()
+
+    def check_assembly(self, name, m):
+        """Moving parts: known assets, pivot on the axis, and together as big as the complete mesh."""
+        lo, hi, seen, whole = [1e9] * 3, [-1e9] * 3, set(), True
+        for n, q in enumerate(m["assembly"]):
+            p = self.meshes.get(q.get("asset"))
+            who = f"{name}, part {q.get('name', n)}"
+            if not p:
+                self.err(f"{who}: mesh {q.get('asset')} is not in any manifest")
+                whole = False
+                continue
+            if n and q.get("parent") and q["parent"] not in seen:
+                self.err(f"{who}: parent {q['parent']} must come earlier in the list")
+            seen.add(q.get("name", q["asset"]))
+            axis = q.get("axis")
+            if axis is not None and axis not in ("X", "Y", "Z"):
+                self.err(f"{who}: axis must be X, Y or Z")
+            if n and axis is None:
+                self.warn(f"{who}: no axis given")
+            if "min_cm" not in p or "max_cm" not in p or any(q.get("rot") or []):
+                whole = False
+                continue
+            for i in range(3):
+                a, b = p["min_cm"][i], p["max_cm"][i]
+                if q.get("spin") and axis in ("X", "Y", "Z") and i != "XYZ".index(axis) and abs(a + b) / 2 > max(.03 * (b - a), .3):
+                    self.err(f"{who}: turns around {axis} but its pivot is {abs(a + b) / 2:.1f} cm off centre in {'XYZ'[i]}")
+                lo[i], hi[i] = min(lo[i], a + q.get("loc", (0, 0, 0))[i]), max(hi[i], b + q.get("loc", (0, 0, 0))[i])
+        if whole and any(abs(h - l - w) > max(.02 * w, .5) for l, h, w in zip(lo, hi, m.get("bounds_cm", [0] * 3))):
+            self.err(f"{name}: its parts together measure {[round(h - l, 1) for l, h in zip(lo, hi)]} cm, the complete mesh {m.get('bounds_cm')}")
+
+    def check_animations(self):
+        have = {k for k, m in self.meshes.items() if m["kind"] == "animation"}
+        for pre, names in ANIMATIONS.items():
+            lost = [n for n in names if pre + n not in have]
+            if lost:
+                self.warn(f"{len(names) - len(lost)} of {len(names)} {pre}* clips of the V05 brief exist; missing: {', '.join(lost)}")
+        for p in (ROOT / "Source").rglob("*.cpp"):
+            for n in set(re.findall(r'TEXT\("(A_[A-Z][a-z]+_\w+)"\)', p.read_text("utf-8", errors="replace"))):
+                if n not in have:
+                    self.err(f"{p.name} plays {n}, which no manifest has")
+        for k in sorted(have):
+            if "seconds" not in self.meshes[k] or "loop" not in self.meshes[k]:
+                self.warn(f"{k}: `seconds` and `loop` should be in the manifest")
 
     def check_audio(self):
         for k, a in self.audio.items():

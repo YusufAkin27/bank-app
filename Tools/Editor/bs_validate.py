@@ -62,7 +62,7 @@ def lights(name, actors, rep):
     ls = []
     for a in actors:
         for c in a.get_components_by_class(unreal.LocalLightComponent):
-            if c.get_editor_property("cast_shadows"):
+            if c.get_editor_property("cast_shadows") and not a.get_actor_label().startswith("Preview_"):  # those are off until a key is pressed
                 ls.append((a.get_actor_label(), c.get_world_location(), c.get_editor_property("attenuation_radius")))
     rep.info(f"{name}: {len(ls)} shadow-casting local lights")
     if len(ls) > MAX_LIGHTS:

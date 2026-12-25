@@ -157,7 +157,8 @@ def save_orm(name, ao, rough, metal=0.0):
 def _save(name, a):
     os.makedirs(TEX, exist_ok=True)
     p = os.path.join(TEX, name + ".png")
-    Image.fromarray(a).save(p, compress_level=9 if a.size < 9e6 else 7)
+    Image.fromarray(a).save(p + ".part", "PNG", compress_level=9 if a.size < 9e6 else 7)      # never leave a half-written file for other jobs
+    os.replace(p + ".part", p)
     print(f"  {name}.png {a.shape[1]}x{a.shape[0]} {os.path.getsize(p) / 1e6:.1f} MB")
 
 

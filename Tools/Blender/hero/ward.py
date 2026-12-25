@@ -134,22 +134,18 @@ def bed(h):
         h.lathe([(.0085, 0), (.0080, .0015), (.0050, .0026), (0, .0028)], T(p, q, z - .0005), 12)
     # ---- folded wool blanket towards the foot
     h.use(kind=WOOL)
-    X0, X1, YW = .435, .830, .30
-    pts, t = [], .0255
-    z = 0.0
-    lay = 4
-    for i in range(lay):                                                                 # serpentine: rounded folds
-        A, B = (X0, X1) if i % 2 == 0 else (X1, X0)
-        ins = .010 * (i % 3)
-        A, B = A + (ins if A < B else -ins), B - (ins if A < B else -ins)
-        for j in range(15):
-            pts.append((A + (B - A) * j / 14, z))
+    XW, YW, th, st, lay = .205, .275, .0275, .0325, 4                                    # centre line: the rounded folds face the long sides (REF11)
+    pts, z = [], th / 2
+    for i in range(lay):
+        d = 1 if i % 2 == 0 else -1
+        ins = (0, .012, .004, .016)[i]
+        for j in range(17):
+            pts.append((d * (YW - ins) * (j / 8 - 1), z))
         if i < lay - 1:
-            s = 1 if B > A else -1
-            for j in range(1, 7):
-                w = math.pi * j / 7
-                pts.append((B + s * .5 * t * 1.35 * math.sin(w) * 1.25, z + t * 1.35 * (1 - math.cos(w)) / 2))
-        z += t * 1.35
+            for j in range(1, 8):
+                w = math.pi * j / 8
+                pts.append((d * (YW - ins + st * .62 * math.sin(w)), z + st * (1 - math.cos(w)) / 2))
+        z += st
     cu = [0]
     for p, q in zip(pts, pts[1:]):
         cu.append(cu[-1] + math.dist(p, q))
@@ -159,14 +155,18 @@ def bed(h):
         s = u * cu[-1]
         k = min(N - 1, max(i for i in range(N) if cu[i] <= s + 1e-9))
         f = (s - cu[k]) / max(1e-9, cu[k + 1] - cu[k])
-        x, zz = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f
-        y = (v - .5) * 2 * YW + .006 * nz(x * 7, zz * 60, 5) + .010 * nz(zz * 40, 3, v * 2)
-        e = abs(2 * v - 1)
-        base = Z1 + .020 + sag(x, y) * .8
-        zz += (.0045 * nz(x * 6, y * 6, zz * 25) + .006 * nz(x * 3, y * 3, 2)) * (.6 + zz * 14) - .012 * smooth((e - .75) / .25) * zz * 12 - .010 * smooth((abs(x - .63) - .12) / .10) * zz * 10
-        q = Vector((x + .012 * nz(y * 4, zz * 30, 1), y, base + zz + .010))
-        return R(4, 'Z') @ (q - Vector((.63, 0, 0))) + Vector((.63, .01, 0))
-    h.sheet(blk, 78, 34, cu[-1], 2 * YW, thick=.0185)
+        lerp = lambda i: pts[k][i] + (pts[k + 1][i] - pts[k][i]) * f
+        dy, dz = pts[min(N, k + 2)][0] - pts[max(0, k - 1)][0], pts[min(N, k + 2)][1] - pts[max(0, k - 1)][1]
+        l = math.hypot(dy, dz) or 1
+        y, zz = lerp(0) + dz / l * th / 2, lerp(1) - dy / l * th / 2
+        ex, ey, hz = abs(2 * v - 1), abs(y) / YW, zz / (lay * st)
+        x = (v - .5) * 2 * XW * (1 - .05 * hz) + .009 * nz(y * 5, hz * 5, 1) + .006 * nz(hz * 6, 3, v * 2)
+        base = Z1 + .012 + sag(x + .63, y) * .8
+        lump = .010 * nz(x * 6, y * 6, 2 + hz) + .004 * nz(x * 14, y * 12, hz * 4)
+        zz += lump * (.3 + hz) - hz * (.026 * smooth((ex - .55) / .45) + .022 * smooth((ey - .55) / .45))
+        y += .007 * nz(x * 6, hz * 4, 7) + .012 * hz * math.sin(x * 9)
+        return R(4, 'Z') @ Vector((x, y, base + zz)) + Vector((.63, .01, 0))
+    h.sheet(blk, 110, 34, cu[-1], 2 * XW, thick=th)
 
 
 def cloth_base(c, k, col, tag, weave=.0009):
@@ -219,10 +219,10 @@ def bed_tex(cs):
     def band(a, b):
         return (ht.ss(ph, a, a + .012) * (1 - ht.ss(ph, b - .012, b)))
     yarn = .72 + .5 * n3
-    c.lay(k * band(.06, .34) * .80 * yarn, ht.srgb("#4d525c"), .9)
+    c.lay(k * band(.06, .34) * .80 * yarn, ht.srgb("#50545a"), .9)
     c.lay(k * (band(.42, .455) + band(.50, .535)) * .75 * yarn, ht.srgb("#5b4a41"), .9)
     c.lay(k * band(.62, .80) * .55 * yarn, ht.srgb("#7f7a74"), .9)
-    c.lay(k * (band(.86, .885) + band(.94, .965)) * .7 * yarn, ht.srgb("#4d525c"), .9)
+    c.lay(k * (band(.86, .885) + band(.94, .965)) * .7 * yarn, ht.srgb("#50545a"), .9)
     c.tint(k * ht.ss(n1 * .5 + n2 * .5, .42, .62) * .35, (1.25, 1.15, 1.0))              # bleached, threadbare
     p = (c.kind == PIPING).astype("f4")
     c.lay(p, ht.srgb("#6f6351")[None] * (.6 + .7 * n2[:, None]), .85, 0)
@@ -230,10 +230,10 @@ def bed_tex(cs):
     c.tint((k + p) * ht.ss(1 - c.aol, .2, .8) * .6, (.45, .38, .30))
     w = (c.kind == WOOL).astype("f4")
     fz = c.noise(1100, "wf", 2, stretch=(1, .25, 1)) * .5 + c.noise(1100, "wg", 2, stretch=(.25, 1, 1)) * .5
-    c.lay(w, ht.srgb("#5d5e60")[None] * (.45 + .55 * fz + .35 * n2)[:, None], .95, 0)
+    c.lay(w, ht.srgb("#62615c")[None] * (.45 + .55 * fz + .35 * n2)[:, None], .95, 0)
     c.h += w * ((fz - .5) * .30 + (n2 - .5) * .30)
-    edge = w * (np.abs(np.abs(c.y - .01 - (c.x - .63) * .07) - .272) < .012)
-    st = (np.sin(c.x / .009 * 2 * np.pi) > .1)
+    edge = w * (np.abs(np.abs(c.x - .63 + (c.y - .01) * .07) - .186) < .010)
+    st = (np.sin(c.y / .009 * 2 * np.pi) > .1)
     c.lay(edge * st * .7, ht.srgb("#9a968c"), .9, 0, .12)
     c.tint(w * ht.ss(n1, .5, .7) * .5, (.70, .62, .52))
     ht.dust(c, np.ones(len(k)), .35, "mdd", "#877b66")
@@ -405,6 +405,8 @@ def lamp(h):
     h.lathe([(0, -.0060), (.0080, -.0045), (.0155, .0010), (.0190, .0090), (.0175, .0180), (.0130, .0280), (.0118, .0400)], tilt, 24)
     h.use(kind=RUB, slot=LP)
     h.tube([(0, .062, .005), (.004, .085, .0035), (.020, .110, .0032), (.030, .132, .0032)], .0030, rad=.03, seg=8)               # flex leaves at the back
+    for i, p in enumerate(h.v):                                                          # 41 cm tall, 26 cm shade as in REF11
+        h.v[i] = tuple(1.45 * a for a in p)
 
 
 def lamp_tex(cs):
@@ -850,7 +852,7 @@ def skirt_tex(cs):
     lo = ht.ss(c.z, .035, .004) * (.4 + .9 * n1)
     c.lay(np.clip(lo, 0, 1) * .75, ht.srgb("#3b3226")[None] * (.6 + .6 * n2[:, None]), .8)
     tide = 1 - ht.ss(np.abs(c.z - .030 - .012 * (n1 - .5) * 2), .0012, .0045)
-    c.lay(tide * .22 * ht.ss(c.noise(4, "std", 3), .48, .66), ht.srgb("#8a8068"), .8)
+    c.lay(tide * .12 * ht.ss(c.noise(4, "std", 3), .52, .7), ht.srgb("#8a8068"), .8)
     c.lay(ht.ss(c.noise(8, "sw", 4), .5, .62) * ht.ss(c.z, .07, .02) * .7, rough=.14)         # still wet at the foot
     j = np.abs(((c.x + 0.6) % 1.2) - .6)
     c.lay((1 - ht.ss(np.abs(j - 0), .0006, .0014)), ht.srgb("#120f0b"), .9, 0, -.3)
@@ -868,7 +870,7 @@ PROPS = {
 }
 S_ = "SM_Prop_"
 CAM = {"bed": ([S_ + "HospitalBed"], None, (-.7, -2.7, 1.35), (0, 0, .45), 42), "cabinet": ([S_ + "Nightstand"], None, (.85, -1.45, 1.25), (0, 0, .44), 36),
-       "lamp": ([S_ + "BedsideLamp"], None, (.42, -.46, .30), (0, .01, .13), 34), "board": ([S_ + "NoticeBoard"], None, (-.45, -1.15, .1), (0, 0, 0), 46),
+       "lamp": ([S_ + "BedsideLamp"], None, (.60, -.66, .43), (0, .015, .19), 34), "board": ([S_ + "NoticeBoard"], None, (-.45, -1.15, .1), (0, 0, 0), 46),
        "trolley": ([S_ + "TrolleyA", S_ + "TrolleyB"], [T(-.42, .1, 0) @ R(12, 'Z'), T(.42, -.1, 0) @ R(-14, 'Z')], (.25, -2.5, 1.45), (0, 0, .46), 38),
        "skirt": (["SM_Hos_Skirting_360"], None, (.1, -.6, .35), (.45, 0, .05), 46)}
 
@@ -880,7 +882,7 @@ def room207(o):
     l.energy, l.color, l.shadow_soft_size = 14, (1, .60, .28), .02
     b = bpy.data.objects.new("bulb", l)
     bpy.context.scene.collection.objects.link(b)
-    b.location = (-1.285, .03, 1.02)
+    b.location = (-1.285, .012, 1.115)
     area((-1.0, -3.2, 2.0), (0, 0, .4), 1.2, 30, (.55, .70, 1))
     area((1.6, -2.4, 2.2), (0, 0, .5), 1.2, 14, (1, .84, .62))
 

@@ -1,7 +1,9 @@
-"""Textures seen through and on the corridor windows. Usage: python3 window_textures.py [sky] [glass] [drip] [leaf] [sill] [mist]
+"""Textures seen through and on the corridor windows. Usage: python3 window_textures.py [sky] [glass] [drip] [leaf] [sill] [mist] [marks] [flash]
 T_Ext_NightSky_E       yaw 180 deg x elevation -8..82 deg; clouds from Poly Haven kloppenheim_07_puresky (CC0), graded, moon painted procedurally
 T_Ext_RainGlass_*      2 x 2 pane atlas: beads, merging rivulets, edge condensation, dirt, one cracked pane (E = refracted sky in the drops); _M = drip mask
 T_Ext_LeafWet_*        one ovate leaf (u across, v base to tip), veins, water film
+T_Ext_GlassMarks_*     4 x 4 decal atlas on the room side of the panes: finger prints, hand drags, wipe arcs, scratches, lime drips, cobweb
+T_Ext_NightSkyFlash_E  the same clouds lit from inside by a distant bolt
 T_Ext_RidgeMist_E      mist colour against height for far / mid / near ridge (columns; the fourth repeats the third)"""
 import glob
 import sys
@@ -17,8 +19,11 @@ def rd(p):
     im = bpy.data.images.load(p); w, h = im.size; a = np.empty(w * h * 4, "f4"); im.pixels.foreach_get(a); return a.reshape(h, w, 4)[::-1, :, :3].copy()
 
 
-def sky():
-    src = rd(glob.glob(os.path.join(ROOT, "SourceArt/ThirdParty/polyhaven/kloppenheim_07_puresky/*4k.hdr"))[0]); h, w = src.shape[:2]; W, H = 4096, 2048
+FLASH_YAW, FLASH_EL = -25., 17.       # bolt position seen from the corridor middle
+
+
+def sky(flash=False):
+    src = rd(glob.glob(os.path.join(ROOT, "SourceArt/ThirdParty/polyhaven/kloppenheim_07_puresky/*4k.hdr"))[0]); h, w = src.shape[:2]; W, H = (2048, 1024) if flash else (4096, 2048)
     v, u = np.mgrid[0:H, 0:W].astype("f4"); yaw = u / W * 180 - 180; el = EL1 - v / H * (EL1 - EL0); myaw = MOON_U * 180 - 180
     # brightest cloud gap of the photograph (u .60, elevation 36) goes behind the moon; the horizon glow of the source is skipped
     su = (.604 + (yaw - myaw) / 360 * 1.0) % 1.0 * w; se = np.interp(el, [-8, 0, MOON_EL, 52, 82], [17, 23, 35.5, 70, 86]); sv = (90 - se) / 180 * h
@@ -26,6 +31,8 @@ def sky():
     dx = (yaw - myaw) * np.cos(np.radians(el)); d = np.hypot(dx, el - MOON_EL)
     glow = .80 * np.exp(-(d / 2.2) ** 1.1) + .105 * np.exp(-(d / 12) ** 1.2) + .060 * np.exp(-(d / 45) ** 2) + .036; hz = .85 + .35 * np.exp(-np.clip(el, 0, 99) / 9); I = glow * (.25 + .75 * det) * hz
     t = np.clip(I / .20, 0, 1)[..., None]; col = I[..., None] * lerp(np.array([.12, .27, .66], "f4"), np.array([.42, .68, 1.0], "f4"), t ** .8)
+    if flash:                                                   # light source inside the clouds behind the bolt; detail stays visible, no flat white
+        f = np.hypot((yaw - FLASH_YAW) * np.cos(np.radians(el)), (el - FLASH_EL - 6) * 1.25); I = (.62 * np.exp(-(f / 9) ** 1.2) + .30 * np.exp(-(f / 26) ** 1.3) + .10 * np.exp(-(f / 80) ** 2) + .015) * (.10 + 1.9 * blur((L / lo) ** 1.1 / (1.2 + (L / lo) ** 1.1), 1.2)); t = np.clip(I / .6, 0, 1)[..., None]; col = I[..., None] * lerp(np.array([.42, .50, .95], "f4"), np.array([.86, .90, 1.], "f4"), t); x = np.clip(col / 1.5, 0, 1); save("T_Ext_NightSkyFlash", e=np.where(x < .0031308, x * 12.92, 1.055 * np.clip(x, 1e-6, 1) ** (1 / 2.4) - .055)); return
     # moon: 1.56 degrees (about 42 px in the REF1 framing) like the reference, maria, soft limb, thin cloud veil
     R = .78; r = d / R; mx, my = dx / R, (el - MOON_EL) / R; n = fbm(1024, 5, 2.6, 2, 60); mar = ndi.map_coordinates(ss(.46, .66, n), [(my * .27 + .42) * 1023, (mx * .27 + .55) * 1023], order=1, mode="wrap"); fine = ndi.map_coordinates(fbm(1024, 6, 1.6, 6), [(my * .4 + .5) * 1023, (mx * .4 + .5) * 1023], order=1, mode="wrap")
     disc = ss(1.03, .97, r) * (.80 + .20 * np.sqrt(np.clip(1 - r * r, 0, 1))) * (1 - .34 * mar) * (.90 + .2 * fine); veil = 1.0
@@ -107,6 +114,61 @@ def drip():
     R = rain_layer(1024, .9, 42); k = ndi.gaussian_filter(R["trk"], .8, mode="wrap"); k = k / max(k.max(), 1e-6); mk = np.stack([R["nx"] * R["trk"] * .5 + .5, R["ny"] * R["trk"] * .5 + .5, k, R["ph"]], -1); Image.fromarray((np.clip(mk, 0, 1) * 255).astype("u1")).save(os.path.join(TEX, "T_Ext_RainGlass_M.png"), compress_level=9)
 
 
+def marks(C=512):
+    """BC + alpha, N, ORM, E. Cells (left to right, top to bottom): 0-3 finger tips 10 cm, 4-5 hand drag 22 cm, 6-7 wipe arc 45 cm, 8-11 scratches 18 cm, 12-13 lime drips 25 cm, 14 cobweb 20 cm, 15 dead insect specks 15 cm."""
+    from PIL import ImageDraw
+    Y, X = np.mgrid[0:C, 0:C].astype("f4"); A = np.zeros((4 * C, 4 * C), "f4"); Ht = np.zeros_like(A); G = np.zeros_like(A)
+
+    def finger(r, cx, cy, a, sc=1.):
+        """One print: whorl ridges 0.5 mm apart (2.6 px), patchy contact."""
+        ca, sa = np.cos(a), np.sin(a); x, y = (X - cx) * ca + (Y - cy) * sa, -(X - cx) * sa + (Y - cy) * ca; w = 40 * sc; h = 54 * sc; d = (x / w) ** 2 + (y / h) ** 2; n = fbm(C, int(r.integers(9999)), 2.2, 3, 40); ph = np.hypot(x * 1.25 + 9 * (n - .5) * 6, (y - 12) * .8 + 14 * (n - .5) * 5); rid = .5 + .5 * np.sin(ph / 2.75 * 2 * np.pi / 2.1); patch = ss(.28, .62, fbm(C, int(r.integers(9999)), 1.8, 4, 60)); return ss(1., .72, d) * patch * (.30 + .70 * rid)
+
+    def strokes(r, items, width):
+        im = Image.new("L", (C * 2, C * 2), 0); dr = ImageDraw.Draw(im)
+        for pts, w, v in items:
+            dr.line([tuple(p * 2) for p in pts], fill=int(v * 255), width=max(1, int(w * 2)))
+        return np.asarray(im.resize((C, C), Image.LANCZOS), "f4") / 255
+    for c in range(16):
+        r = np.random.default_rng(4200 + c); edge = ss(0, .10, np.minimum.reduce([X, C - 1 - X, Y, C - 1 - Y]) / C); g = 0 * X; h = 0 * X
+        if c < 4:
+            a = np.maximum.reduce([finger(r, C * (.24 + .19 * i + r.normal(0, .012)), C * (.50 - .15 * np.sin(i * 1.05 + .3) + r.normal(0, .02)), r.normal(0, .15) + (i - 1.5) * .12, r.uniform(.85, 1.05)) * r.uniform(.5, 1.) for i in range(4 - c % 2)]) * .55
+            if c > 1:                                           # slipped finger: short smear below the print
+                sm = ndi.gaussian_filter1d(a, 26, axis=0, mode="constant"); a = np.maximum(a * .8, np.roll(sm, 34, 0) * .9)
+        elif c < 6:                                             # four fingers dragged down, palm above
+            a = 0 * X; st = fbm(C, 700 + c, 1.5, 6, ay=.02)
+            for i in range(4):
+                cx = C * (.26 + .16 * i) + 16 * np.sin(Y / C * 2.2 + i) * (1 if c == 4 else -1); y0 = C * (.20 + .05 * abs(i - 1.4)); L = C * r.uniform(.45, .65); yt = y0 + 26 * (1 - np.sqrt(np.clip(1 - ((X - cx) / 21) ** 2, 0, 1))); a = np.maximum(a, np.exp(-((X - cx) / 16) ** 4) * ss(0, 9, Y - yt) * ss(y0 + L, y0 + L * .30, Y + 60 * (st - .5)) * (.10 + 1.0 * ss(.2, .8, st)))
+            a = a * .5
+        elif c < 8:                                             # cloth wipe: thin concentric arcs
+            cx, cy = (C * .1, C * 1.05) if c == 6 else (C * .95, C * 1.1); R = np.hypot(X - cx, Y - cy) + 5 * fbm(C, 720 + c, 2.4, 2, 12); ln = np.interp(R, np.arange(C * 2), ndi.gaussian_filter1d(r.random(C * 2), .8)); ln = ss(.52, .80, ln); a = ln * ss(C * .35, C * .55, R) * ss(C * 1.02, C * .80, R) * (.3 + .9 * fbm(C, 730 + c, 2, 3)) * .22
+        elif c < 12:                                            # light scratches, a main direction and some strays
+            m = r.uniform(0, 3.14); it = []
+            for i in range(26):
+                t = m + r.normal(0, .16) if i < 20 else r.uniform(0, 3.14); p = r.uniform(.1, .9, 2) * C; L = r.exponential(70) + 25; k = r.normal(0, .0012); s_ = np.linspace(-L / 2, L / 2, 14); it.append((np.stack([p[0] + np.cos(t + k * s_) * s_, p[1] + np.sin(t + k * s_) * s_], -1), .5 if i % 5 else 1., r.uniform(.25, .9)))
+            a = strokes(r, it, 1) * (.35 + .8 * fbm(C, 740 + c, 1.6, 4)); h = -a * 1.6; g = a * .8; a = a * .75
+        elif c < 14:                                            # lime left by drips that dried
+            a = 0 * X
+            for i in range(9):
+                cx = r.uniform(.12, .88) * C + 5 * np.sin(Y / 60 + i); w = r.uniform(2.5, 7); y1 = r.uniform(.45, .95) * C; q = np.abs(X - cx) / w; ring = np.exp(-((q - 1) / .28) ** 2) + .25 * (q < 1); a = np.maximum(a, ring * ss(0, 60, Y) * ss(y1, y1 - 14, Y) * r.uniform(.4, 1))
+            a = a * (.3 + .8 * fbm(C, 760 + c, 1.7, 5)) * .5
+        elif c == 14:                                           # cobweb in the upper left corner
+            it = []; rays = np.linspace(.02, 1.55, 9) + r.normal(0, .03, 9); E_ = [r.uniform(.62, .95) * C for _ in rays]
+            it += [(np.array([[2, 2], [2 + np.cos(t) * L, 2 + np.sin(t) * L]]), .6, .75) for t, L in zip(rays, E_)]
+            for k in range(13):
+                f = .10 + k * .068 + r.normal(0, .008)
+                for t0, L0, t1, L1 in zip(rays, E_, rays[1:], E_[1:]):
+                    if r.random() < .88:
+                        q = np.linspace(0, 1, 6)[:, None]; p0, p1 = [np.array([np.cos(t), np.sin(t)]) * L * f for t, L in ((t0, L0), (t1, L1))]; it.append((p0 + (p1 - p0) * q * 1. - (p0 + p1) * .5 * .10 * 4 * q * (1 - q), .45, .55))
+            a = strokes(r, it, 1) * (.5 + .7 * fbm(C, 780, 1.5, 6)); g = a * .5; edge = ss(0, .06, np.minimum(C - 1 - X, C - 1 - Y) / C); a = a * .9
+        else:
+            a = 0 * X
+            for i in range(34):
+                cx, cy = r.normal(.5, .18, 2) * C; a = np.maximum(a, np.exp(-(((X - cx) / r.uniform(1.5, 4)) ** 2 + ((Y - cy) / r.uniform(1.5, 5)) ** 2)))
+            a = a * .7
+        s_ = np.s_[c // 4 * C:(c // 4 + 1) * C, c % 4 * C:(c % 4 + 1) * C]; A[s_] = np.clip(a, 0, 1) * edge; Ht[s_] = h * edge; G[s_] = np.maximum(g, a * .35) * edge
+    dark = np.zeros_like(A); dark[3 * C:, 3 * C:] = 1; bc = np.where(dark[..., None] > 0, np.array([.05, .04, .03], "f4"), np.array([.46, .49, .50], "f4")); save("T_Ext_GlassMarks", bc=bc, n=normal(Ht, 1.), orm=(np.ones_like(A), .32 + .4 * A, np.zeros_like(A)), alpha=A, e=(G * (1 - dark))[..., None] ** .4545 * np.array([.72, .86, 1.], "f4"))
+
+
 def leaf(S=512):
     y, x = np.mgrid[0:S, 0:S].astype("f4") / (S - 1); u = (x - .5) * 2; v = 1 - y; mid = np.exp(-(np.abs(u) / .022) ** 1.5); side = np.zeros_like(u)
     for k in range(9):
@@ -136,6 +198,6 @@ def mist():
 
 
 if __name__ == "__main__":
-    J = dict(sky=sky, glass=glass, drip=drip, leaf=leaf, sill=sill, mist=mist); a = sys.argv[1:] or list(J); import time
+    J = dict(sky=sky, glass=glass, drip=drip, leaf=leaf, marks=marks, flash=lambda: sky(True), sill=sill, mist=mist); a = sys.argv[1:] or list(J); import time
     for k in a:
         t = time.time(); J[k](); print(k, "%.0fs" % (time.time() - t), flush=True)

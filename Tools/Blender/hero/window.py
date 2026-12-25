@@ -7,7 +7,7 @@ from heroprop import _aim
 ST, SI = "MI_Hero_WindowSteel", "MI_Hero_Sill"
 X0, X1, ZB, ZT, GY = .50, 3.10, .95, 2.86, .20
 COLS, ROWS = (X0, X0 + .62, X0 + 1.30, X0 + 1.98, X1), (ZB, 1.52, 2.20, ZT)
-PAINT, PUTTY, BRASS, PIN = 1, 2, 3, 4
+PAINT, PUTTY, BRASS, PIN, SILIC = 1, 2, 3, 4, 5
 
 
 def bar(h, p, q, w, front, back=.2225, step=.010, lip=.010):
@@ -30,7 +30,7 @@ def steel(h):
     y = GY
     # outer frame, sill rail with a drip upstand, head
     for x in (X0 + o / 2, X1 - o / 2):
-        bar(h, (x, y, ZB), (x, y, ZT), o, .160)
+        bar(h, (x, y, ZB + .0012), (x, y, ZT - .0012), o, .160)
     bar(h, (X0 + o * .7, y, ZT - o / 2), (X1 - o * .7, y, ZT - o / 2), o, .163)
     bar(h, (X0 + o * .7, y, ZB + .034), (X1 - o * .7, y, ZB + .034), .068, .157)
     h.box((X1 - X0 - .06, .030, .010), ((X0 + X1) / 2, .150, ZB + .005), bevel=.002, cuts=.2)
@@ -51,6 +51,25 @@ def steel(h):
     for x in (COLS[1], COLS[3]):
         for z in ROWS[1:3]:
             h.screw((x, .1595 if z == ROWS[2] else .1640, z), (0, -1, 0), .0045, .0022, "dome", 12)
+    # frame fixings into the reveal: countersunk screws in the outer bars, one missing (empty hole)
+    for x, d in ((X0 + .012, 1), (X1 - .012, -1)):
+        for i in range(5):
+            z = ZB + .16 + i * (ZT - ZB - .32) / 4
+            if (i, d) == (3, 1):
+                h.lathe([(.0052, .0004), (.0030, -.0002), (0, -.0010)][::-1], align((x, .1598, z), (0, -1, 0)), 14)
+                continue
+            h.lathe([(.0066, 0), (.0062, .0009), (.0052, .0012)], align((x, .1600, z), (0, -1, 0)), 16)
+            h.screw((x, .1594, z), (0, -1, 0), .0052, .0016, "slot", 14)
+    for i in range(6):
+        h.screw((X0 + .22 + i * (X1 - X0 - .44) / 5, .1624, ZT - .012), (0, -1, 0), .0052, .0018, "slot", 14)
+    # perished sealant between frame and plaster: lumpy, torn, missing in places
+    h.use(kind=SILIC, scale=.8)
+    for e, (p, q, up) in enumerate((((X0, ZB + .012), (X0, ZT), (1, 0, 0)), ((X1, ZT), (X1, ZB + .012), (-1, 0, 0)), ((X0, ZT), (X1, ZT), (0, 0, -1)))):
+        P_, Q_ = Vector((p[0], .1605, p[1])), Vector((q[0], .1605, q[1]))
+        L_ = (Q_ - P_).length
+        n = round(L_ / .012)
+        g = lambda t, e=e, L_=L_: max(.05, 1 + .45 * mnoise.noise(Vector((t * L_ * 34, e * 9, 0))) + .3 * mnoise.noise(Vector((t * L_ * 90, e, 4))) - 1.2 * smooth((mnoise.noise(Vector((t * L_ * 4.5, e * 5, 7))) - .30) / .05))
+        h.sweep([(-.001, -.002), (.0085, -.001), (.0076, .0026), (.0046, .0058), (.0010, .0078), (-.001, .0080)], [P_.lerp(Q_, k / n) for k in range(n + 1)], up=up, sfun=g, caps=True, maxlen=.7)
     # putty fillets round every light, cracked and partly gone
     h.use(kind=PUTTY, scale=.8)
     hw = {0: o, 1: .023, 2: .047, 3: .023, 4: o}
@@ -119,6 +138,10 @@ def steel_tex(cs):
     c.lay(p * (1 - ht.ss(e, .0002, .0009)), ht.srgb("#1a1612"), .9, 0, -.4)
     c.h += p * (n - .5) * .5
     c.lay(p * ht.ss(c.noise(20, "pm", 4), .52, .7) * .8, ht.srgb("#23221b"), .7)      # mould
+    q = (c.kind == SILIC).astype("f4")
+    c.lay(q, ht.srgb("#7d7767")[None] * (.55 + .5 * n1 + .2 * n2)[:, None], .55 + .2 * n2, 0)
+    c.lay(q * ht.ss(c.noise(26, "sm", 4) + wet * .2, .48, .66) * .85, ht.srgb("#1e1f18"), .75)           # black mould
+    c.h += q * (c.noise(300, "sl", 3) - .5) * .5
     b = (c.kind == BRASS).astype("f4")
     c.lay(b, ht.srgb("#7d6a45")[None] * (.5 + .7 * n1[:, None]), .36 + .3 * n2, .9)
     ht.rust(c, b * ht.ss(n1 + (1 - c.ao) * .4, .58, .75), "wb", dh=.04)

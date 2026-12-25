@@ -127,7 +127,7 @@ def main():
     refs, only = references(a.refs), {int(x) for x in re.findall(r"\d+", a.only)}
     res = []
     for shot in sorted(a.shots.glob("*.png")) if a.shots.is_dir() else []:
-        m = re.search(r"REF(\d+)(?!\d)", shot.stem)
+        m = re.search(r"REF(\d+)$", shot.stem)
         if not m or (only and int(m[1]) not in only):
             continue
         if int(m[1]) not in refs:

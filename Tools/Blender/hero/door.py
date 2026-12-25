@@ -12,7 +12,7 @@ TILE = .6                                               # wired glass texture, m
 HINGES = (.26, 1.05, 1.84)
 PX, PZ, PW, PH_ = .665, 1.655, .225, .140             # number plate
 A, B, HW, GL, FM = "MI_Hero_Door207A", "MI_Hero_Door207B", "MI_Hero_DoorHardware", "MI_Hero_GlassWired", "MI_Hero_DoorFrame"
-PAINT, STEEL, ENAMEL, DARK, BEAD, KICK, EDGE, BLANK = range(1, 9)
+PAINT, STEEL, ENAMEL, DARK, BEAD, KICK, EDGE, BLANK, WIRE = range(1, 10)
 
 
 def rrect(w, h, r, n=6):
@@ -37,8 +37,8 @@ def side(s):
 
 def leaf(h):
     sg = lambda s: -1 if s else 1                       # local x sign on that face
-    # ---- skin: two pressed trays; each face with rolled rim is one part, slot per face
-    r = .0032
+    # ---- solid wooden leaf: each face with its eased edge is one part, slot per face; faces swell a little (damp)
+    r = .0030
     for s in (0, 1):
         h.use(kind=PAINT, slot=B if s else A, scale=1.0)
         F = side(s)
@@ -75,7 +75,7 @@ def leaf(h):
         C = [ch] * len(FC)
         # rolled rim to half the thickness, seam in the middle of the edge
         rim = [((gx[i], gz[0]), (0, -1)) for i in range(nx)] + [((gx[-1], z), (1, 0)) for z in gz] + [((x, gz[-1]), (0, 1)) for x in gx[::-1]] + [((gx[0], z), (-1, 0)) for z in gz[::-1]]
-        arc = [(r * math.sin(a), r * math.cos(a) - r) for a in [math.pi / 2 * i / 4 for i in range(5)]] + [(r, -LT * .32), (r, -LT / 2 + .0008), (r - .0009, -LT / 2 + .0001)]
+        arc = [(r * math.sin(a), r * math.cos(a) - r) for a in [math.pi / 2 * i / 4 for i in range(5)]] + [(r, -LT * .32), (r, -LT / 2)]
         n = len(rim)
         base = len(verts)
         dl = [0]
@@ -153,7 +153,7 @@ def leaf(h):
         hx0, hx1 = (SX0, SX1) if not s else (-SX1, -SX0)
         c = [Vector((hx0, SZ0, -.0185)), Vector((hx1, SZ0, -.0185)), Vector((hx1, SZ1, -.0185)), Vector((hx0, SZ1, -.0185))]
         h.add(c, [(0, 1, 2, 3)], [[(v.x, v.y) for v in c]], [h.chart()], F)
-    h.use(kind=STEEL, slot=HW, scale=.25)
+    h.use(kind=WIRE, slot=HW, scale=.25)
     a, b = .0125, .0125 * 24 / 14                                 # diamond half pitch
     cxm, w, zc0 = (SX0 + SX1) / 2, SX1 - SX0, SZ0
     dirs = Vector((a, 0, b)).normalized()
@@ -285,21 +285,93 @@ def door_paint(c, k, seed, X, dists, edge=1.0, chips=1.0):
     return v, lv
 
 
+BARE, OLD_CREAM = "#6b553f", "#8a8a74"
+
+
+def wood_paint(c, k, seed, X, up=None):
+    """Oil paint on a veneered wooden leaf: vertical grain telegraphs through the coats, hairline checks follow the fibres, chips are long and
+    end in grey bare wood. No rust here: that belongs to the metal parts only."""
+    P = c.P.copy()
+    P[:, 0] += .020 * (c.noise(1.6, (seed, "wx"), 3, stretch=(1, 1, .45)) - .5) + .004 * (c.noise(9, (seed, "wy"), 2, stretch=(1, 1, .25)) - .5)
+    knot = np.zeros(len(X), "f4")
+    for x, z, q in ((.52, .74, .016), (.86, 1.86, .012), (.24, 1.12, .010), (.60, 1.36, .008)):                  # grain flows round a few knots
+        x = LW - x if seed == "b" else x
+        dx, dz = X - x, (c.z - z) * .33
+        d = np.hypot(dx, dz)
+        P[:, 0] -= np.sign(dx) * .030 * np.exp(-(d / (q * 3.2)) ** 2) * (np.sign(c.x[0]) or 1)
+        knot = np.maximum(knot, 1 - ht.ss(np.hypot(dx, (c.z - z) * .8), q * .5, q * .8))
+    ring = c.noise(34, (seed, "ring"), 4, stretch=(1, 1, .028), P=P)
+    pore = c.noise(330, (seed, "pore"), 3, stretch=(1, 1, .016), P=P)
+    fine = c.noise(1150, (seed, "fine"), 2, stretch=(1, 1, .02), P=P)
+    ring2 = ht.ss(np.abs((ring * 7) % 1 - .5) * 2, .1, .9)                                          # late wood lines
+    grain = ring2 * .42 + pore * .38 + fine * .20
+    n1, n2, n3 = c.noise(3.0, (seed, 1), 4), c.noise(46, (seed, 2), 5, stretch=(1, 1, .30)), c.noise(170, (seed, 3), 3)
+    # which places lost their paint: free edge, foot, round the handle and where trolleys hit; elsewhere only single long flakes
+    d_h = np.hypot((X - HX) / .075, (c.z - HZ + .02) / .16)
+    hot = np.maximum.reduce([np.exp(-np.maximum(LW - X, 0) / .014), .9 * np.exp(-np.maximum(c.z - .008, 0) / .06), .8 * np.exp(-d_h ** 2),
+                             .5 * np.exp(-((c.z - .36) / .06) ** 2) * ht.ss(c.noise(6, (seed, "tr"), 3), .5, .7), .7 * np.exp(-np.maximum(X, 0) / .010)])
+    top, old = ht.srgb(GREEN), ht.srgb(GREEN_OLD)
+    col = top[None] * (.80 + .40 * n1 + .10 * n3)[:, None]
+    c.lay(k, col, .36 + .16 * n1 + .08 * (n3 - .5), 0)
+    c.tint(k * ht.ss(1 - grain, .45, .80) * .55, (.74, .73, .68))                                   # paint sinks between the late wood
+    c.lay(k * ht.ss(grain, .62, .86) * ht.ss(c.noise(5, (seed, "gw"), 4), .40, .68) * .40, old * 1.15, .50)      # and is rubbed thin on it
+    rl = c.noise(620, (seed, "rl"), 2)
+    c.h += k * ((grain - .5) * .115 + (rl - .5) * .020 + (c.noise(260, (seed, "br"), 2, stretch=(1, 1, .05)) - .5) * .03)
+    # washed-down dirt in patches, broad fading
+    st = c.noise(150, (seed, "g1"), 4, stretch=(1, 1, .055)) * .55 + c.noise(52, (seed, "g2"), 4, stretch=(1, 1, .07)) * .45
+    c.tint(k * ht.ss(st, .52, .76) * (.06 + .42 * ht.ss(c.noise(4.5, (seed, "g3"), 4), .40, .66)), (.52, .50, .43))
+    c.tint(k * ht.ss(c.noise(11, (seed, "g4"), 5), .48, .72) * .34, (.70, .68, .60))
+    c.lay(k * ht.ss(1 - st, .58, .86) * ht.ss(n1, .45, .7) * .20, old * 1.35, .62)
+    # hairline checks along the fibres
+    ck = c.noise(70, (seed, "ck"), 3, stretch=(1, 1, .022), P=P, ridged=True)
+    on = ht.ss(c.noise(5, (seed, "co"), 4) + hot * .25, .50, .70)
+    e = ht.ss(ck, .955, .985) * on * k
+    c.lay(e * .85, ht.srgb("#241b13"), .8, 0, -.14)
+    c.lay(ht.ss(ck, .90, .955) * (1 - ht.ss(ck, .955, .975)) * on * k * .35, old * 1.2, .55, None, .04)
+    # chips: old cream undercoat, then bare wood
+    v = n2 * .60 + n3 * .16 + pore * .14 + n1 * .10 + np.clip(c.edge * 1.6, 0, .22) + .30 * hot - .155
+    a, b = ht.ss(v, .690, .702) * k, ht.ss(v, .722, .736) * k
+    c.tint(ht.ss(v, .62, .69) * k * .45, (.66, .60, .50))
+    c.lay(a, ht.srgb(OLD_CREAM) * (.65 + .5 * n3[:, None]), .60, 0, -.07)
+    wood = ht.srgb(BARE)[None] * (.40 + .75 * grain + .25 * n3)[:, None]
+    grey = ht.ss(c.noise(18, (seed, "gy"), 4), .35, .65)[:, None]
+    wood = wood * (1 - .55 * grey) + (wood.mean(1, keepdims=True) * np.array([1.05, 1.0, .92], "f4")) * .55 * grey
+    c.lay(b, wood, .82, 0, -.09)
+    c.h += b * (grain - .5) * .16
+    c.tint(b * ht.ss(-c.edge + .02, 0, .02) * ht.ss(1 - c.ao, .02, .3) * .5, (.6, .52, .44))
+    c.tint(knot * k * .45, (.62, .56, .46))
+    c.h += knot * k * .05
+    # damp foot: dark, swollen, fibres lifted
+    foot = ht.ss(c.z, .11, .0)
+    c.tint(k * foot * (.5 + .7 * n1) * .8, (.50, .43, .34))
+    c.h += k * foot * (pore - .4) * .30
+    s = c.scratches(900, (seed, "sc"), .02, .30, .0005)
+    c.lay(s * k * .5, old * 1.2, .5, None, -.03)
+    s = c.scratches(1500, (seed, "sk"), .02, .22, .0016, axis=0, dev=.22) * ht.ss(np.abs(c.z - .37), .20, .04)       # kicks and trolley rubber
+    c.tint(np.clip(s * 1.3, 0, 1) * k * ht.ss(n1, .35, .6), (.33, .32, .31))
+    c.wood, c.grain = wood, grain
+
+
 def leaf_tex(cs):
     a_u = lambda c: c.x
     for slot, s, tex in ((A, 0, "T_Hero_Door207A"), (B, 1, "T_Hero_Door207B")):
         c = cs[slot]
-        Kp = np.isin(c.kind, (PAINT, BEAD, KICK, BLANK)).astype("f4")
+        Kw, Kp = np.isin(c.kind, (PAINT, BEAD, BLANK)).astype("f4"), (c.kind == KICK).astype("f4")
         X = c.x
         lk = ht.ss(X, LW - .012, LW - .001) * (c.kind == PAINT)                        # free edge takes the knocks
         c.edge = np.clip(c.edge + lk * .035 + (c.kind == KICK) * .01, 0, 1)
         chips = 1.0
-        door_paint(c, Kp, "ab"[s], X, None, 1.0, chips)
+        wood_paint(c, Kw, "ab"[s], X)
+        keep = [x.copy() for x in (c.col, c.rough, c.metal, c.h)]
+        door_paint(c, Kp, "ab"[s], None, None, 1.0, chips * .8)
+        w_ = Kw > 0                                                                      # the steel recipe only touches the kick plate
+        for x, y in zip((c.col, c.rough, c.metal, c.h), keep):
+            x[w_] = y[w_]
         # free edge face: worn to the pale old coat, rust islands
         n = c.noise(38, ("fe", s), 5, stretch=(1, 1, .45))
         pale = lk * ht.ss(n, .30, .46)
-        c.lay(pale * .85, ht.srgb("#a3aa9a") * (.75 + .5 * c.noise(200, "fe2", 3)[:, None]), .55, 0, -.03)
-        ht.rust(c, lk * ht.ss(n * .8 + c.edge * .8, .60, .68), ("fer", s))
+        c.lay(pale * .85, ht.srgb("#98a08f") * (.75 + .5 * c.noise(200, "fe2", 3)[:, None]), .55, 0, -.03)
+        c.lay(lk * ht.ss(n * .8 + c.edge * .8 + c.grain * .1, .58, .64), c.wood * .9, .8, 0, -.08)      # wood of the lipping
         # wear and grease around the handle
         d = np.hypot((X - HX) / .10, (c.z - HZ + .02) / .19)
         face = (c.kind == PAINT) * (np.abs(c.N[:, 1]) > .6)
@@ -310,8 +382,7 @@ def leaf_tex(cs):
         w = ht.ss(np.exp(-(d / 1.0) ** 2) * .62 + n2 * .55, .86, .90) * face
         c.lay(w, ht.srgb(GREEN_OLD) * (.6 + .5 * n2[:, None]), .5, 0, -.06)
         w2 = ht.ss(np.exp(-(d / .9) ** 2) * .60 + n2 * .58, .94, .98) * face
-        c.lay(w2, ht.srgb("#5a4a3c"), .5, .3, -.04)
-        ht.rust(c, w2 * ht.ss(n2, .55, .75), ("hr", s), dh=.05)
+        c.lay(w2, c.wood * .62, .42, 0, -.05)                                            # greasy bare wood where rings hit
         # pushing hand at shoulder height, boot at the bottom
         c.tint(face * np.exp(-((X - .80) / .16) ** 2 - ((c.z - 1.28) / .16) ** 2) * c.noise(20, "pal", 4) * .55, (.55, .50, .42))
         s_ = c.scratches(1500, ("hs", s), .008, .09, .0004, dev=1.2) * np.exp(-(d / 1.7) ** 2) * face       # rings and keys round the handle
@@ -335,7 +406,7 @@ def leaf_tex(cs):
         ht.runs(c, face, src, ("rr", s), .16, (.50, .30, .15), .85)
         ht.runs(c, face, src * ht.ss(c.noise(30, "ls", 3), .5, .6), ("rl", s), .55, (.55, .42, .30), .6)
         near = src * face
-        ht.rust(c, near * ht.ss(c.noise(300, "nr", 3), .3, .6) * .8, "nr2", dh=.04)
+        c.tint(near * ht.ss(c.noise(300, "nr", 3), .3, .6) * .8, (.42, .27, .16))        # iron stain in the paint, not rust
         # number plate: cream enamel, stove-chipped rim, black figures
         k = (c.kind == ENAMEL).astype("f4")
         n1, n3 = c.noise(9, "e1", 4), c.noise(130, "e2", 4)
@@ -369,7 +440,13 @@ def hardware(c, seed="hw"):
     # satin, not mirror: decades of hands and steel wool
     c.lay(k * .55, ht.srgb("#a59d90")[None] * (.75 + .4 * n[:, None]), None, None)
     c.rough = np.where(k > 0, np.maximum(c.rough, .33 + .12 * n), c.rough)
-    c.lay(1 - k, ht.srgb("#0b0a09"), .8, 0)
+    m, m2 = c.noise(85, (seed, "hx"), 5), c.noise(420, (seed, "hy"), 3)
+    ox = m * .55 + m2 * .18 + (1 - c.ao) * .42 + (c.x < .05) * .10
+    c.tint(k * ht.ss(ox, .46, .66) * .6, (.60, .43, .29))
+    ht.rust(c, k * ht.ss(ox, .62, .70) * .9, (seed, "ho"), dh=.05)
+    w = (c.kind == WIRE).astype("f4")
+    c.lay(w, ht.srgb("#4a4238")[None] * (.6 + .6 * n[:, None]), .5, .6)
+    c.lay(1 - k - w, ht.srgb("#0b0a09"), .8, 0)
 
 
 def frame(h):
@@ -466,7 +543,11 @@ def handle(h):
             t = 2 * math.pi * i / N
             c, s = math.cos(t), math.sin(t)
             o.append((a * math.copysign(abs(c) ** e, c), b * math.copysign(abs(s) ** e, s)))
-        return o
+        o = [(a * math.copysign(abs(math.cos(t)) ** e, math.cos(t)), b * math.copysign(abs(math.sin(t)) ** e, math.sin(t))) for t in [2 * math.pi * i / 720 for i in range(720)]]
+        L = [0]
+        for p, q in zip(o, o[1:] + o[:1]):
+            L.append(L[-1] + math.dist(p, q))                                            # even spacing, so the texture does not stretch
+        return [o[min(range(720), key=lambda k: abs(L[k] - L[-1] * i / N))] for i in range(N)]
     for y, s in ((0, 1), (LT, -1)):
         path = fillet([(0, y + s * .004, 0), (0, y - s * .046, 0), (-.060, y - s * .049, .0005), (-.128, y - s * .046, -.0035)], [.016, .12], 8)
         tot = sum((b - a).length for a, b in zip(path, path[1:]))
@@ -513,12 +594,17 @@ def glass_tex():
     for q in (1, -1):                                                  # in step with the mesh seen from the corridor face (u = -x)
         p = (-x - SX0 - q * 14 / 24 * (Z + 1.2 - SZ0)) / .025
         wire *= ht.ss(np.abs(p - np.round(p)) * .025, .0005, .0015)
-    dz = np.abs((Z + 1.2) - 1.73)
+    dz = np.abs((Z + 1.2) - 1.51)
     dz = np.minimum(dz, TILE - dz)
-    spot_ = .16 + .84 * np.exp(-(dz / .115) ** 2)                      # hot spot where the lamp sits
+    spot_ = .36 + .64 * np.exp(-(dz / .15) ** 2)                      # hot spot where the lamp sits
     fac = tc.ss(cv * .55 + rel * .45, .25, .90) ** 1.6
-    glow = (.05 + .95 * fac) * wire * (1 - .75 * dirt) * (.55 + .45 * tc.ss(d1, .35, .7)) * spot_
-    tc.save_e("T_Hero_GlassWired", np.clip(glow, 0, 1)[..., None] * tc.lerp(np.array([1.0, .50, .17]), np.array([1.0, .68, .34]), spot_ * fac))
+    fac = tc.blur(fac, 2.2)                                            # soft lens edges instead of hard shards
+    glow = (.25 + .75 * fac) * wire * (1 - .55 * dirt) * (.55 + .45 * tc.ss(d1, .35, .7)) * spot_
+    k_ = 1.0
+    for _ in range(60):                                                # soft shoulder: mean .52 of full scale, about 12 nits over the pane, without clipping
+        k_ *= (.52 / float((1 - np.exp(-k_ * glow)).mean())) ** 1.2
+    glow = 1 - np.exp(-k_ * glow)
+    tc.save_e("T_Hero_GlassWired", np.clip(glow, 0, 1)[..., None] * tc.lerp(np.array([1.0, .47, .13]), np.array([1.0, .62, .25]), spot_ * fac))
     tc.save_n("T_Hero_GlassWired", ham, n / TILE, 1.5)
     tc.save_orm("T_Hero_GlassWired", np.ones(S, "f4"), .10 + .45 * dirt, 0.0)
 
@@ -526,7 +612,7 @@ def glass_tex():
 GLASS = dict(surf("T_Hero_GlassWired", "Glass", "M_Glass"), scalars={"Tiling": 1 / TILE, "Opacity": .10, "GlassTint": .9, "NormalStrength": 1, "RoughnessScale": 1})
 LIT = json.loads(json.dumps(GLASS))                                    # 207: the lit ward behind the pane, goes out with its circuit
 LIT["textures"]["E"] = "T_Hero_GlassWired_E"
-LIT["scalars"]["EmissiveStrength"] = 8
+LIT["scalars"]["EmissiveStrength"] = 38
 LIT["circuit"] = "Ward"
 
 

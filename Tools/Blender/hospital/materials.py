@@ -31,9 +31,15 @@ SRC = "Poly Haven CC0 scans peeling_painted_wall, worn_plaster_wall, rough_plast
 for w in ("", "B", "C", "D"):
     m("Hos_Wall" + w, "Hos_Wall" + w, surface="Concrete", DetailTiling=14, DetailStrength=.45, source=SRC)
 m("Hos_Reveal", "Hos_WallC", surface="Concrete", tint=(.40, .42, .41), DetailTiling=14, DetailStrength=.45, source=SRC)
-m("Hos_Terrazzo", "Hos_Terrazzo", surface="Tile", Tiling=.5, Wetness=1, WetRoughness=.04, DryPatches=.80, PuddleAmount=.50, RoughnessScale=.75, WetDarkening=.55, MacroStrength=.3, MacroScale=1.7, tint=(.84, .90, 1.0), source="procedural aggregate, micro relief and roughness detail from Poly Haven terrazzo_tiles (CC0)")
-m("Decal_PuddleA", "Decal_PuddleA", "M_Decal", "Tile")
-m("Decal_PuddleB", "Decal_PuddleB", "M_Decal", "Tile")
+m("Hos_Terrazzo", "Hos_Terrazzo", surface="Tile", Tiling=.5, Wetness=1, WetRoughness=.04, DryPatches=.62, PuddleAmount=.50, RoughnessScale=.75, WetDarkening=.55, MacroStrength=.3, MacroScale=1.7, tint=(.84, .90, 1.0), source="procedural aggregate, micro relief and roughness detail from Poly Haven terrazzo_tiles (CC0)")
+m("Decal_PuddleA", "Decal_PuddleA", "M_Decal", "Tile", NormalStrength=1.8)
+m("Decal_PuddleB", "Decal_PuddleB", "M_Decal", "Tile", NormalStrength=1.8)
+m("Hos_Cove", "Hos_Ceiling", surface="Concrete", Tiling=.25, tint=(.92, .92, .88), DetailTiling=40, DetailStrength=.4)
+m("Hos_FlakeFront", "Hos_WallB", surface="Concrete", tint=(1, 1, 1))
+m("Prop_CableGrey", None, surface="Rubber", tint=(.10, .098, .088), Roughness=.62)
+m("Prop_Bakelite", None, surface="Plastic", tint=(.17, .115, .070), Roughness=.34)
+for d in ("FloorWearA", "FloorWearB", "Footprints", "WheelTracks", "LeakA", "PosterRemains", "ScrewHoles", "Scuffs", "HandGrime"):
+    m("Decal_" + d, "Decal_" + d, "M_Decal", "Concrete")
 m("Hos_Ceiling", "Hos_Ceiling", surface="Concrete", Tiling=.25, MacroStrength=.35, MacroScale=3.4, source="stains and layers procedural, detail from Poly Haven worn_plaster_wall, rough_plaster_broken, dirty_concrete (CC0)")
 m("Hos_Concrete", "Hos_Concrete", surface="Concrete", Tiling=.5)
 m("Hos_Tile", "Hos_Tile", surface="Tile", Tiling=.6667)

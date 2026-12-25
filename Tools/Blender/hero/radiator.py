@@ -69,8 +69,10 @@ def section(h, x, first, last):
                 F.append(f if s > 0 else f[::-1])
                 U.append(u if s > 0 else [(-a, b) for a, b in u[::-1]])
                 C.append(cr[q])
-        h.use(scale=.55 if inner else 1.1)
+        h.use(scale=.8 if inner else 1.1)                  # faces between two sections: three variants share texels
+        h.dup(("in", s, round(x / PITCH + 20) % 3) if inner else None)
         cf = h.chart()
+        h.dup(None)
         for k in range(3, len(ins) - 1):
             for i in range(m):
                 j = (i + 1) % m
@@ -218,13 +220,29 @@ def build(h):
             h.lathe([(.0060, 0), (.0100, .0010), (.0170, .0060), (.0180, .0085)], align((x, .1310, z), (0, 1, 0)), 20)
 
 
+    # ---- wall brackets: forged arm under the nipples, wall plate with two coach bolts; hooked tie rod at the top
+    for x in (x0 + PITCH * 3, x0 + PITCH * 11):
+        h.use(kind=RUSTY)
+        z = zb - .0315
+        arm = [(.1335, z - .034), (.1335, z - .004), (.060, z - .001), (.040, z), (-.022, z), (-.026, z + .016), (-.033, z + .017), (-.034, z - .006), (-.026, z - .013), (.040, z - .014)]
+        h.poly([(-y, q) for y, q in arm][::1], .0100, Matrix(((0, 0, 1, x - .005), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))), bevel=.0015)
+        h.box((.036, .0060, .118), (x, .1362, z - .012), bevel=.0014)
+        for s in (-1, 1):
+            h.lathe([(0, .0002), (.0105, .0002), (.0112, .0010), (.0105, .0018), (0, .0018)], align((x, .1332, z - .012 + s * .044), (0, -1, 0)), 18)
+            h.screw((x, .1314, z - .012 + s * .044), (0, -1, 0), .0068, .0052, "hex")
+        zz = zt + .036
+        h.tube([(x, .137, zz), (x, .030, zz), (x, .012, zz - .006), (x, .004, zz - .020)], .0042, rad=.012, seg=12, endround=.002)
+        h.lathe([(.0042, 0), (.0150, .0006), (.0160, .0030), (.0110, .0050), (.0042, .0055)], align((x, .1390, zz), (0, -1, 0)), 20)
+        h.screw((x, .1335, zz), (0, -1, 0), .0078, .0060, "hex")
+
+
 def paint(cs):
     c = cs[SL]
     K = lambda *k: np.isin(c.kind, k).astype("f4")
     k = K(IRON, PIPE)
     low = ht.ss(c.z, .24, .08)
     c.edge = np.clip(c.edge + .02 * low, 0, 1)
-    v, lv, halo = ht.painted(c, k, "rad", "#8b877b", "#67675c", "#4a2d21", 1.0, .8, .36, 1.2, chip_f=44, orange=1.8, bias=-.12)
+    v, lv, halo = ht.painted(c, k, "rad", "#8f8876", "#686859", "#4a2d21", 1.0, .8, .43, 1.2, chip_f=44, orange=1.8, bias=-.12)
     # cast skin under the paint, thick sagging coats
     c.h += K(IRON) * (c.noise(420, "cast", 3) - .5) * .11
     sag = c.noise(60, "sag", 4, stretch=(1, 1, .25))
@@ -241,16 +259,33 @@ def paint(cs):
     c.lay(nk, ht.srgb("#2a1c14"), .75, 0, -.10)
     c.lay(nk * (cr > .9), ht.RUST_M, .82)
     gr = c.noise(70, "gr", 4, stretch=(1, 1, .06))
-    c.tint(k * ht.ss(gr, .48, .74) * .70, (.58, .54, .46))
+    c.tint(k * ht.ss(gr, .48, .74) * .75, (.56, .49, .38))
     c.h -= m * .10
     ht.rust(c, m, "rf", dh=.10)
+    # heat: the paint yellowed and browned towards the top and the inlet, crazed where it was hottest
+    q1, q2 = c.noise(7, "ht1", 4), c.noise(60, "ht2", 4)
+    heat = np.clip(ht.ss(c.z, .30, .84) * .75 + ht.ss(c.x, .10, -.44) * .45, 0, 1.1) * k
+    c.tint(heat * ht.ss(q1 * .7 + q2 * .3, .30, .66) * .62, (.86, .70, .47))
+    e, cv, _ = c.cells(.0062, "crz", .8, sel=heat > .5)
+    z_ = ht.ss(heat, .55, .95) * ht.ss(q1 * .6 + q2 * .4, .50, .66)
+    c.tint((1 - ht.ss(e, .00012, .00045)) * z_ * .75, (.40, .32, .24))
+    c.h -= (1 - ht.ss(e, .00012, .00050)) * z_ * .10
+    # remains of paint: whole flakes gone down to an older coat and dull oxidised iron, mostly low and on the noses
+    pl = c.noise(17, "pl1", 5, stretch=(1, 1, .6)) * .60 + c.noise(120, "pl2", 4) * .28 + low * .10 + rim * .06
+    a_, b_ = ht.ss(pl, .640, .650) * k, ht.ss(pl, .672, .684) * k
+    c.lay(a_, ht.srgb("#5c5f51")[None] * (.7 + .5 * q2[:, None]), .58, 0, -.10)
+    c.lay(b_, ht.srgb("#3b2c22")[None] * (.55 + .8 * q2[:, None]), .66, .25, -.12)
+    ht.rust(c, b_ * ht.ss(q2, .48, .66) * .85, "plr", dh=.08)
+    # gloss: hands polish the noses at hip height, the rest is chalky
+    c.lay(k * (1 - b_) * ht.ss(c.noise(9, "gl", 4) + rim * .25 * ht.ss(c.z, .55, .75), .55, .80) * .7, rough=.27)
+    c.lay(k * ht.ss(c.noise(12, "chk", 4), .52, .72) * .5, rough=.66)
     # water: brown weeps out of joints and from the unions
     src = ht.ss(1 - c.ao, .35, .75) * ht.ss(c.noise(38, "ws", 3), .52, .66) * ht.ss(c.z, .55, .66) + m * .9
-    ht.runs(c, k, np.clip(src, 0, 1), "rw", .11, (.47, .28, .15), .55)
+    ht.runs(c, k, np.clip(src, 0, 1), "rw", .11, (.47, .28, .15), .75)
     ht.rust(c, k * ht.ss(low * .55 + c.noise(45, "lr", 4) * .6, .80, .92), "lr", dh=.2)
-    c.tint(k * ht.ss(1 - c.aol, .22, .80) * .85, (.32, .28, .23))
+    c.tint(k * ht.ss(1 - c.aol, .22, .80) * .85, (.30, .25, .19))
     dt = ht.ss(c.up, .45, .95) * K(IRON, PIPE) * (.35 + .8 * c.noise(24, "dtp", 4))     # dust felt on the tops
-    c.lay(np.clip(dt, 0, 1) * .65, ht.srgb("#686255")[None] * (.7 + .5 * c.noise(300, "dt2", 2)[:, None]), .92, 0, .03)
+    c.lay(np.clip(dt, 0, 1) * .65, ht.srgb("#665c4b")[None] * (.7 + .5 * c.noise(300, "dt2", 2)[:, None]), .92, 0, .03)
     # brass, bakelite, bare clips
     b = K(BRASS)
     n = c.noise(60, "br", 4)
@@ -262,6 +297,19 @@ def paint(cs):
     r = K(RUSTY)
     c.lay(r, ht.srgb("#5b554c"), .5, .8)
     ht.rust(c, r * ht.ss(n + (1 - c.ao) * .3, .36, .6), "rc")
+    # dried water at the unions and tees: pale scale, green edge, dark tongues below
+    L_ = N * PITCH / 2
+    zt, zb = Z1 - .048, Z0 + .048
+    src, dj = np.zeros(len(k), "f4"), np.full(len(k), 9.0, "f4")
+    for p in ((-L_ - .013, 0, zt), (-L_ - .013, 0, zb), (-L_ - .030, 0, zt), (-L_ - .190, .055, zt - .010), (-L_ - .190, .055, zb), (-L_ - .115, 0, zt), (L_, 0, zb)):
+        dj = np.minimum(dj, np.linalg.norm(c.P - np.array(p, "f4"), axis=1))
+    s_ = ht.ss(dj, .060, .018)
+    sc_ = ht.ss(q2 * .55 + c.noise(260, "sc", 3) * .25 + s_ * .35, .66, .78) * s_
+    c.lay(sc_ * .75, ht.srgb("#9b988a")[None] * (.7 + .4 * q2[:, None]), .88, 0, .10)
+    c.lay(ht.ss(sc_, .1, .4) * (1 - ht.ss(sc_, .4, .8)) * (K(BRASS) + .4 * s_) * .6, ht.srgb("#4d6656"), .85, 0)
+    ht.runs(c, np.ones(len(k), "f4"), s_ * ht.ss(q2, .52, .66), "wj", .16, (.40, .27, .16), .85)
+    # lint and dust along the foot
+    c.lay(ht.ss(c.z, .20, .10) * ht.ss(c.up, .1, .7) * (.4 + .7 * q2) * .8, ht.srgb("#6a6255"), .95, 0, .10)
     ht.dust(c, np.ones(len(k)), .65, "rd", "#5d5443")
     c.save("T_Hero_Radiator")
 

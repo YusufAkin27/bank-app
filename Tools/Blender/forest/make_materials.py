@@ -41,7 +41,19 @@ def glow(name, tex, strength):
 
 glow("MI_Ext_NightSky", "T_Ext_NightSky", 120.)
 glow("MI_Ext_RidgeMist", "T_Ext_RidgeMist", 38.)
-m("MI_Ext_LeafWet", "T_Ext_LeafWet", 1, "Default", "M_Foliage", tint=[.15, .19, .16], Transmission=.4, RoughnessScale=1.15, RainWet=1.0, WindSway=.05, WindFlutter=.6)
+glow("MI_Ext_NightSkyFlash", "T_Ext_NightSkyFlash", 900.)                        # lightning state: swapped in for the length of a stroke
+glow("MI_Ext_RidgeMistFlash", "T_Ext_RidgeMist", 420.)
+m("MI_Ext_Lightning", None, 1, "Default", "M_Emissive", tint=[.72, .82, 1.0], EmissiveStrength=60000., Roughness=1.0)
+m("MI_Ext_LeafWet", "T_Ext_LeafWet", 1, "Default", "M_Foliage", tint=[.15, .19, .16], Transmission=.4, RoughnessScale=1.15, RainWet=1.0, WindSway=.12, WindFlutter=.6)
+m("MI_Hos_GlassMarks", "T_Ext_GlassMarks", 1, "Glass", "M_Glass", maps=("BC", "N", "ORM", "E"), Opacity=.0, GlassTint=1.0, EmissiveStrength=16., RainAmount=0.0, **G)
+m("MI_Hos_GlassEdge", None, 1, "Glass", "M_Glass", tint=[.42, .74, .62], Opacity=.45, GlassTint=.80, Roughness=.12, RainAmount=0.0)
+m("MI_Ext_Putty", "T_Ext_Concrete", 2, "Concrete", tint=[.30, .28, .24], RoughnessScale=.95)
+m("MI_Ext_Silicone", "T_Ext_Concrete", 1, "Plastic", tint=[.62, .60, .52], RoughnessScale=.55, NormalStrength=.4)
+m("MI_Ext_FirNight", "T_Ext_FirTwig", 1, "Default", "M_Foliage", tint=[.10, .13, .115], maps=("BC",), Roughness=.75, Transmission=.15, RainWet=1.0, WindSway=.10, WindFlutter=.4)
+m("MI_Ext_FirBark", "T_Ext_FirTwig", 1, "Default", "M_Foliage", tint=[.05, .045, .04], maps=("BC",), Roughness=.9, Transmission=.0, RainWet=1.0, WindSway=.10, WindFlutter=.0)
+m("MI_Ext_TwigNight", "T_For_BarkBeech", 1, "Default", "M_Foliage", tint=[.03, .03, .028], maps=("BC", "N"), Roughness=.97, Transmission=.0, RainWet=1.0, WindSway=.12, WindFlutter=.6)
+for a, b in (("MI_Ext_SprayLeaf", "MI_Ext_LeafWet"), ("MI_Ext_SprayTwig", "MI_Ext_TwigNight")):     # single branches: pivot only 1.2 m below, so the sway factor is larger
+    M[a] = {**M[b], "scalars": {**M[b]["scalars"], "WindSway": 2.5, "WindFlutter": .8}}
 m("MI_Ext_PlantsNight", "T_For_Plants", 1, "Default", "M_Foliage", tint=[.04, .05, .045], Transmission=.3, RainWet=1.0)
 m("MI_Ext_BarkNight", "T_For_BarkBeech", 1, "Wood", tint=[.03, .03, .028], maps=("BC", "N"), Roughness=.97, Metallic=0.0)
 m("MI_Ext_BankNight", "T_For_Ground", 1 / 2.5, "Dirt", tint=[.05, .065, .06])

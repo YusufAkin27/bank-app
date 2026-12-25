@@ -3,12 +3,13 @@
 > Bu betikler Windows'ta ve Unreal Engine içinde henüz hiç çalıştırılmadı. İlk denemede hata çıkması olağandır.
 > Bir sorun olursa `Saved\BlindSpot\report_for_claude.zip` dosyasını sohbete ekleyin; nedeni o dosyadan bulunur.
 
-İki ayrı yol var:
+Üç ayrı yol var:
 
 | Amaç | Dosya | Visual Studio gerekir mi? |
 |---|---|---|
 | Yalnızca 207 koridorunu Unreal'da görmek ve içinde yürümek | `Tools\CORRIDOR_PREVIEW.bat` | Hayır |
 | Oyunun tamamını kurmak | `Tools\ONE_CLICK_SETUP.bat` | Evet |
+| Blender sahnelerinden 4K görsel üretmek (Unreal gerekmez) | `KorNokta\Scripts\RENDER_4K.bat` | Hayır |
 
 **Önce koridor ön izlemesini çalıştırın.**
 
@@ -25,10 +26,12 @@
 2. Unreal penceresi açılır, dokular ve modeller içeri aktarılır, ekran görüntüleri alınır, pencere kendiliğinden kapanır. **Bu sırada pencereye dokunmayın.** İlk çalıştırmada gölgelendiriciler derlendiği için uzun sürer.
 3. Sonunda harita editörde açılır. Üstteki yeşil **Play** düğmesine (`Alt+P`) basın.
    `W A S D` yürü, fare ile bak, `Shift+F1` fareyi serbest bırak, `Esc` çık.
+   `F` el feneri, `P` elektriği kes / geri ver, `L` şimşek. Tuşlar yalnızca bu ön izlemede ve editörün Play kipinde çalışır.
 4. Sohbete şunu gönderin: `Saved\BlindSpot\report_for_claude.zip`
    Referansla yan yana görseller: `Saved\BlindSpot\Screenshots\Compare`
+   `Screenshots` klasöründe ana kameranın el feneri, elektrik kesintisi ve şimşek halleri de bulunur.
 
-Ön izlemede bilerek eksik olanlar: kapılar açılmaz (doğru açıda durur), lambalar titremez, yaratık, el feneri ve ses yoktur. Bunlar C++ kodunu gerektirir. Yürüyüş sabit göz yüksekliğindedir.
+Ön izlemede bilerek eksik olanlar: kapılar açılmaz (doğru açıda durur), lambalar titremez, yaratık ve ses yoktur. Bunlar C++ kodunu gerektirir. `F` ve `P` tuşları basit bir gösterimdir; oyundaki pil ve sigorta sistemi değildir. Yürüyüş sabit göz yüksekliğindedir.
 
 Editörde denenebilecek ayarlar (alttaki **Cmd** satırına yazılır):
 
@@ -84,6 +87,8 @@ Tools\CORRIDOR_PREVIEW.bat
 
 ## 4. Elle yapılacaklar
 
+Kumaş maskesi ve gerekirse karakter LOD'ları için adımlar `setup_report.json` içindeki `characters > manual` bölümüne yazılır. Python'da kumaş verisi oluşturan bir işlev yoktur; bu adım yapılmasa da kumaşı iskeletteki etek kemikleri hareket ettirir.
+
 Python ile Niagara parçacık sistemi kurulamaz. Oyun bunlar olmadan da çalışır; tarifleri `Saved\BlindSpot\setup_report.json` içindeki `fx > manual` bölümündedir:
 
 - `NS_Rain`: oyuncunun çevresindeki yağmur. Pencere dışındaki yağmur ve camdaki damlalar materyalle yapılır, ayrıca iş gerektirmez.
@@ -104,6 +109,18 @@ Python ile Niagara parçacık sistemi kurulamaz. Oyun bunlar olmadan da çalış
 | "Path too long" / dosya kaydedilemedi | Projeyi `C:\BlindSpot` gibi kısa bir yola taşıyın |
 | Ekran görüntüsü siyah | `report_for_claude.zip` gönderin; pozlama ve ışık değerleri rapordadır |
 
-## 6. Raporda ne var?
+## 6. 4K Blender görselleri
+
+1. Blender'ı kurun: <https://www.blender.org/download/> (ücretsiz, 5.3 veya üstü, varsayılan ayarlar). Steam sürümü de olur.
+2. `KorNokta\Scripts\RENDER_4K.bat` dosyasına çift tıklayın ve ne üretileceğini seçin. Önce **D** (hızlı deneme) önerilir.
+3. Görseller `KorNokta\Renders\4K` klasörüne yazılır. İşlem yarıda kalırsa dosyayı yeniden çalıştırın; bitmiş görseller atlanır.
+
+- Unreal ve oyunlar kapalı olsun: 8 GB ekran belleği paylaşılır. Bellek yetmezse betik dokuları kendisi küçültüp yeniden dener ve hangi görsellerde yaptığını sonunda yazar.
+- Sıra: OptiX, olmazsa CUDA, olmazsa işlemci. İşlemciyle üretim çok daha uzun sürer.
+- Blender bulunamazsa: `setx BS_BLENDER "D:\Klasor\blender.exe"`, sonra dosyayı yeniden çalıştırın.
+- Komut satırı: `RENDER_4K.bat --only 1,19 --samples 1024`, `--force` (yeniden üret), `--sequences` (animasyon kareleri), `--list`.
+- Sorun olursa `KorNokta\Renders\4K\render_log.txt` dosyasını sohbete ekleyin. Kullanıcı klasörünüzün adı dosyaya yazılmaz.
+
+## 7. Raporda ne var?
 
 Motor sürümü, ekran kartı, bellek, derleme ve editör günlüklerinin ilgili bölümleri, `setup_report.json` / `preview_report.json` ve ekran görüntüleri. Betik kullanıcı adını, bilgisayar adını, profil yolunu ve e-posta adreslerini metinlerden siler. Dosya kendiliğinden hiçbir yere gönderilmez; göndermeden önce açıp bakabilirsiniz.
