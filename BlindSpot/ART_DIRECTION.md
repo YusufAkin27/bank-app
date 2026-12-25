@@ -1,6 +1,6 @@
 # KÖR NOKTA – Sanat Yönetimi (bağlayıcı)
 
-Ana referanslar proje sahibinindir: `SourceArt/References/REF1..REF10`. Bütün sahneler bunlara göre kurulur. Çelişkide
+Ana referanslar proje sahibinindir: `SourceArt/References/REF1..REF15` (`_plan_` = kesit/plan görünüşü: yerleşimin kesin kaynağı). Bütün sahneler bunlara göre kurulur. Çelişkide
 bu belge, TECHNICAL_DESIGN.md'deki ve görev tanımlarındaki sanat tariflerinin önüne geçer.
 Referanslar arka plan/doku olarak **kullanılmaz**; her şey üç boyutlu ve etkileşimli kurulur.
 Kalite ölçütü: aynı kamera açısından alınan görüntü, referansla yan yana konulur; sapmalar listelenir ve düzeltilir.
@@ -88,6 +88,40 @@ Kalite ölçütü: aynı kamera açısından alınan görüntü, referansla yan 
 - Giysi: kolsuz, bol koyu gri tunik; yıpranmış, delikli etek ucu uyluk ortasına iner; altında ayak bileğine kadar yırtık paçalı pantolon. Çamur ve pas lekeleri. **Ayaklar çıplak.** (REF3 ve REF5'teki uzun örtü izleniminin yerine geçer; etek kemikleri tunik için gerekir.)
 - Deri REF5'ten daha soluk, kireç-gri; damar ağı kollarda belirgin.
 - Yürüyüş: gövde öne düşer, bir omuz alçalır, kollar gecikmeli sallanır, topuk geç kalkar.
+
+## REF10 ekleri – Tanık (kil model, üstten ve alttan)
+- `witness_clay`: kumaş ve deri olmadan biçim referansı; model onayı önce bu kil görünüşte yapılır.
+- `witness_top_low`: üstten omurga çıkıntısı, kürek kemikleri ve trapez gerginliği okunur. Baş yüzeyi mat-ıslak yumurta kabuğu gibi, ince kahverengi benekli. Eller çok uzun, boğumlu, uzun kirli tırnaklı; ayak parmakları iri. Alttan görünüş saldırı ve dolap önü sahnelerinin duruşudur.
+
+## REF6 ve REF8 ekleri
+- Bodrum planı: ~8 x 16 m dikdörtgen; merdiven bir köşede; vana girişte solda; jeneratör ve panolar sol duvar boyunca; kazan arka solda korkuluklu kaide üstünde; tel kafesli lambanın altında çıkış kapısı arka duvarda; sağda serbest kolon (Tanık'ın saklandığı yer); boru hattı arka duvarı ve sağ köşeyi dolaşır.
+- Ameliyathane planı: ~8 x 7 m; pencere duvarı solda, fayans duvar arkada/sağda, çift kanatlı kapı ön sağda, masa merkezde çapraz, paravan pencere önünde arka solda, alet arabası girişin yanında, gider önde.
+
+## REF11 – 207 numaralı odanın içi (DEMO; saklanma odası)
+- ~5 x 4 m, tavan ~3 m. Koridor kapısı ile pencere **karşılıklı duvarlardadır**. Kapıdan girince: karşıda büyük pencere, altında döküm radyatör; yan duvar boyunca karyola; pencere tarafındaki köşede yeşil metal komodin ve pirinç lamba; karyolanın ayak ucunda, kapıya yakın köşede büyük koyu ahşap gardırop.
+- **Saklanma yeri bu iki kapaklı gardıroptur** (metal dolap değil). Kapak aralığından yatak, pencere ve kapı görünür. Karyola altı ikinci saklanma yeridir.
+- Karyola: krem emaye, paslı boru; lekeli çizgili şilte, katlanmış gri battaniye, yastık. Ağır soluk perdeler.
+- Işık: sıcak pirinç lamba; zeminde tek, büyük, net pencere gölgesi; tavanda soluk sarı floresan; tavanda pas-su lekesi; tavan boyunca ince boru.
+
+## REF12 – Morg (Bölüm 7)
+- ~5 x 5 m. Arka duvar 4 x 3 paslanmaz soğuk çekmece; alt sırada üçüncüsü açık, tepsisi dışarıda. Beyaz altıgen küçük fayans zemin (kırık ve lekeli), ortada gider. Solda ayaklı porselen lavabo, bakır borular, raf, havlu; sağda sedye ve ağır soğuk oda kapısı.
+- Işık: tel kafesli camgöbeği-beyaz tek floresan ve kapı üstünde küçük kırmızı lamba. Yerde diz altı soğuk sis. Oyunun en soğuk renkli odası; sıcak ışık yoktur.
+
+## REF13 – Gizli laboratuvar (Bölüm 8, final)
+- ~9 x 9 m. Ortada 3 basamak inen dairesel çukur (~4 m), çevresinde sarı-siyah uyarı bandı. Merkezde bordo deri, kayışlı deney koltuğu; üstünde tavandan inen kablolar ve elektrotlu metal halka kafes; tepeden tek soğuk beyaz spot.
+- Duvarlar delikli ses yalıtım paneli; tavan kaset kirişli beton. Arkada amber ışıklı kayıt odasının gözlem camı: makaralı teypler, konsol, saat. Solda yeşil izli iki osiloskop, raflar, dosyalı masa, döner tabure. Zeminde kanalda koltuğa giden kalın kablo demeti.
+- Üç renk: merkez soğuk beyaz, sol fosfor yeşili, arka amber.
+
+## REF14 – Çocuk servisi oyun odası (Bölüm 5)
+- ~6 x 6 m. Duvarda çocuk işi dağ, çam ve turuncu güneş resmi (dökülmüş). Kırık camlı pencere, rüzgârla **içeri savrulan dantel perdeler**. Tavandan ipli karton yıldızlar.
+- Ortada yuvarlak örgü kilim ve kırmızı ahşap sallanan at. Pencere altında oyuncak rafı (halka kule, bloklar, ahşap tren, ayı, davul) ve **kırmızı mantar gece lambası** (tek sıcak kaynak). Küçük masa ve yeşil sandalyeler, yerde pastel boya ve çizimler.
+- Dağ resminin altındaki alçak kare açıklık gizli geçittir; eğilerek girilir.
+
+## REF15 – Ana lobi (DEMO)
+- ~14 x 14 m, iki kat yüksekliğinde (~7 m). Girişin karşısında geniş mermer merdiven sahanlığa çıkar ve iki yana ayrılıp galeriye ulaşır; koyu yeşil demir korkuluk, ahşap küpeşte. Sahanlık duvarında **dev duvar saati**, altında radyatör ve saksı.
+- Sol ön: kavisli, oluklu koyu ahşap danışma bankosu; çevirmeli krem telefon, yeşil camlı pirinç banker lambası, defterler, zil; arkasında evrak gözleri. Sağ: akordeon kafesli eski asansör, beyin şeması posteri, turuncu plastik koltuk sırası, saksılar.
+- Zemin: bej terrazzo, koyu bordür şeritleri; ıslak. Işık: uzun kablolu amber cam küreler, duvar aplikleri; üst bant pencerelerden mavi gece ve ay. Galeriden sarkan sarmaşık.
+- Demo: üst kat görünür fakat merdivenin üstü oynanabilir alanın dışındadır (devrilmiş dolap ve kapalı kafes kapı ile inandırıcı biçimde kesilir). Güvenlik odası ve 207 koridoru zemin kattan bağlanır.
 
 ## Yüz ayrıntısı (proje sahibinin kararı)
 Aras ve Elif'in yüzleri referans kadar ayrıntılı olmak zorunda değildir. Tanınır siluet, saç, giysi ve doğru deri tonu yeterlidir; yüzler yakın plana alınmaz.
