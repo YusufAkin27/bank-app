@@ -55,7 +55,8 @@ class Layout:
         ids = [e["id"] for k in ("meshes", "lights", "decals", "actors", "volumes") for e in self.d[k]]
         dup = {i for i in ids if ids.count(i) > 1}
         assert not dup, dup
-        os.makedirs(bs.LAY, exist_ok=True)
-        with open(os.path.join(bs.LAY, self.d["map"] + ".json"), "w", encoding="utf-8") as f:
+        D = os.environ.get("BS_LAY_DIR", bs.LAY)          # work-in-progress versions can go elsewhere
+        os.makedirs(D, exist_ok=True)
+        with open(os.path.join(D, self.d["map"] + ".json"), "w", encoding="utf-8") as f:
             f.write("{\n" + ",\n".join(f" {json.dumps(k)}: " + ("[\n  " + ",\n  ".join(json.dumps(e, ensure_ascii=False) for e in v) + "\n ]" if isinstance(v, list) and v else json.dumps(v, ensure_ascii=False)) for k, v in self.d.items()) + "\n}\n")
         print(self.d["map"], {k: len(v) for k, v in self.d.items() if isinstance(v, list)})

@@ -310,6 +310,8 @@ class Canvas:
             P = P + np.stack([self.noise(1 / size * .7, (seed, i), 2) - .5 for i in range(3)], 1) * warp * size
         sel = np.ones(len(P), bool) if sel is None else sel
         Q = P[sel]
+        if not len(Q):
+            return np.full(len(P), 9.0, "f4"), np.zeros(len(P), "f4"), np.full(len(P), 9.0, "f4")
         r = rng(("cell", seed))
         area = float((self.lu * self.lv)[sel].sum()) * np.prod(stretch) ** (2 / 3)
         n = int(np.clip(area / size ** 2, 8, 400000))
@@ -481,7 +483,7 @@ def dust(c, k, amount, seed, col="#6f6557"):
     return m
 
 
-def painted(c, k, seed, top, under, primer="#7a4a38", chips=1.0, edge=1.0, gloss=.38, drip=1.0, metal_under=True, orange=1.0, chip_f=26, bias=0.0):
+def painted(c, k, seed, top, under, primer="#7a4a38", chips=1.0, edge=1.0, gloss=.38, drip=1.0, metal_under=True, orange=1.0, chip_f=26, bias=-.07):
     """Many-layer brush paint on steel: runs, dirt streaks, chips through an older coat and primer into rust."""
     n1, n2, n3, n4 = c.noise(3.2, (seed, 1), 4), c.noise(chip_f, (seed, 2), 5), c.noise(170, (seed, 3), 3), c.noise(1100, (seed, 4), 2)
     streak = c.noise(34, (seed, 5), 4, stretch=(1, 1, .07))

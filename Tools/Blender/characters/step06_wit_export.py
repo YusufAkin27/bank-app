@@ -39,7 +39,7 @@ def materials():
     tx = lambda n, *k: {q: "T_Wit_%s_%s" % (n, q) for q in ("BC", "N", "ORM") + k}
     manifest("materials_characters", {
         # veins are painted in BC; M only adds the engine-side tint, wet film and scattering mask
-        "MI_Wit_Skin": dict(master="M_Skin", textures=tx("Skin", "M"), scalars=dict(Tiling=1, UseORM=1, RoughnessScale=1, NormalStrength=1, VeinStrength=.15, PoreStrength=.2, SkinWet=.7), vectors=dict(Tint=[1, 1, 1]), surface="Tile"),
+        "MI_Wit_Skin": dict(master="M_Skin", textures=tx("Skin", "M"), scalars=dict(Tiling=1, UseORM=1, RoughnessScale=1, NormalStrength=1, VeinStrength=.15, PoreStrength=.2, SkinWet=.35), vectors=dict(Tint=[1, 1, 1]), surface="Tile"),
         "MI_Wit_Cloth": dict(master="M_Cloth", textures=tx("Cloth"), scalars=dict(Tiling=1, UseORM=1, RoughnessScale=1, NormalStrength=1), vectors=dict(Tint=[1, 1, 1]), surface="Tile")})
 
 def anims(rig, W, wb, L):

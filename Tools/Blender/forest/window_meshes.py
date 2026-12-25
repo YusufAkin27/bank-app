@@ -84,7 +84,7 @@ def ridges():
 
 def ground():
     """Overgrown bank below the windows falling into the valley, 90 x 110 m, storey height 4.6 m above the outside ground."""
-    bs.reset(); g = Geo(); x = np.linspace(-45, 45, 91); y = .35 + np.linspace(0, 1, 70) ** 1.5 * 115; X, Y = np.meshgrid(x, y, indexing="ij"); Z = gz(X, Y); P = np.stack([X, Y, Z], -1); g.grid(P, P[..., :2], "MI_Ext_BankNight"); export(g.finish("SM_Ext_WindowBank"), "Exterior", "complex")
+    bs.reset(); g = Geo(); x = np.linspace(-45, 45, 91); y = .35 + np.linspace(0, 1, 70) ** 1.5 * 115; X, Y = np.meshgrid(x, y, indexing="ij"); Z = gz(X, Y); P = np.stack([X, Y, Z], -1); g.grid(P, P[..., :2], "MI_Ext_BankNight", normals=np.broadcast_to(unit([-.10, -.80, .25]), P.shape)); export(g.finish("SM_Ext_WindowBank", custom=True), "Exterior", "complex")
 
 
 def gz(X, Y):
@@ -113,12 +113,25 @@ def spray(g, r, L=1.7, M=None, dens=1., leaf=(.075, .125), droop=.22):
     tuft(P[-1], T[-1], 5, 1.05); g.merge(g2, M); return g
 
 
+def sill():
+    """Water film and drops on the sill and the lower steel rail (pivot = window bay), and a sloped zinc ledge outside that hides the moonlit masonry."""
+    bs.reset(); g = Geo(); X = (.52, 3.08)
+    for y0, y1, z, v0, v1 in ((.156, -.037, .9434, 1., .40), (-.027, -.063, .9484, .39, .26), (.2015, .1735, 1.0064, .24, .02)):
+        P = np.array([[[x, y0, z], [x, y1, z]] for x in X]); g.grid(P, np.array([[[u, v0], [u, v1]] for u in (0., 1.)]), "MI_Ext_SillWater", flip=True)
+    export_small(g.finish("SM_Ext_SillWet")); bs.reset(); g = Geo(); n = 40; r = np.random.default_rng(5); x = np.linspace(.47, 3.13, n); pr = [(.2085, 1.0075), (.232, 1.004), (.36, .958), (.372, .952), (.373, .915)]; P = np.array([[[a, y + r.normal(0, .0008), z + r.normal(0, .0012)] for y, z in pr] for a in x]); s = np.r_[0, np.cumsum([np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pr, pr[1:])])]; g.grid(P, np.stack(np.broadcast_arrays(x[:, None], s[None]), -1), "MI_Ext_LedgeWet"); export_small(g.finish("SM_Ext_WindowLedge", smooth_angle=40))
+
+
 def dark_twigs(g):
     """Bark normals point away from the moon (which stands behind the branches), so twigs read as silhouettes instead of light grey lines."""
     k = g.slot("MI_Ext_BarkNight"); n = -unit([.545, .65, .53])
     for i, m in enumerate(g.m):
         if m[0] == k:
             g.nr[i] = np.broadcast_to(n.astype("f4"), g.nr[i].shape)
+        elif g.mats[m[0]] == "MI_Ext_LeafWet" and len(g.v[i]) == 35:      # leaves: blade turned away from the moon, only the rim keeps its true normal
+            P = g.v[i].reshape(5, 7, 3); t = unit(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)))
+            if (t.mean((0, 1)) @ n) < 0:
+                g.q[i] = g.q[i][:, ::-1]; t = -t
+            w = np.array([.75, 1.2, 1.4, 1.2, .75])[:, None, None]; g.nr[i] = unit(t + n * w).reshape(-1, 3).astype("f4")
     return g
 
 
@@ -161,6 +174,6 @@ def rain():
 
 
 if __name__ == "__main__":
-    J = dict(glass=glass, sky=sky, ridges=ridges, ground=ground, sprays=sprays, tree=tree, night=night, rain=rain)
+    J = dict(glass=glass, sky=sky, ridges=ridges, ground=ground, sprays=sprays, sill=sill, tree=tree, night=night, rain=rain)
     for k in sys.argv[1:] or J:
         J[k]()

@@ -10,20 +10,22 @@ FRAG = os.path.join(bs.LAY, "fragments", "corridor_exterior.json")
 
 
 def corridor(L):
-    C.shell(L, BAYS, ("wd" + "wwww" + "dww" + "dww" + "dww" + "dww" + "ww")[:22], rx=-40, boarded=(7, 8, 9, 10, 11), sky=300)
+    C.shell(L, BAYS, ("wd" + "wwww" + "dww" + "dww" + "dww" + "dww" + "ww")[:22], rx=-40, boarded=(7, 8, 9, 10, 11), sky=340)
     L.mesh("SM_Hos_Wall_400_B", X1, -20, 0, 90)
     L.mesh("SM_Hos_Wall_400_D", 0, 380, 0, -90)
-    L.actor("BSEmergencyLight", X1 - 4, 172, 268, id="Light_CorridorEnd", rot=[0, 90, 0], Mesh="SM_Hos_EmergencyLamp", Circuit="Emergency", Lumens=220)
+    L.actor("BSEmergencyLight", X1 - 4, 172, 268, id="Light_CorridorEnd", rot=[0, 90, 0], Mesh="SM_Hos_EmergencyLamp", Circuit="Emergency", Lumens=620)
 
     # ---- door 207 and what stands around it
     L.door("Door_207", 1313, 360, 180, leaf="SM_Hos_DoorLeaf_207", bStartOpen=True, MaxAngle=62)
     L.actor("BSPropAnimator", 1279, 110, 0, 47, id="HT_Wheelchair", tags=["HT_Wheelchair"], Mesh="SM_Prop_Wheelchair", Motion="Roll", PropId="HT_Wheelchair")
     L.mesh("SM_Hos_Radiator", 1170, 14)
-    L.actor("BSFluorescentLight", 1568, 202, 310, 90, id="Light_Ward_01", Mesh="SM_Hos_Fluoro", Circuit="Ward", FlickerMode="Faulty", Lumens=1900, Temperature=4600, bSwinging=False)
+    L.actor("BSFluorescentLight", 1568, 202, 310, 90, id="Light_Ward_01", Mesh="SM_Hos_Fluoro", Circuit="Ward", FlickerMode="Faulty", Lumens=2000, Temperature=4000, bSwinging=False)
+    # what the bare tubes throw sideways and onto the ceiling (the actor's rect light only shines down)
+    L.light("point", 1568, 202, 286, id="Light_Ward_01_Spill", intensity=520, temperature=4000, color=[.92, 1, .62], radius=500, source_radius=6, circuit="Ward", tags=["Circuit.Ward"], shadows=False)
     L.mesh("SM_Hos_HangCable", 1572, 212, 310, 60)
     L.mesh("SM_Hos_Conduit_400", 1585, -20, 310, 90)
     L.mesh("SM_Hos_ConduitSwitch", 1198, 360, 0, 180)
-    L.mesh("SM_Prop_NoticeBoard", 1548, 360, 172, 180)
+    L.mesh("SM_Prop_NoticeBoard", 1652, 360, 172, 180)
     L.mesh("SM_Prop_TrolleyB", 2150, 312, 0, 86)
     L.mesh("SM_Prop_TrolleyA", 2262, 300, 0, 97)
     L.mesh("SM_Sign_Door_207", 1274, 360, 238, 180)
@@ -35,9 +37,14 @@ def corridor(L):
     for i in (4, 5, 7, 8, 10):
         L.mesh("SM_Hos_Radiator", i * 360 + 190, 14)
 
-    # key light of REF1: the lamp behind the camera hangs by one chain, its reflector throws a pool down the corridor
-    L.actor("BSFluorescentLight", 600, 118, 310, 90, id="Light_Ward_02", Mesh="SM_Hos_Fluoro", Circuit="Ward", FlickerMode="Irregular", Lumens=300, Temperature=5200, bSwinging=False)
-    L.light("spot", 640, 60, 268, (-16.5, 11.5, 0), id="Light_Ward_02_Pool", intensity=5600, unit="cd", temperature=5700, color=[1, .98, .92], inner=3, outer=17, radius=1500,
+    # key light of REF1: battery floodlight on the pier just left of the frame. Low and close, so the wheelchair throws a crisp shadow to the right
+    # and away, the radiator ribs and the wet floor are raked. (The moon cannot do this: the sill blocks the floor next to the window.)
+    L.mesh("SM_Hos_BatteryLamp", 1080, 14, 196, id="Lamp_Pier")
+    L.light("spot", 1086, 32, 198, (-27, 41, 0), id="Light_PierLamp", intensity=760, unit="cd", temperature=5700, color=[1, .98, .92], inner=16, outer=62, radius=900, source_radius=1.6,
+            circuit="Emergency", tags=["Circuit.Emergency"])
+    # the lamp behind the camera hangs by one chain, its reflector reaches door 207
+    L.actor("BSFluorescentLight", 600, 118, 310, 90, id="Light_Ward_02", Mesh="SM_Hos_Fluoro", Circuit="Ward", FlickerMode="Irregular", Lumens=500, Temperature=5200, bSwinging=False)
+    L.light("spot", 640, 60, 268, (-16.5, 11.5, 0), id="Light_Ward_02_Pool", intensity=4500, unit="cd", temperature=5700, color=[1, .98, .92], inner=3, outer=17, radius=1500,
             source_radius=7, circuit="Ward", tags=["Circuit.Ward"])
 
     # ---- room 207 as far as it is seen through the door
@@ -50,17 +57,18 @@ def corridor(L):
     L.mesh("SM_Hos_Wall_400_B", 1660, 780, 0, 180)
     L.mesh("SM_Hos_Wall_100_A", 1260, 780, 0, 180)
     L.mesh("SM_Prop_HospitalBed", 1530, 522, 0, 180)
-    L.mesh("SM_Prop_Nightstand", 1634, 606, 0, 90)
-    L.mesh("SM_Prop_BedsideLamp", 1634, 600, 84, 100)
-    L.mesh("SM_Prop_Curtain_080", 1650, 500, 62, 90)
-    L.light("point", 1627, 599, 103, id="Light_207_Lamp", intensity=700, temperature=3000, radius=700, source_radius=2.5, circuit="Ward")
-    L.actor("BSFluorescentLight", 1470, 640, 310, 90, id="Light_207_Ceiling", Mesh="SM_Hos_Fluoro", Circuit="Ward", FlickerMode="Steady", Lumens=520, Temperature=3700, bSwinging=False)
+    L.mesh("SM_Prop_Nightstand", 1621, 606, 0, 90)
+    L.mesh("SM_Prop_BedsideLamp", 1621, 600, 84, 100)
+    L.mesh("SM_Prop_Curtain_080", 1654, 522, 62, 90)
+    L.light("point", 1614, 599, 103, id="Light_207_Lamp", intensity=700, temperature=3000, radius=700, source_radius=2.5, circuit="Ward")
+    L.actor("BSFluorescentLight", 1470, 640, 310, 90, id="Light_207_Ceiling", Mesh="SM_Hos_Fluoro", Circuit="Ward", FlickerMode="Steady", Lumens=900, Temperature=3700, bSwinging=False)
 
     # ---- outside: moon here, everything visible from the exterior agent's fragment
-    L.light("directional", 1000, -600, 900, (-32, 130, 0), id="Moon", intensity=620, unit="lux", temperature=7600, color=[.72, .87, 1], source_angle=1.6, radius=0)
+    L.light("directional", 1000, -600, 900, (-32, 130, 0), id="Moon", intensity=680, unit="lux", temperature=7600, color=[.72, .87, 1], source_angle=1.4, volumetric=.2, radius=0)
     for k, v in json.load(open(FRAG, encoding="utf-8")).items():
         if k in ("meshes", "lights", "decals", "actors", "volumes"):
             L.d[k] += v
+    L.mesh("SM_Env_DustMotes", 1080, 0, 0, id="Previs_Dust", variant="Previs", cast_shadow=False)
     L.mesh("SM_Witness_Silhouette", 3150, 160, 0, -8, id="Previs_Witness", variant="Previs")
 
     # ---- cameras: the reference view and the review views (the corridor must hold from everywhere)

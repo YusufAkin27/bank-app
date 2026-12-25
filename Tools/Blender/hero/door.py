@@ -8,6 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 LW, LH, LT, Z0 = 1.05, 2.10, .044, .008
 SX0, SX1, SZ0, SZ1 = .165, .325, 1.34, 1.94          # vision slit
 HX, HZ = LW - .08, 1.00                               # spindle
+TILE = .6                                               # wired glass texture, metres
+HINGES = (.26, 1.05, 1.84)
 PX, PZ, PW, PH_ = .665, 1.655, .225, .140             # number plate
 A, B, HW, GL, FM = "MI_Hero_Door207A", "MI_Hero_Door207B", "MI_Hero_DoorHardware", "MI_Hero_GlassWired", "MI_Hero_DoorFrame"
 PAINT, STEEL, ENAMEL, DARK, BEAD, KICK, EDGE, BLANK = range(1, 9)
@@ -152,11 +154,11 @@ def leaf(h):
         c = [Vector((hx0, SZ0, -.0185)), Vector((hx1, SZ0, -.0185)), Vector((hx1, SZ1, -.0185)), Vector((hx0, SZ1, -.0185))]
         h.add(c, [(0, 1, 2, 3)], [[(v.x, v.y) for v in c]], [h.chart()], F)
     h.use(kind=STEEL, slot=HW, scale=.25)
-    a, b = .0265, .046                                 # diamond half pitch
+    a, b = .0125, .0125 * 24 / 14                                 # diamond half pitch
     cxm, w, zc0 = (SX0 + SX1) / 2, SX1 - SX0, SZ0
     dirs = Vector((a, 0, b)).normalized()
     for sgn in (-1, 1):
-        for k in range(-24, 25):
+        for k in range(-60, 61):
             xs = SX0 + k * a                            # line x = xs + sgn * a / b * (z - SZ0)
             t0, t1 = 0.0, SZ1 - SZ0
             m = sgn * a / b
@@ -164,10 +166,10 @@ def leaf(h):
             t0, t1 = max(t0, lo), min(t1, hi)
             if t1 - t0 > .004 and k % 2 == 0:
                 pts = []
-                n = max(1, int((t1 - t0) / (b * .5)))
+                n = max(1, int((t1 - t0) / (b * 1.5)))
                 for i in range(n + 1):
                     t = t0 + (t1 - t0) * i / n
-                    pts.append((xs + m * t + .0012 * mnoise.noise(Vector((k, t * 9, sgn))), LT / 2 + sgn * .0005, SZ0 + t))
+                    pts.append((xs + m * t + .0006 * mnoise.noise(Vector((k, t * 9, sgn))), LT / 2 + sgn * .0005, SZ0 + t))
                 h.dup(("wire", 0))
                 h.tube(pts, .00055, seg=5, caps=False, maxlen=None)
                 h.dup(None)
@@ -189,7 +191,7 @@ def leaf(h):
     h.box((.0155, .030, .001), (0, .023, .0002), bevel=0, M=E)
     h.box((.010, .038, .001), (0, -.0575, .0002), bevel=0, M=E)
     # ---- leaf half of the three hinges: plate let into the edge, knuckles 2 and 4 on the pivot axis
-    for z in (.26, 1.05, 1.84):
+    for z in HINGES:
         h.use(kind=STEEL, slot=HW, scale=1.0)
         for i in (1, 3):
             knuckle(h, z, i)
@@ -224,7 +226,7 @@ def mitre(h, cs, prof, F):
 
 
 # ------------------------------------------------------------------ paint
-GREEN, GREEN_OLD, PRIMER = "#4d6255", "#98a38d", "#74402c"
+GREEN, GREEN_OLD, PRIMER = "#56645a", "#65705f", "#4d2f24"
 
 
 def glyphs(text, w, h, px=2400):
@@ -240,11 +242,27 @@ def door_paint(c, k, seed, X, dists, edge=1.0, chips=1.0):
     """The hospital green shared by leaf and frame. X = distance from the hinge."""
     g = c.scan("green_metal_rust", "diff", 1.35, off=(.2, .1) if seed == "a" else (.63, .47))
     if X is None:
-        bias = -.075
-    else:                                                                              # chips live within a hand of the leaf edges
-        de = np.minimum(np.minimum(np.abs(X), np.abs(LW - X)), np.minimum(np.abs(c.z - .008) * .8, np.abs(2.10 - c.z)))
-        bias = -.105 + .085 * np.exp(-de / .040)
-    v, lv, halo = ht.painted(c, k, (seed, "p"), GREEN, GREEN_OLD, PRIMER, chips, edge, .34, 1.0, chip_f=30, bias=bias)
+        bias, hot = -.12, np.clip(c.edge * 4, 0, 1) + ht.ss(c.z, .16, .0) * .8
+    else:                                             # rust belongs to the leading edge, the bottom 15 cm and the hinges
+        hot = np.maximum(np.exp(-np.maximum(LW - X, 0) / .016), np.exp(-np.maximum(c.z - .008, 0) / .050))
+        for zh in HINGES:
+            hot = np.maximum(hot, np.exp(-np.maximum(X, 0) / .022) * np.exp(-((c.z - zh) / .085) ** 2))
+        bias = -.17 + .135 * hot
+    v, lv, halo = ht.painted(c, k, (seed, "p"), GREEN, GREEN_OLD, PRIMER, chips, edge, .36, .35, chip_f=36, bias=bias)
+    # roller stipple, fine vertical grime
+    rl = c.noise(620, (seed, "rl"), 2)
+    c.h += k * (ht.ss(rl, .35, .75) - .5) * .055
+    st = c.noise(150, (seed, "g1"), 4, stretch=(1, 1, .055)) * .55 + c.noise(52, (seed, "g2"), 4, stretch=(1, 1, .07)) * .45
+    pt = ht.ss(c.noise(4.5, (seed, "g3"), 4), .40, .66)                               # streaks come and go in patches
+    c.tint(k * ht.ss(st, .54, .76) * (.05 + .34 * pt), (.56, .54, .47))
+    c.tint(k * ht.ss(c.noise(11, (seed, "g4"), 5), .48, .72) * .30, (.72, .70, .62))
+    # many pin-head chips, denser where the door is handled and kicked
+    zone = np.clip(hot * 1.2 + (0 if X is None else np.exp(-((X - HX) / .16) ** 2 - ((c.z - HZ) / .28) ** 2)) + ht.ss(c.z, .55, .1) * .5, 0, 1)
+    _, cr, f1 = c.cells(.013, (seed, "tc"), .9)
+    rd = .0004 + .0020 * cr ** 5
+    tc_ = (1 - ht.ss(f1 + (c.noise(900, (seed, "tj"), 2) - .5) * .0016, rd * .8, rd)) * (cr > .86 - .42 * zone) * k
+    c.lay(tc_, ht.srgb("#33241b"), .72, 0, -.07)
+    c.lay(tc_ * (cr > .93), ht.RUST_M, .8, 0)
     if g is not None:
         l = g.mean(1) / g.mean()
         c.col *= (.55 + .45 * np.clip(l, .5, 2.2))[:, None]
@@ -254,8 +272,8 @@ def door_paint(c, k, seed, X, dists, edge=1.0, chips=1.0):
         c.h += k * (n[:, 0] - n[:, 0].mean()) * .9
     n1, n2 = c.noise(5, (seed, "n1"), 4), c.noise(70, (seed, "n2"), 4)
     # rising damp and rust blisters at the foot
-    foot = ht.ss(c.z, .26, .0) * .8 + ht.ss(c.z, .06, .0) * .5
-    b = ht.ss(n2 * .5 + c.noise(24, (seed, "ft"), 4) * .5 + foot * .22 + c.edge * .5, .74, .80) * k * (c.z < .5)
+    foot = ht.ss(c.z, .17, .0) * .9 + ht.ss(c.z, .06, .0) * .4
+    b = ht.ss(n2 * .5 + c.noise(24, (seed, "ft"), 4) * .5 + foot * .22 + c.edge * .5 - .14 * ht.ss(c.z, .14, .48), .74, .80) * k * (c.z < .5)
     c.h += b * .18
     ht.rust(c, b, (seed, "ft"), dh=.25)
     c.tint(k * foot * (.4 + .8 * n1) * .7, (.58, .48, .38))
@@ -280,7 +298,7 @@ def leaf_tex(cs):
         # free edge face: worn to the pale old coat, rust islands
         n = c.noise(38, ("fe", s), 5, stretch=(1, 1, .45))
         pale = lk * ht.ss(n, .30, .46)
-        c.lay(pale * .85, ht.srgb("#a9b3a2") * (.75 + .5 * c.noise(200, "fe2", 3)[:, None]), .55, 0, -.03)
+        c.lay(pale * .85, ht.srgb("#a3aa9a") * (.75 + .5 * c.noise(200, "fe2", 3)[:, None]), .55, 0, -.03)
         ht.rust(c, lk * ht.ss(n * .8 + c.edge * .8, .60, .68), ("fer", s))
         # wear and grease around the handle
         d = np.hypot((X - HX) / .10, (c.z - HZ + .02) / .19)
@@ -296,6 +314,16 @@ def leaf_tex(cs):
         ht.rust(c, w2 * ht.ss(n2, .55, .75), ("hr", s), dh=.05)
         # pushing hand at shoulder height, boot at the bottom
         c.tint(face * np.exp(-((X - .80) / .16) ** 2 - ((c.z - 1.28) / .16) ** 2) * c.noise(20, "pal", 4) * .55, (.55, .50, .42))
+        s_ = c.scratches(1500, ("hs", s), .008, .09, .0004, dev=1.2) * np.exp(-(d / 1.7) ** 2) * face       # rings and keys round the handle
+        c.lay(np.clip(s_ * 1.6, 0, 1) * .8, ht.srgb("#87908a"), .5, 0, -.03)
+        # kick plate: its own sheet, dull from boots, bright at the rim, dirt line around it
+        kp = (c.kind == KICK).astype("f4")
+        nk = c.noise(26, ("kp", s), 5, stretch=(.35, 1, 1))
+        c.tint(kp * (.35 + .6 * nk), (.74, .72, .66))
+        c.lay(kp * ht.ss(c.edge, .04, .16) * ht.ss(nk, .22, .42), ht.srgb("#a29b8c"), .40, .7)
+        bare = kp * ht.ss(nk * .7 + n2 * .3, .60, .68)
+        c.lay(bare * .75, ht.srgb("#6d6a62")[None] * (.6 + .6 * n2[:, None]), .45, .75, -.05)
+        c.tint((c.kind == PAINT) * (1 - ht.ss(np.abs(c.z - .3115), .0005, .004)) * (X > .04) * (X < LW - .04) * .85, (.35, .30, .24))
         # rust weeping from screws, plate edges, kick plate, slit corners
         src = np.zeros(len(X), "f4")
         for x, z, r in ([(PX + dx * (PW / 2 - .014), PZ + dz * (PH_ / 2 - .014), .007) for dx in (-1, 1) for dz in (-1, 1)] +
@@ -317,13 +345,13 @@ def leaf_tex(cs):
         lx, lz = lx * math.cos(th) + lz * math.sin(th), -lx * math.sin(th) + lz * math.cos(th)
         G = glyphs("207", PW, PH_)
         t = ht.ndi.map_coordinates(G, [(.5 - lz / PH_) * G.shape[0], (.5 + lx / PW) * G.shape[1]], order=1, mode="constant") * k * (np.abs(c.N[:, 1]) > .8)
-        wear = ht.ss(n3 * .7 + n1 * .3, .66, .74)
+        wear = ht.ss(n3 * .7 + n1 * .3, .80, .86)
         c.lay(t * (1 - wear * .85), ht.srgb("#17150f") * (.8 + .8 * n3[:, None]), .42, 0, .03)
         bd = np.minimum(PW / 2 - np.abs(lx), PH_ / 2 - np.abs(lz))
         c.tint(k * ht.ss(n1 * .6 + n3 * .4, .5, .75) * .55, (.62, .50, .36))
         hs = np.min([np.hypot(np.abs(lx) - (PW / 2 - .014), np.abs(lz) - (PH_ / 2 - .014))], 0)
         c.tint(k * ht.ss(hs, .022, .004) * .75, (.55, .35, .20))
-        rr = ht.ss(n3 * .55 + ht.ss(bd, .0050, .0002) * .34 + ht.ss(hs, .010, .004) * .40, .64, .71) * k
+        rr = ht.ss(n3 * .55 + ht.ss(bd, .0028, .0002) * .26 + ht.ss(hs, .009, .004) * .34, .66, .73) * k
         ht.rust(c, rr, ("pl", s), dh=.05)
         ht.dust(c, np.ones(len(X)), .35, ("dd", s))
         c.save(tex)
@@ -338,6 +366,9 @@ def hardware(c, seed="hw"):
     n = c.noise(60, (seed, "b"), 4)
     c.tint(k * ht.ss(n * .6 + (1 - c.edge * 6) * .25, .45, .7) * .40, (.66, .57, .48))    # patina, edges stay bright
     c.lay(k * ht.ss(c.edge, .03, .14) * .7, ht.srgb("#c9c1b2"), .20, 1)
+    # satin, not mirror: decades of hands and steel wool
+    c.lay(k * .55, ht.srgb("#a59d90")[None] * (.75 + .4 * n[:, None]), None, None)
+    c.rough = np.where(k > 0, np.maximum(c.rough, .33 + .12 * n), c.rough)
     c.lay(1 - k, ht.srgb("#0b0a09"), .8, 0)
 
 
@@ -388,7 +419,7 @@ def frame(h):
     h.box((.017, .031, .0008), (0, .023, 0), bevel=0, M=M)
     h.box((.012, .040, .0008), (0, -.0575, 0), bevel=0, M=M)
     # frame half of the hinges
-    for z in (.26, 1.05, 1.84):
+    for z in HINGES:
         h.use(kind=STEEL, scale=1.2)
         for i in (0, 2, 4):
             knuckle(h, z, i)
@@ -457,8 +488,8 @@ def handle_tex(cs):
     c = cs["MI_Hero_DoorHandle"]
     hardware(c, "hd")
     g = np.exp(-((c.x + .075) / .05) ** 2)                          # palm polish
-    c.rough = c.rough * (1 - .45 * g)
-    c.lay(g * ht.ss(c.noise(50, "pp", 3), .4, .6) * .5, ht.srgb("#bdb3a2"), .16, 1)
+    c.rough = c.rough * (1 - .25 * g)
+    c.lay(g * ht.ss(c.noise(50, "pp", 3), .4, .6) * .5, ht.srgb("#bdb3a2"), .26, 1)
     c.save("T_Hero_DoorHandle")
 
 
@@ -469,19 +500,48 @@ def glass_tex():
     n = 1024
     S = (n, n)
     e, cv, f1 = tc.voronoi(S, 5200, "gl", 1)
-    ham = tc.blur(1 - np.clip(f1 / f1.max() * 1.9, 0, 1) ** 2, 1.4) * .16 + tc.fbm(S, "gw", 3, 40) * .35
+    ham = tc.blur(1 - np.clip(f1 / f1.max() * 1.9, 0, 1) ** 2, 1.4) * .34 + tc.fbm(S, "gw", 3, 40) * .35
     d1, d2 = tc.fbm(S, "gd", 2, None, 1.6), tc.fbm(S, "gs", 3, None, 1.8, ay=.12)
     dirt = tc.ss(d1 * .6 + d2 * .4, .35, .8)
-    col = tc.lerp(tc.srgb("#8b8871"), tc.srgb("#4a4131"), dirt)
-    tc.save_bc("T_Hero_GlassWired", col, .16 + .42 * dirt)
-    tc.save_n("T_Hero_GlassWired", ham, n / .5, 1.5)
+    rel = tc.ss(ham, np.percentile(ham, 5), np.percentile(ham, 95))
+    col = tc.lerp(tc.srgb("#b8925a"), tc.srgb("#4a341c"), np.clip(dirt + .5 * (1 - rel), 0, 1))
+    tc.save_bc("T_Hero_GlassWired", col, .08 + .26 * dirt + .22 * (1 - rel))
+    # scattered room light: every hammered facet catches a different part of the lamp, wires and dirt stay dark
+    Z, x = (1 - (np.mgrid[0:n, 0:n] + .5) / n) * TILE
+    x = TILE - x                                                       # u to the right, v up: z = 1.2 + Z on the leaf
+    wire = np.ones(S, "f4")
+    for q in (1, -1):                                                  # in step with the mesh seen from the corridor face (u = -x)
+        p = (-x - SX0 - q * 14 / 24 * (Z + 1.2 - SZ0)) / .025
+        wire *= ht.ss(np.abs(p - np.round(p)) * .025, .0005, .0015)
+    dz = np.abs((Z + 1.2) - 1.73)
+    dz = np.minimum(dz, TILE - dz)
+    spot_ = .16 + .84 * np.exp(-(dz / .115) ** 2)                      # hot spot where the lamp sits
+    fac = tc.ss(cv * .55 + rel * .45, .25, .90) ** 1.6
+    glow = (.05 + .95 * fac) * wire * (1 - .75 * dirt) * (.55 + .45 * tc.ss(d1, .35, .7)) * spot_
+    tc.save_e("T_Hero_GlassWired", np.clip(glow, 0, 1)[..., None] * tc.lerp(np.array([1.0, .50, .17]), np.array([1.0, .68, .34]), spot_ * fac))
+    tc.save_n("T_Hero_GlassWired", ham, n / TILE, 1.5)
     tc.save_orm("T_Hero_GlassWired", np.ones(S, "f4"), .10 + .45 * dirt, 0.0)
+
+
+GLASS = dict(surf("T_Hero_GlassWired", "Glass", "M_Glass"), scalars={"Tiling": 1 / TILE, "Opacity": .10, "GlassTint": .9, "NormalStrength": 1, "RoughnessScale": 1})
+LIT = json.loads(json.dumps(GLASS))                                    # 207: the lit ward behind the pane, goes out with its circuit
+LIT["textures"]["E"] = "T_Hero_GlassWired_E"
+LIT["scalars"]["EmissiveStrength"] = 8
+LIT["circuit"] = "Ward"
+
+
+def leaf_post(name, o):
+    """The other doors stand in front of dark rooms: same glass without the glow."""
+    if name == "SM_Hos_DoorLeaf":
+        for i, m in enumerate(o.data.materials):
+            if m.name == GL:
+                o.data.materials[i] = bpy.data.materials.new(GL + "Dark")
 
 
 LEAF = Prop("SM_Hos_DoorLeaf_207", leaf, leaf_tex, {
     A: surf("T_Hero_Door207A"), B: surf("T_Hero_Door207B"), HW: surf("T_Hero_DoorHardware"),
-    GL: dict(surf("T_Hero_GlassWired", "Glass", "M_Glass"), scalars={"Tiling": 2, "Opacity": .10, "GlassTint": .9, "NormalStrength": 1, "RoughnessScale": 1})},
-    {A: 2048, B: 2048, HW: 1024}, hide=("glass",), ground=0.0,
+    GL: LIT, GL + "Dark": GLASS},
+    {A: 2048, B: 2048, HW: 1024}, hide=("glass",), ground=0.0, post=leaf_post,
     variants={"SM_Hos_DoorLeaf_207": ("blank",), "SM_Hos_DoorLeaf": ("blank", "plate"), "SM_Hos_DoorLeafBlind": ("glass", "plate")},
     note="Slit z 134-194 (REF1). Back plates and hinge knuckles belong to the leaf; the axis is the pivot.")
 FRAME = Prop("SM_Hos_DoorFrame", frame, frame_tex, {FM: surf("T_Hero_DoorFrame")}, {FM: 2048}, ground=0.0)
@@ -522,10 +582,24 @@ if __name__ == "__main__":
         stage(NAMES, xfs(100), (900, 900), ((-1.45, -.55, 1.70), (-.10, -.52, 1.62)), out="door_plate.png", fov=36)
 
     def door_light():
+        """Corridor wall with the opening, lit room behind it, and the room lamp shining through the slit."""
+        w = "MI_Hos_Wall"
+        for i, (a, b) in enumerate((((0, 3.0), (0, .07)), ((0, -1.12), (0, -4.0)), ((2.4, 2.0), (2.4, -3.0)))):
+            L = abs(a[1] - b[1]) / 2.5
+            plane("w%d" % i, [(a[0], a[1], 0), (b[0], b[1], 0), (b[0], b[1], 3.1), (a[0], a[1], 3.1)], w, [(0, 0), (L, 0), (L, 1), (0, 1)])
+        plane("hd", [(0, .07, 2.19), (0, -1.12, 2.19), (0, -1.12, 3.1), (0, .07, 3.1)], w, [(0, .71), (.48, .71), (.48, 1), (0, 1)])
+        _, m = bs.load_manifests()
+        bs.build_materials(m)
+        l = bpy.data.lights.new("lamp", 'POINT')
+        l.energy, l.color, l.shadow_soft_size = 24, (1, .70, .42), .04
+        o = bpy.data.objects.new("lamp", l)
+        bpy.context.scene.collection.objects.link(o)
+        o.location = (1.7, -.9, 1.15)
+        area((-.22, .75, 1.78), (-.26, 0, 1.70), .30, 1.1, (1, .50, .16), size_y=.42)
         bs.world((.02, .024, .03), 1.0)
-        spot((-3.2, -2.9, 1.7), (-.5, -.1, .75), 300, (1, .90, .74), 38, .12, .9)
+        spot((-3.2, -2.9, 1.7), (-.5, -.1, .80), 420, (1, .90, .74), 42, .12, .9)
         area((-1.2, 2.6, 2.75), (-.5, .1, 1.3), 1.1, 9, (1, .86, .5), size_y=.1)
-        area((-3.4, 1.2, 1.9), (-.5, 0, 1.0), 1.6, 30, (.55, .72, 1))
+        area((-3.4, 1.2, 1.9), (-.5, 0, 1.0), 1.4, 80, (.55, .72, 1))
         area((1.5, -.35, 1.5), (0, -.4, 1.6), .8, 40, (1, .55, .18))
     a = sys.argv[1:]
     who = [LEAF, FRAME, HANDLE]
