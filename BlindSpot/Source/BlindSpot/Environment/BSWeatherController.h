@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/Logic/FlickerModel.h"
+#include "Core/Logic/LightBlend.h"
 #include "Interaction/BSSaveableActor.h"
 #include "BSWeatherController.generated.h"
 
@@ -54,6 +55,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "BlindSpot") void TriggerLightning(float DistanceMeters);
 	UFUNCTION(BlueprintCallable, Category = "BlindSpot") void SetRainIntensity(float NewIntensity);
 	UFUNCTION(BlueprintCallable, Category = "BlindSpot") void SetWindStrength(float NewStrength);
+	/** Share of the moonlight that heavy clouds let through, 0..1. Lightning is a light of its own and keeps its strength. */
+	UFUNCTION(BlueprintCallable, Category = "BlindSpot") void SetMoonShare(float NewShare, float BlendSeconds = 4.f);
+	UFUNCTION(BlueprintPure, Category = "BlindSpot") float GetMoonShare() const { return MoonBlend.GetTarget(); }
 	/** Rain now, while blending. */
 	UFUNCTION(BlueprintPure, Category = "BlindSpot") float GetCurrentRain() const { return CurrentRain; }
 
@@ -84,6 +88,7 @@ private:
 	BSLogic::FLightningFlash Flash;
 	FTimerHandle LightningTimer;
 	float MoonBase = 0.f;
+	BSLogic::LightBlend MoonBlend;
 	float CurrentRain = 0.f;
 	float Wetness = 0.f;
 	float NoiseTime = 0.f;

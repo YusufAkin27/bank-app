@@ -38,7 +38,7 @@ namespace
 	constexpr int32 ThumbWidth = 320;
 	constexpr int32 ThumbHeight = 180;
 
-	const FName SavedCircuits[] = { TEXT("Lobby"), TEXT("Ward"), TEXT("Security"), TEXT("Exterior") };
+	const FName SavedCircuits[] = { TEXT("Lobby"), TEXT("Ward"), TEXT("Security"), TEXT("Exterior"), TEXT("Emergency") };
 	const FName SavedVariants[] = { TEXT("Ward_Before"), TEXT("Ward_After") };
 
 	const FBSChapterDef Chapters[] = {

@@ -16,6 +16,11 @@ FName ABSInspectableActor::ResolvePromptKey(const APawn* InstigatorPawn) const
 void ABSInspectableActor::BeginInteract_Implementation(APawn* InstigatorPawn, const FHitResult& Hit)
 {
 	BSWorld::PlayCueAt(this, TEXT("Cloth"), GetActorLocation(), 0.6f);
+	RaiseToEyes(InstigatorPawn, EBSPlayerAnim::PhotoInspect);
+}
+
+void ABSInspectableActor::OnRaised()
+{
 	if (UBSUISubsystem* UI = BSWorld::GameSubsystem<UBSUISubsystem>(this)) { UI->OpenInspect(ItemId); }
 	bUsed = true;
 	BSWorld::SetStoryFlag(this, SetFlag);

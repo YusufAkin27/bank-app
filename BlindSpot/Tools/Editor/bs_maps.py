@@ -228,6 +228,9 @@ class Builder:
 
     def light(self, e, outdoor):
         t = e["type"]
+        tag = f"Circuit.{e['circuit']}" if e.get("circuit") else None
+        if tag and tag not in (e.get("tags") or []):  # UBSLightingStateSubsystem finds plain lights by this tag
+            e = {**e, "tags": [*(e.get("tags") or []), tag]}
         if not HAS_CPP and bs_states.on_mains(e):  # switched off by the PowerCut state of the preview
             e = {**e, "tags": [*e.get("tags", []), bs_states.MAINS, f"{bs_states.BASE}{e.get('intensity', 0)}"]}
         a = self.spawn(getattr(unreal, self.LIGHTS[t]), e, "Lights")

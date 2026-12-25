@@ -108,7 +108,8 @@ void UBSFlashlightComponent::LoadMesh()
 	MeshComponent->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
 	// Lens just behind the light source, so the beam appears to leave the mesh.
 	const FBox MeshBox = Mesh->GetBoundingBox();
-	MeshComponent->SetRelativeLocation(FVector(-MeshBox.Max.X - 1.5f, 0.f, 0.f));
+	MeshOffset = FVector(-MeshBox.Max.X - 1.5f, 0.f, 0.f);
+	MeshComponent->SetRelativeLocation(MeshOffset);
 	MeshComponent->SetVisibility(false);
 	MeshComponent->RegisterComponent();
 
@@ -186,13 +187,14 @@ void UBSFlashlightComponent::SetOn(bool bNewOn)
 	if (bOn && CoreLight && CoreLight->IsVisible()) { UpdateLights(); }
 }
 
-bool UBSFlashlightComponent::ReloadBattery()
+bool UBSFlashlightComponent::ReloadBattery(float Seconds)
 {
 	if (!bOwned || bStowed || ReloadLeft > 0.f || Battery.GetCharge01() > BSTorch::NearlyFull) { return false; }
 	UBSInventoryComponent* Inventory = GetOwner()->FindComponentByClass<UBSInventoryComponent>();
 	if (!Inventory || !Inventory->RemoveItem(BSTorch::BatteryItem)) { return false; }
 
-	ReloadLeft = ReloadSeconds;
+	ReloadLength = Seconds > 0.f ? FMath::Clamp(Seconds, 1.f, 4.f) : ReloadSeconds;
+	ReloadLeft = ReloadLength;
 	PlayCue(TEXT("Battery_Insert"));
 	RefreshVisibility();
 	return true;
@@ -237,7 +239,15 @@ FVector UBSFlashlightComponent::GetBeamDirection() const
 
 FTransform UBSFlashlightComponent::GetGripTransform() const
 {
-	return MeshComponent ? MeshComponent->GetComponentTransform() : GetComponentTransform();
+	// Not read from the mesh: that may hang on the hand which is placed by this.
+	return FTransform(MeshOffset) * GetComponentTransform();
+}
+
+void UBSFlashlightComponent::HoldInHand(USceneComponent* Arms, FName Socket, const FTransform& TorchInSocket)
+{
+	if (!MeshComponent || !Arms) { return; }
+	MeshComponent->AttachToComponent(Arms, FAttachmentTransformRules::KeepRelativeTransform, Socket);
+	MeshComponent->SetRelativeTransform(TorchInSocket);
 }
 
 bool UBSFlashlightComponent::IsIlluminating(const AActor* Actor) const
@@ -307,7 +317,7 @@ void UBSFlashlightComponent::UpdateTransform(float DeltaTime)
 	const FVector ViewForward = View.GetRotation().GetForwardVector();
 
 	// Reloading lowers the torch out of view and back.
-	const float ReloadDip = ReloadLeft > 0.f ? FMath::Sin(UE_PI * (1.f - ReloadLeft / ReloadSeconds)) : 0.f;
+	const float ReloadDip = ReloadLeft > 0.f ? FMath::Sin(UE_PI * (1.f - ReloadLeft / ReloadLength)) : 0.f;
 	FVector Wanted = View.TransformPositionNoScale(HandOffset + HandMotion + FVector(-6.f, 0.f, -16.f) * ReloadDip);
 
 	// The source must never end up inside or behind a wall.

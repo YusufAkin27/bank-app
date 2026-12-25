@@ -4,6 +4,7 @@
 #include "Core/BSGameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Environment/BSLightingStateSubsystem.h"
 #include "Environment/BSPowerSubsystem.h"
 #include "Environment/BSVariantSubsystem.h"
 #include "GameFramework/PlayerController.h"
@@ -25,7 +26,7 @@ ABSPlayerCharacter* UBSCheatManager::GetBSPlayer() const
 void UBSCheatManager::BSHelp()
 {
 	UE_LOG(LogBlindSpot, Display, TEXT("BSGive Item [Count] | BSBattery 0..1 | BSMalfunction Sec | BSHurt Dmg | BSHealth V | BSReality V | "
-		"BSTension Delta | BSEvent Id | BSFlag Flag [Value] | BSObjective Id | BSPower Circuit 0/1 | BSVariant Id 0/1 | BSGoto StartTag | "
+		"BSTension Delta | BSEvent Id | BSFlag Flag [Value] | BSObjective Id | BSPower Circuit 0/1 | BSLighting Normal/PowerCut/Blackout/Lightning [Sec] | BSVariant Id 0/1 | BSGoto StartTag | "
 		"BSMap Map StartTag | BSWater Cm | BSStatus | God"));
 }
 
@@ -96,6 +97,11 @@ void UBSCheatManager::BSObjective(FName ObjectiveId)
 void UBSCheatManager::BSPower(FName Circuit, bool bOn)
 {
 	if (UBSPowerSubsystem* Power = GetWorld()->GetSubsystem<UBSPowerSubsystem>()) { Power->SetCircuitPowered(Circuit, bOn); }
+}
+
+void UBSCheatManager::BSLighting(FName State, float Seconds)
+{
+	if (UBSLightingStateSubsystem* Lighting = GetWorld()->GetSubsystem<UBSLightingStateSubsystem>()) { Lighting->SetLightingState(State, Seconds); }
 }
 
 void UBSCheatManager::BSVariant(FName Variant, bool bActive)

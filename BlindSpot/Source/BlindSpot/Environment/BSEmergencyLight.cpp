@@ -44,25 +44,31 @@ void ABSEmergencyLight::BeginPlay()
 	Super::BeginPlay();
 	BSWorld::CollectScalarMaterials(MeshComponent, TEXT("EmissiveStrength"), Emissives, EmissiveBase);
 	UBSPowerSubsystem* Power = BSWorld::WorldSubsystem<UBSPowerSubsystem>(this);
-	bLit = bAlwaysOn || (Power && !Circuit.IsNone() && !Power->IsCircuitPowered(Circuit));
+	bLit = ShouldBeLit();
 	Level = bLit ? 1.f : 0.f;
 	ApplyLevel();
-	if (Power && !bAlwaysOn) { Power->OnCircuitChanged.AddDynamic(this, &ABSEmergencyLight::HandleCircuitChanged); }
+	if (Power) { Power->OnCircuitChanged.AddDynamic(this, &ABSEmergencyLight::HandleCircuitChanged); }
+}
+
+bool ABSEmergencyLight::ShouldBeLit() const
+{
+	const UBSPowerSubsystem* Power = BSWorld::WorldSubsystem<UBSPowerSubsystem>(this);
+	if (Power && !BatteryCircuit.IsNone() && !Power->IsCircuitPowered(BatteryCircuit)) { return false; }
+	return bAlwaysOn || (!Circuit.IsNone() && (Circuit == BatteryCircuit || (Power && !Power->IsCircuitPowered(Circuit))));
 }
 
 void ABSEmergencyLight::HandleCircuitChanged(FName ChangedCircuit, bool bPowered)
 {
-	if (ChangedCircuit != Circuit || Circuit.IsNone()) { return; }
+	if (ChangedCircuit.IsNone() || (ChangedCircuit != Circuit && ChangedCircuit != BatteryCircuit)) { return; }
 	FTimerManager& Timers = GetWorldTimerManager();
 	Timers.ClearTimer(SwitchTimer);
-	if (bPowered)
-	{
-		Timers.SetTimer(SwitchTimer, this, &ABSEmergencyLight::GoDark, 1.2f, false);
-		return;
-	}
+	const bool bWanted = ShouldBeLit();
+	if (bWanted == bLit) { return; }
+	// A blackout travels; the relay follows it. Mains that are back put the lamp out after a moment.
 	const UBSPowerSubsystem* Power = BSWorld::WorldSubsystem<UBSPowerSubsystem>(this);
-	const float Front = Power ? Power->GetShutdownDelay(Circuit, GetActorLocation()) : 0.f;
-	Timers.SetTimer(SwitchTimer, this, &ABSEmergencyLight::LightUp, FMath::Max(Front + SwitchDelay, 0.01f), false);
+	const float Front = Power && !bPowered ? Power->GetShutdownDelay(ChangedCircuit, GetActorLocation()) : 0.f;
+	const float Relay = bWanted ? SwitchDelay : (bPowered ? 1.2f : 0.f);
+	Timers.SetTimer(SwitchTimer, this, bWanted ? &ABSEmergencyLight::LightUp : &ABSEmergencyLight::GoDark, FMath::Max(Front + Relay, 0.01f), false);
 }
 
 void ABSEmergencyLight::LightUp()

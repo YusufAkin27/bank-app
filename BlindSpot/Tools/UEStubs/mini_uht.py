@@ -512,6 +512,7 @@ class Uht:
                 kw = "enum class" if t.underlying != "legacy" else None
                 if kw:
                     lines.append(f"{kw} {t.name}{' : ' + t.underlying if t.underlying else ''};")
+                    lines.append(f"template<> UEnum* StaticEnum<{t.name}>();")
                 continue
             if not t.genline:
                 continue

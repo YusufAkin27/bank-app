@@ -38,11 +38,8 @@ namespace BSHorrorTools
 
 	EBSCreatureAnim ParsePose(FName Name)
 	{
-		if (Name == TEXT("Idle")) return EBSCreatureAnim::Idle;
-		if (Name == TEXT("Search")) return EBSCreatureAnim::Search;
-		if (Name == TEXT("InspectLocker")) return EBSCreatureAnim::InspectLocker;
-		if (Name == TEXT("Walk")) return EBSCreatureAnim::Walk;
-		return EBSCreatureAnim::Observe;
+		const int64 Value = StaticEnum<EBSCreatureAnim>()->GetValueByNameString(Name.ToString());
+		return Value > 0 ? static_cast<EBSCreatureAnim>(Value) : EBSCreatureAnim::Observe;
 	}
 
 	/** Doors that belong to the way in and out are never touched by random events. */

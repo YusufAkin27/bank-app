@@ -7,37 +7,66 @@
 #include "AnimationRuntime.h"
 #include "BoneContainer.h"
 #include "BonePose.h"
+#include "Core/BSAnimClips.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBSCreatureAnim, Log, All);
 
 namespace
 {
+	/** V05 clip, the clip of the first version when that one is missing, and the relative that stands in when both are. */
 	struct FBSClipInfo
 	{
 		EBSCreatureAnim Anim;
-		const TCHAR* Asset;
+		const TCHAR* Name;
+		const TCHAR* OldName;
+		EBSCreatureAnim Relative;
+		bool bLoop;
+		/** Ground speed the clip was authored for, cm/s; 0 = stands. Keep equal to "speed" in Tools/Blender/anim/clips.py. */
+		float Speed;
+		/** Turns the head by itself: no look-at on top. */
+		bool bOwnHead;
+		/** Pairs of steps in one round of a gait, for fades on the same foot. */
+		float StepPairs = 1.f;
 	};
 
 	const FBSClipInfo GClips[] =
 	{
-		{ EBSCreatureAnim::Idle, TEXT("A_Wit_Idle") },
-		{ EBSCreatureAnim::Walk, TEXT("A_Wit_Walk") },
-		{ EBSCreatureAnim::Run, TEXT("A_Wit_Run") },
-		{ EBSCreatureAnim::Search, TEXT("A_Wit_Search") },
-		{ EBSCreatureAnim::Observe, TEXT("A_Wit_Observe") },
-		{ EBSCreatureAnim::Attack, TEXT("A_Wit_Attack") },
-		{ EBSCreatureAnim::InspectLocker, TEXT("A_Wit_InspectLocker") },
-		{ EBSCreatureAnim::Retreat, TEXT("A_Wit_Retreat") }
+		{ EBSCreatureAnim::Idle, TEXT("Idle_Normal"), TEXT("Idle"), EBSCreatureAnim::Auto, true, 0.f, false },
+		{ EBSCreatureAnim::IdleBreathing, TEXT("Idle_Breathing"), nullptr, EBSCreatureAnim::Idle, true, 0.f, false },
+		{ EBSCreatureAnim::IdleTwitch, TEXT("Idle_Twitch"), nullptr, EBSCreatureAnim::Idle, true, 0.f, false },
+		{ EBSCreatureAnim::Observe, TEXT("Idle_HeadTilt"), TEXT("Observe"), EBSCreatureAnim::Idle, true, 0.f, false },
+		{ EBSCreatureAnim::Search, TEXT("Search"), nullptr, EBSCreatureAnim::IdleBreathing, true, 0.f, true },
+		{ EBSCreatureAnim::Walk, TEXT("Walk_Slow"), TEXT("Walk"), EBSCreatureAnim::Idle, true, 105.f, false, 2.f },
+		{ EBSCreatureAnim::WalkStalk, TEXT("Walk_Stalk"), nullptr, EBSCreatureAnim::Walk, true, 62.f, false, 2.f },
+		{ EBSCreatureAnim::WalkInvestigate, TEXT("Walk_Investigate"), nullptr, EBSCreatureAnim::Walk, true, 80.f, true, 3.f },
+		{ EBSCreatureAnim::Run, TEXT("Run_Chase"), TEXT("Run"), EBSCreatureAnim::Walk, true, 385.f, false, 2.f },
+		{ EBSCreatureAnim::Retreat, TEXT("Retreat"), nullptr, EBSCreatureAnim::Walk, true, 105.f, true, 2.f },
+		{ EBSCreatureAnim::Crawl, TEXT("Crawl"), nullptr, EBSCreatureAnim::Walk, true, 60.f, true },
+		{ EBSCreatureAnim::TurnLeft, TEXT("Turn_Left"), nullptr, EBSCreatureAnim::Idle, false, 0.f, true },
+		{ EBSCreatureAnim::TurnRight, TEXT("Turn_Right"), nullptr, EBSCreatureAnim::Idle, false, 0.f, true },
+		{ EBSCreatureAnim::Turn180, TEXT("Turn_180"), nullptr, EBSCreatureAnim::Idle, false, 0.f, true },
+		{ EBSCreatureAnim::LookUp, TEXT("Look_Up"), nullptr, EBSCreatureAnim::Search, false, 0.f, true },
+		{ EBSCreatureAnim::LookDown, TEXT("Look_Down"), nullptr, EBSCreatureAnim::Search, false, 0.f, true },
+		{ EBSCreatureAnim::Listen, TEXT("Listen"), nullptr, EBSCreatureAnim::Search, false, 0.f, true },
+		{ EBSCreatureAnim::Reach, TEXT("Reach"), nullptr, EBSCreatureAnim::Observe, false, 0.f, false },
+		{ EBSCreatureAnim::OpenDoor, TEXT("Open_Door"), nullptr, EBSCreatureAnim::Idle, false, 0.f, true },
+		{ EBSCreatureAnim::InspectLocker, TEXT("Inspect_Locker"), TEXT("InspectLocker"), EBSCreatureAnim::Search, false, 0.f, true },
+		{ EBSCreatureAnim::SearchUnderBed, TEXT("Search_Under_Bed"), nullptr, EBSCreatureAnim::InspectLocker, false, 0.f, true },
+		{ EBSCreatureAnim::Crouch, TEXT("Crouch"), nullptr, EBSCreatureAnim::Idle, false, 0.f, true },
+		{ EBSCreatureAnim::StandUp, TEXT("Stand_Up"), nullptr, EBSCreatureAnim::Idle, false, 0.f, true },
+		{ EBSCreatureAnim::Attack, TEXT("Attack"), nullptr, EBSCreatureAnim::Observe, false, 0.f, true },
+		{ EBSCreatureAnim::Grab, TEXT("Grab"), nullptr, EBSCreatureAnim::Attack, false, 0.f, true },
+		{ EBSCreatureAnim::Disappear, TEXT("Disappear"), nullptr, EBSCreatureAnim::Observe, false, 0.f, true }
 	};
 
-	bool IsLooping(EBSCreatureAnim Anim)
+	/** Null for Auto. */
+	const FBSClipInfo* FindInfo(EBSCreatureAnim Anim)
 	{
-		return Anim != EBSCreatureAnim::Attack && Anim != EBSCreatureAnim::InspectLocker;
-	}
-
-	bool IsLocomotion(EBSCreatureAnim Anim)
-	{
-		return Anim == EBSCreatureAnim::Walk || Anim == EBSCreatureAnim::Run || Anim == EBSCreatureAnim::Retreat;
+		for (const FBSClipInfo& Info : GClips)
+		{
+			if (Info.Anim == Anim) { return &Info; }
+		}
+		return nullptr;
 	}
 }
 
@@ -52,8 +81,10 @@ void FBSCreatureAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float DeltaS
 	WantedRate = Source->Rate;
 	WantedFade = Source->Fade;
 	WantedSerial = Source->Serial;
-	bWantedLoop = IsLooping(Source->Current);
-	bWantedLocomotion = IsLocomotion(Source->Current);
+	const FBSClipInfo* Info = FindInfo(Source->Current);
+	bWantedLoop = !Info || Info->bLoop;
+	bWantedLocomotion = Info && Info->Speed > 0.f;
+	WantedStepPairs = Info ? Info->StepPairs : 1.f;
 	WantedHead = Source->HeadAngles;
 	NeckBone = Source->NeckBone;
 	HeadBone = Source->HeadBone;
@@ -68,12 +99,15 @@ void FBSCreatureAnimProxy::Update(float DeltaSeconds)
 		Next.Clip = WantedClip;
 		Next.bLoop = bWantedLoop;
 		Next.bLocomotion = bWantedLocomotion;
+		Next.StepPairs = WantedStepPairs;
 		Next.FadeSeconds = FMath::Max(0.01f, WantedFade);
 		Next.Alpha = Layers.IsEmpty() ? 1.f : 0.f;
 		// Walk and run stay on the same foot across the fade.
 		if (!Layers.IsEmpty() && Layers.Last().bLocomotion && Next.bLocomotion && Layers.Last().Clip->GetPlayLength() > 0.f)
 		{
-			Next.Time = Layers.Last().Time / Layers.Last().Clip->GetPlayLength() * WantedClip->GetPlayLength();
+			const FLayer& Last = Layers.Last();
+			const double Step = FMath::Frac(Last.Time / Last.Clip->GetPlayLength() * Last.StepPairs);
+			Next.Time = Step / Next.StepPairs * WantedClip->GetPlayLength();
 		}
 		if (Layers.Num() >= 4)
 		{
@@ -126,10 +160,7 @@ void FBSCreatureAnimProxy::Update(float DeltaSeconds)
 
 void FBSCreatureAnimProxy::EvaluateLayer(const FLayer& Layer, FPoseContext& Output)
 {
-	FAnimationPoseData PoseData(Output);
-	// VERIFY-UE58: FAnimExtractContext(double, bool, FDeltaTimeRecord, bool) argument list.
-	const FAnimExtractContext Extraction(Layer.Time, false, FDeltaTimeRecord(), Layer.bLoop);
-	Layer.Clip->GetAnimationPose(PoseData, Extraction);
+	BSAnimClips::Sample(*Layer.Clip, Layer.Time, Layer.bLoop, Output);
 }
 
 bool FBSCreatureAnimProxy::Evaluate(FPoseContext& Output)
@@ -215,66 +246,98 @@ void UBSCreatureAnimInstance::NativeInitializeAnimation()
 
 void UBSCreatureAnimInstance::LoadClips()
 {
-	const USkeleton* MeshSkeleton = CurrentSkeleton;
+	const auto Load = [this](const TCHAR* Name) -> UAnimSequence*
+	{
+		return Name ? BSAnimClips::Load(TEXT("/Game/BlindSpot/Characters/Witness"), FString::Printf(TEXT("A_Wit_%s"), Name), CurrentSkeleton) : nullptr;
+	};
+	FString Missing;
 	for (const FBSClipInfo& Info : GClips)
 	{
-		const FString Path = FString::Printf(TEXT("/Game/BlindSpot/Characters/Witness/%s.%s"), Info.Asset, Info.Asset);
-		UAnimSequence* Clip = TSoftObjectPtr<UAnimSequence>(FSoftObjectPath(Path)).LoadSynchronous();
+		UAnimSequence* Clip = Load(Info.Name);
 		if (!Clip)
 		{
-			UE_LOG(LogBSCreatureAnim, Warning, TEXT("Animation %s is missing."), *Path);
-			continue;
+			Clip = Load(Info.OldName);
 		}
-		if (MeshSkeleton && Clip->GetSkeleton() != MeshSkeleton)
+		if (Clip)
 		{
-			UE_LOG(LogBSCreatureAnim, Warning, TEXT("Animation %s uses another skeleton and is ignored."), *Path);
-			continue;
+			Clips.Add(Info.Anim, Clip);
 		}
-		Clips.Add(Info.Anim, Clip);
+		else if (Info.Name)
+		{
+			Missing += FString::Printf(TEXT(" %s"), Info.Name);
+		}
 	}
+	if (!Clips.Contains(EBSCreatureAnim::Idle))
+	{
+		UE_LOG(LogBSCreatureAnim, Warning, TEXT("The Witness has no idle clip and stands in its reference pose."));
+	}
+	if (!Missing.IsEmpty())
+	{
+		UE_LOG(LogBSCreatureAnim, Log, TEXT("Witness clips without a file, replaced by relatives:%s"), *Missing);
+	}
+}
+
+float UBSCreatureAnimInstance::GetClipSeconds(EBSCreatureAnim Anim) const
+{
+	const TObjectPtr<UAnimSequence>* Clip = Clips.Find(Anim);
+	return Clip && *Clip ? (*Clip)->GetPlayLength() : 0.f;
+}
+
+EBSCreatureAnim UBSCreatureAnimInstance::Resolve(EBSCreatureAnim Wanted) const
+{
+	// Every chain of relatives ends at Idle and then Auto.
+	while (Wanted != EBSCreatureAnim::Auto && !Clips.Contains(Wanted))
+	{
+		const FBSClipInfo* Info = FindInfo(Wanted);
+		Wanted = Info ? Info->Relative : EBSCreatureAnim::Auto;
+	}
+	return Wanted;
+}
+
+EBSCreatureAnim UBSCreatureAnimInstance::NextIdle(float DeltaSeconds)
+{
+	IdleLeft -= DeltaSeconds;
+	if (IdleLeft <= 0.f)
+	{
+		const float Roll = FMath::FRand();
+		IdleVariant = Roll < 0.45f ? EBSCreatureAnim::Idle : (Roll < 0.8f ? EBSCreatureAnim::IdleBreathing : EBSCreatureAnim::IdleTwitch);
+		// Whole rounds, so that the change comes where the loop closes.
+		IdleLeft = FMath::Max(GetClipSeconds(Resolve(IdleVariant)), 2.f) * (IdleVariant == EBSCreatureAnim::IdleTwitch ? 1.f : 2.f);
+	}
+	return IdleVariant;
 }
 
 EBSCreatureAnim UBSCreatureAnimInstance::Choose(const ABSCreatureCharacter& Creature, float Speed) const
 {
-	EBSCreatureAnim Wanted = Creature.GetAnimOverride();
-	if (Wanted == EBSCreatureAnim::Auto)
+	if (Creature.GetAnimOverride() != EBSCreatureAnim::Auto)
 	{
-		const EBSCreatureState State = Creature.GetState();
-		if (State == EBSCreatureState::Attack)
-		{
-			Wanted = EBSCreatureAnim::Attack;
-		}
-		else if (Speed > 260.f)
-		{
-			Wanted = EBSCreatureAnim::Run;
-		}
-		else if (Speed > 12.f)
-		{
-			Wanted = State == EBSCreatureState::Retreat ? EBSCreatureAnim::Retreat : EBSCreatureAnim::Walk;
-		}
-		else if (State == EBSCreatureState::Search || State == EBSCreatureState::Investigate)
-		{
-			Wanted = EBSCreatureAnim::Search;
-		}
-		else if (State == EBSCreatureState::Observe || State == EBSCreatureState::Stalk)
-		{
-			Wanted = EBSCreatureAnim::Observe;
-		}
-		else
-		{
-			Wanted = EBSCreatureAnim::Idle;
-		}
+		return Creature.GetAnimOverride();
 	}
-	if (Clips.Contains(Wanted))
+	if (Creature.IsActing())
 	{
-		return Wanted;
+		return Creature.GetAction();
 	}
-	// Missing clip: the nearest relative.
-	if (IsLocomotion(Wanted) && Clips.Contains(EBSCreatureAnim::Walk))
+	const EBSCreatureState State = Creature.GetState();
+	const bool bMoving = Speed > 12.f;
+	if (State == EBSCreatureState::Attack)
 	{
-		return EBSCreatureAnim::Walk;
+		return EBSCreatureAnim::Attack;
 	}
-	return Clips.Contains(EBSCreatureAnim::Idle) ? EBSCreatureAnim::Idle : EBSCreatureAnim::Auto;
+	if (Creature.IsLow())
+	{
+		// Crouch goes from standing to the floor; after the first crawl a halt is a frozen crawl.
+		return bMoving || Current == EBSCreatureAnim::Crawl ? EBSCreatureAnim::Crawl : EBSCreatureAnim::Crouch;
+	}
+	const bool bSearching = State == EBSCreatureState::Search || State == EBSCreatureState::Investigate;
+	if (bMoving)
+	{
+		if (Speed > 260.f) { return EBSCreatureAnim::Run; }
+		if (State == EBSCreatureState::Retreat) { return EBSCreatureAnim::Retreat; }
+		if (Creature.GetGait() == EBSCreatureGait::Slow) { return EBSCreatureAnim::WalkStalk; }
+		return bSearching && Creature.GetGait() == EBSCreatureGait::Walk ? EBSCreatureAnim::WalkInvestigate : EBSCreatureAnim::Walk;
+	}
+	if (bSearching) { return EBSCreatureAnim::Search; }
+	return State == EBSCreatureState::Observe || State == EBSCreatureState::Stalk ? EBSCreatureAnim::Observe : EBSCreatureAnim::Idle;
 }
 
 void UBSCreatureAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
@@ -287,31 +350,33 @@ void UBSCreatureAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	}
 	const float Speed = static_cast<float>(Creature->GetVelocity().Size2D());
 
-	const EBSCreatureAnim Next = Choose(*Creature, Speed);
-	if (Next != Current)
+	EBSCreatureAnim Next = Choose(*Creature, Speed);
+	if (Next == EBSCreatureAnim::Idle && !Creature->IsPosed())
 	{
-		Fade = Next == EBSCreatureAnim::Attack ? 0.12f : (Next == EBSCreatureAnim::Run ? 0.2f : 0.35f);
+		Next = NextIdle(DeltaSeconds);
+	}
+	Next = Resolve(Next);
+	const bool bNewAction = Creature->IsActing() && Creature->GetActionSerial() != SeenAction;
+	SeenAction = Creature->GetActionSerial();
+	if (Next != Current || bNewAction)
+	{
+		const bool bStrike = Next == EBSCreatureAnim::Attack || Next == EBSCreatureAnim::Grab;
+		Fade = bStrike ? 0.12f : (Next == EBSCreatureAnim::Run ? 0.2f : 0.35f);
 		Current = Next;
 		++Serial;
 	}
 
-	switch (Current)
+	const FBSClipInfo* Info = FindInfo(Current);
+	Rate = 1.f;
+	if (Info && Info->Speed > 0.f)
 	{
-	case EBSCreatureAnim::Walk:
-	case EBSCreatureAnim::Retreat:
-		Rate = FMath::Clamp(Speed / FMath::Max(1.f, WalkClipSpeed), 0.4f, 2.1f);
-		break;
-	case EBSCreatureAnim::Run:
-		Rate = FMath::Clamp(Speed / FMath::Max(1.f, RunClipSpeed), 0.6f, 1.4f);
-		break;
-	default:
-		Rate = 1.f;
-		break;
+		const bool bRun = Current == EBSCreatureAnim::Run;
+		Rate = FMath::Clamp(Speed / Info->Speed, bRun ? 0.6f : (Current == EBSCreatureAnim::Crawl ? 0.f : 0.4f), bRun ? 1.4f : 2.1f);
 	}
 
 	FVector Target;
 	HeadAngles = FVector2D::ZeroVector;
-	if (Creature->GetHeadLook(Target) && Current != EBSCreatureAnim::Attack && Current != EBSCreatureAnim::InspectLocker)
+	if (Creature->GetHeadLook(Target) && !(Info && Info->bOwnHead))
 	{
 		const FVector HeadLocation = Creature->GetFeetLocation() + FVector(0.0, 0.0, 190.0);
 		const FVector Local = Creature->GetActorTransform().InverseTransformVectorNoScale(Target - HeadLocation);

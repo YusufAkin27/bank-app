@@ -1,6 +1,7 @@
 // g++ -std=c++20 -Wall -Wextra -ISource/BlindSpot Tools/Tests/test_environment_logic.cpp -o <out> && <out>
 #include "Core/Logic/DoorModel.h"
 #include "Core/Logic/FlickerModel.h"
+#include "Core/Logic/LightBlend.h"
 #include "Core/Logic/PowerModel.h"
 
 #include <cstdio>
@@ -304,12 +305,39 @@ static void TestPower()
 	CHECK(Power.SetPowered("Ward", true) && Power.ShutdownDelay("Ward", { 3000.0, 0.0, 0.0 }, 11.0) == 0.0);
 }
 
+static void TestLightBlend()
+{
+	LightBlend Moon;
+	CHECK(Moon.Advance(1.f) == 1.f && !Moon.IsBlending());
+	Moon.SetTarget(0.06f, 4.f);
+	float Last = 1.f;
+	float LargestStep = 0.f;
+	int Frames = 0;
+	while (Moon.IsBlending() && Frames < 1000)
+	{
+		const float Now = Moon.Advance(1.f / 60.f);
+		CHECK(Now <= Last && Now >= 0.0599f);
+		LargestStep = std::max(LargestStep, Last - Now);
+		Last = Now;
+		++Frames;
+	}
+	CHECK(std::abs(Frames - 240) <= 2 && LargestStep < 0.01f && Near(Last, 0.06, 1e-4));
+	// Turned round half way: no jump.
+	Moon.SetTarget(1.f, 4.f);
+	const float Half = Moon.Advance(2.f);
+	Moon.SetTarget(0.06f, 1.f);
+	CHECK(Near(Moon.Advance(0.f), Half, 1e-5) && Moon.Advance(5.f) < 0.061f);
+	Moon.SetTarget(1.f, 0.f);
+	CHECK(Moon.Advance(0.f) == 1.f && Near(Moon.GetTarget(), 1.0, 1e-6));
+}
+
 int main()
 {
 	TestDoor();
 	TestFlicker();
 	TestLightning();
 	TestPower();
+	TestLightBlend();
 	std::printf("environment logic: %d checks, %d failures\n", GChecks, GFailures);
 	return GFailures == 0 ? 0 : 1;
 }

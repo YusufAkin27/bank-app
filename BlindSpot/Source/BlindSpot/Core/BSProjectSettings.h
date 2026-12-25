@@ -30,6 +30,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Data") TSoftObjectPtr<UDataTable> AudioCueTable;
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Data") TSoftObjectPtr<UDataTable> HorrorEventTable;
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Data") TSoftObjectPtr<UDataTable> ObjectiveTable;
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Data") TSoftObjectPtr<UDataTable> LightingStateTable;
 
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "AI") TSoftClassPtr<ACharacter> CreatureClass;
 

@@ -1,5 +1,6 @@
 // Engine-free tests of the horror logic.
 // g++ -std=c++20 -Wall -Wextra -O2 -I Source/BlindSpot Tools/Tests/test_horror_logic.cpp -o /tmp/t && /tmp/t [path/to/DT_HorrorEvents.csv]
+#include "Core/Logic/ActionMotion.h"
 #include "Core/Logic/CreatureBrain.h"
 #include "Core/Logic/EndingResolver.h"
 #include "Core/Logic/EventScheduler.h"
@@ -23,6 +24,29 @@ static int GChecks = 0;
 
 static std::mt19937 GRng(20081998u);
 static float Rand01() { return std::uniform_real_distribution<float>(0.f, 1.f)(GRng); }
+
+// ---------------------------------------------------------------------------------------------------- clip travel
+
+static void TestActionMotion()
+{
+	using BSLogic::ActionMotion;
+	using BSLogic::EActionMotion;
+	CHECK(ActionMotion::TurnFor(40.f) == EActionMotion::None && ActionMotion::TurnFor(-90.f) == EActionMotion::TurnLeft, "small and left");
+	CHECK(ActionMotion::TurnFor(90.f) == EActionMotion::TurnRight && ActionMotion::TurnFor(-170.f) == EActionMotion::Turn180, "right and round");
+	CHECK(ActionMotion::TurnDegrees(EActionMotion::Turn180, 170.f) == -190.f && ActionMotion::TurnDegrees(EActionMotion::Turn180, -170.f) == -170.f, "always over the left shoulder");
+	const EActionMotion All[] = { EActionMotion::TurnLeft, EActionMotion::TurnRight, EActionMotion::Turn180, EActionMotion::OpenDoor, EActionMotion::Disappear };
+	for (const EActionMotion Motion : All)
+	{
+		float Last = 0.f;
+		for (float Time = 0.f; Time < 4.f; Time += 1.f / 60.f)
+		{
+			const float Now = ActionMotion::Share(Motion, Time);
+			CHECK(Now >= Last - 1e-5f && Now <= 1.00001f && Now - Last < 0.04f, "clip %d at %.2f s: %f after %f", static_cast<int>(Motion), Time, Now, Last);
+			Last = Now;
+		}
+		CHECK(Last == 1.f, "clip %d ends at %f", static_cast<int>(Motion), Last);
+	}
+}
 
 // ---------------------------------------------------------------------------------------------------- noise
 
@@ -472,6 +496,7 @@ static void TestDemoFlow()
 
 int main(int Argc, char** Argv)
 {
+	TestActionMotion();
 	TestNoise();
 	TestTension();
 	TestScheduler(Argc > 1 ? Argv[1] : nullptr);

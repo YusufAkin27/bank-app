@@ -29,8 +29,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Flashlight") void SetOn(bool bNewOn);
 	UFUNCTION(BlueprintPure, Category = "Flashlight") bool IsOn() const { return bOn; }
 	UFUNCTION(BlueprintPure, Category = "Flashlight") float GetBattery01() const { return Battery.GetCharge01(); }
-	/** Swaps in one Battery from the owner's inventory. False when there is none or the current one is nearly full. */
-	UFUNCTION(BlueprintCallable, Category = "Flashlight") bool ReloadBattery();
+	/** Swaps in one Battery from the owner's inventory. False when there is none or the current one is nearly full.
+	 *  Seconds = length of the hand animation, 0 = ReloadSeconds. */
+	UFUNCTION(BlueprintCallable, Category = "Flashlight") bool ReloadBattery(float Seconds = 0.f);
 	UFUNCTION(BlueprintPure, Category = "Flashlight") bool IsReloading() const { return ReloadLeft > 0.f; }
 	UFUNCTION(BlueprintCallable, Category = "Flashlight") void TriggerMalfunction(float Seconds);
 	/** For save games and cheats. */
@@ -51,6 +52,8 @@ public:
 	void SnapToCamera() { bSnap = true; }
 	/** World transform of the grip for the right-hand IK. */
 	FTransform GetGripTransform() const;
+	/** From now on the visible torch sits in the hand; the hand is brought to the beam. */
+	void HoldInHand(USceneComponent* Arms, FName Socket, const FTransform& TorchInSocket);
 
 	UPROPERTY(BlueprintAssignable, Category = "Flashlight") FBSBatteryChanged OnBatteryChanged;
 
@@ -66,8 +69,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float SpillInnerAngle = 12.f;
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float SpillOuterAngle = 40.f;
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float Range = 2600.f;
-	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float FullTemperature = 4300.f;
-	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float DyingTemperature = 2300.f;
+	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float FullTemperature = 3200.f;
+	/** Reached only at zero output; just before the battery dies the beam has about 2260 K. */
+	UPROPERTY(EditAnywhere, Category = "Flashlight|Beam") float DyingTemperature = 2000.f;
 	/** Right hand, relative to the camera. */
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Hand") FVector HandOffset = FVector(26.f, 15.f, -17.f);
 	UPROPERTY(EditAnywhere, Category = "Flashlight|Hand") float FollowRate = 13.f;
@@ -99,6 +103,8 @@ private:
 	float Output = 0.f;
 	float ExposureScale = 1.f;
 	float ReloadLeft = 0.f;
+	float ReloadLength = 1.f;
+	FVector MeshOffset = FVector::ZeroVector;
 	float LastBroadcast = -1.f;
 	bool bOwned = false;
 	bool bOn = false;

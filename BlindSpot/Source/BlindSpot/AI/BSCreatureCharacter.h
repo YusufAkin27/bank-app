@@ -2,6 +2,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/Logic/ActionMotion.h"
 #include "GameFramework/Character.h"
 #include "Core/BSTypes.h"
 #include "BSCreatureCharacter.generated.h"
@@ -27,9 +28,14 @@ enum class EBSCreaturePresence : uint8
 UENUM(BlueprintType)
 enum class EBSCreatureGait : uint8 { Slow, Walk, Fast, Run };
 
-/** Animation override for scripted poses. Auto = follow speed and state. */
+/** Everything the Witness can play; the clips are listed in BSCreatureAnimInstance.cpp. Auto = follow speed and state. */
 UENUM(BlueprintType)
-enum class EBSCreatureAnim : uint8 { Auto, Idle, Walk, Run, Search, Observe, Attack, InspectLocker, Retreat };
+enum class EBSCreatureAnim : uint8
+{
+	Auto, Idle, Walk, Run, Search, Observe, Attack, InspectLocker, Retreat,
+	IdleBreathing, IdleTwitch, WalkStalk, WalkInvestigate, TurnLeft, TurnRight, Turn180, LookUp, LookDown, Listen, Reach,
+	OpenDoor, SearchUnderBed, Crouch, Crawl, StandUp, Grab, Disappear
+};
 
 UCLASS()
 class BLINDSPOT_API ABSCreatureCharacter : public ACharacter
@@ -80,6 +86,26 @@ public:
 	void SetAnimOverride(EBSCreatureAnim Anim) { AnimOverride = Anim; }
 	EBSCreatureAnim GetAnimOverride() const { return AnimOverride; }
 
+	/** This very clip is loaded, not only a stand-in for it. */
+	bool HasClip(EBSCreatureAnim Anim) const { return GetClipSeconds(Anim) > 0.f; }
+	float GetClipSeconds(EBSCreatureAnim Anim) const;
+	/**
+	 * Plays a clip once over the state animation, including the step or turn that belongs to it. Returns its length, 0 when the clip is missing.
+	 * It ends early when the body starts to walk, by StopAction and with the presence.
+	 */
+	float PlayAction(EBSCreatureAnim Anim);
+	void StopAction();
+	bool IsActing() const { return Action != EBSCreatureAnim::Auto; }
+	EBSCreatureAnim GetAction() const { return Action; }
+	/** Grows with every PlayAction, so that the same clip can follow itself. */
+	uint32 GetActionSerial() const { return ActionSerial; }
+	/** Turns on the spot with a turn clip. False when the angle is small or the clip is missing; then turn by hand. */
+	bool TurnTo(float Yaw);
+
+	/** Down on hands and feet: crouches, then crawls. Without the clips it stays upright. */
+	bool SetLow(bool bNewLow);
+	bool IsLow() const { return bLow; }
+
 	/** The faceless head turns toward what it hears. */
 	void SetHeadLook(const FVector& WorldTarget) { HeadTarget = WorldTarget; bHeadLook = true; }
 	void ClearHeadLook() { bHeadLook = false; }
@@ -91,6 +117,8 @@ public:
 	/** Alert, attack, whisper... attached to the head. */
 	void PlayVoice(FName Cue);
 
+	virtual void Tick(float DeltaSeconds) override;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -101,6 +129,7 @@ private:
 	void StartLoops();
 	void StopLoops(float FadeSeconds);
 	void LoadBody();
+	class UBSCreatureAnimInstance* GetClips() const;
 
 	/** Shown only when SK_Witness is missing, so that a chase is never invisible. */
 	UPROPERTY(VisibleAnywhere, Category = "BlindSpot") TObjectPtr<UStaticMeshComponent> Fallback;
@@ -111,6 +140,13 @@ private:
 	EBSCreatureGait Gait = EBSCreatureGait::Walk;
 	EBSCreatureAnim AnimOverride = EBSCreatureAnim::Auto;
 	FVector HeadTarget = FVector::ZeroVector;
+	EBSCreatureAnim Action = EBSCreatureAnim::Auto;
+	BSLogic::EActionMotion ActionMotion = BSLogic::EActionMotion::None;
+	uint32 ActionSerial = 0;
+	float ActionTime = 0.f;
+	float ActionSeconds = 0.f;
+	float ActionYaw = 0.f;
+	bool bLow = false;
 	bool bHeadLook = false;
 	bool bPosed = false;
 	bool bHasBody = false;

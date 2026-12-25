@@ -80,6 +80,11 @@ private:
 	void RunChase();
 	void RunAttack();
 	void RunInspect(float Dt);
+	void RunStalk(float Dt);
+	/** Walks to a place that the player does not see, if there is one. */
+	void GoToCover();
+	/** Walks to an exit or out of sight. */
+	void LeaveScene();
 
 	bool GoTo(const FVector& Floor, float AcceptRadius);
 	void Halt();
@@ -124,6 +129,10 @@ private:
 	bool bArrived = false;
 	bool bPathFailed = false;
 	bool bListenAtDoor = false;
+	/** One reach for the player per visit, one listening pose per lead or noise. */
+	bool bReached = false;
+	bool bListened = false;
+	float ListenedToNoise = -1000.f;
 	bool bSideStep = false;
 	float PauseLeft = 0.f;
 	int32 PatrolIndex = INDEX_NONE;
@@ -143,6 +152,9 @@ private:
 	// --- doors and getting stuck -----------------------------------------------------------------------------
 	TWeakObjectPtr<ABSDoorActor> WaitingDoor;
 	float DoorWait = 0.f;
+	/** Seconds until the hand of the door clip presses the handle; 0 without the clip. */
+	float DoorHandleTime = 0.f;
+	bool bDoorAsked = false;
 	TMap<TWeakObjectPtr<ABSDoorActor>, float> BlockedDoors;
 	FVector StuckAnchor = FVector::ZeroVector;
 	float StuckSeconds = 0.f;

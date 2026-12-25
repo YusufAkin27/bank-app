@@ -262,7 +262,7 @@ def check_direct_includes(rep, texts):
 
 
 def check_tables(rep, uht):
-    known = {"DT_Items": "FBSItemRow", "DT_Documents": "FBSDocumentRow", "DT_AudioCues": "FBSAudioCueRow", "DT_HorrorEvents": "FBSHorrorEventRow", "DT_Objectives": "FBSObjectiveRow"}
+    known = {"DT_Items": "FBSItemRow", "DT_Documents": "FBSDocumentRow", "DT_AudioCues": "FBSAudioCueRow", "DT_HorrorEvents": "FBSHorrorEventRow", "DT_Objectives": "FBSObjectiveRow", "DT_LightingStates": "FBSLightingStateRow"}
     count = 0
     for f in sorted(ROOT.rglob("DT_*.csv")):
         text = f.read_text(encoding="utf-8-sig")

@@ -32,7 +32,7 @@ ANIMATIONS = {
     "A_Ply_": "Idle Walk Run Flashlight_Hold Flashlight_Toggle Battery_Change Door_Grip Door_Push Drawer_Open Key_Use Pickup Photo_Inspect Document_Read Locker_Hide Recoil".split(),
 }
 # Names BSCreatureAnimInstance.cpp loads -> V05 clip that is imported under this name too when no file of that name exists
-ANIMATION_ALIASES = {"A_Wit_Idle": "A_Wit_Idle_Normal", "A_Wit_Walk": "A_Wit_Walk_Stalk", "A_Wit_Run": "A_Wit_Run_Chase", "A_Wit_Search": "A_Wit_Walk_Investigate",
+ANIMATION_ALIASES = {"A_Wit_Idle": "A_Wit_Idle_Normal", "A_Wit_Walk": "A_Wit_Walk_Slow", "A_Wit_Run": "A_Wit_Run_Chase",
                      "A_Wit_Observe": "A_Wit_Idle_HeadTilt", "A_Wit_InspectLocker": "A_Wit_Inspect_Locker"}
 BUILTIN_MATERIALS = {"MI_FX_Dust": {"master": "M_Dust", "surface": "Default", "status": "final"}}  # used by bs_maps
 
