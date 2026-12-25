@@ -838,7 +838,7 @@
   "surface": "Glass"
  },
  "MI_Veh_Decals": {
-  "master": "M_Surface",
+  "master": "M_Decal",
   "textures": {
    "BC": "T_Veh_Cluster_BC"
   },
@@ -979,9 +979,9 @@
    "ORM": "T_Veh_Paint_ORM"
   },
   "scalars": {
-   "Tiling": 1,
+   "Tiling": 2,
    "RoughnessScale": 1.0,
-   "NormalStrength": 1.0
+   "NormalStrength": 0.45
   },
   "vectors": {
    "Tint": [
@@ -1000,9 +1000,9 @@
    "ORM": "T_Veh_Plastic_ORM"
   },
   "scalars": {
-   "Tiling": 3.3333,
-   "RoughnessScale": 1.0,
-   "NormalStrength": 1.0
+   "Tiling": 6.25,
+   "RoughnessScale": 0.9,
+   "NormalStrength": 0.45
   },
   "vectors": {
    "Tint": [

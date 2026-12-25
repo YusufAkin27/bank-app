@@ -54,6 +54,8 @@ public:
 
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void Tick(float DeltaSeconds) override;
+	/** A lamp of an inactive variant is silent too. */
+	virtual void SetActorHiddenInGame(bool bNewHidden) override;
 	virtual void CaptureState_Implementation(FBSActorState& OutState) const override;
 	virtual void RestoreState_Implementation(const FBSActorState& State) override;
 

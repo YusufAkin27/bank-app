@@ -17,6 +17,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Player/BSPlayerCharacter.h"
+#include "Engine/Texture.h"
 #include "TimerManager.h"
 #include "UI/BSLocalization.h"
 #include "UObject/ConstructorHelpers.h"
@@ -29,12 +30,15 @@ namespace BSMonitorTuning
 	constexpr float UnlitButton = 0.06f;
 	constexpr float GlowLumens = 9.f;
 	const FName TextureParameter(TEXT("ScreenTexture"));
+	/** Emission map of the project's general masters. */
+	const FName EmissiveTexture(TEXT("E"));
 	const FName StaticParameter(TEXT("StaticAmount"));
 	const FName EmissiveParameter(TEXT("EmissiveStrength"));
 }
 
 ABSSecurityMonitor::ABSSecurityMonitor()
 {
+	ScreenMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/BlindSpot/Materials/M_Emissive.M_Emissive")));
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 
@@ -121,6 +125,8 @@ void ABSSecurityMonitor::BeginPlay()
 {
 	Super::BeginPlay();
 	Screen = BSWorld::FindTextureMaterial(MeshComponent, BSMonitorTuning::TextureParameter);
+	if (Screen) { ScreenTextureParameter = BSMonitorTuning::TextureParameter; }
+	else { UseEmissiveSlot(); }
 	if (!Screen && !ScreenMaterial.IsNull())
 	{
 		if (UMaterialInterface* Material = ScreenMaterial.LoadSynchronous())
@@ -128,6 +134,9 @@ void ABSSecurityMonitor::BeginPlay()
 			ScreenPlane->SetMaterial(0, Material);
 			ScreenPlane->SetVisibility(true);
 			Screen = ScreenPlane->CreateAndSetMaterialInstanceDynamic(0);
+			UTexture* Unused = nullptr;
+			const bool bOwnParameter = Material->GetTextureParameterValue(FHashedMaterialParameterInfo(BSMonitorTuning::TextureParameter), Unused);
+			ScreenTextureParameter = bOwnParameter ? BSMonitorTuning::TextureParameter : BSMonitorTuning::EmissiveTexture;
 		}
 	}
 	if (Screen) { Screen->GetScalarParameterValue(FHashedMaterialParameterInfo(BSMonitorTuning::EmissiveParameter), ScreenEmissive); }
@@ -146,6 +155,22 @@ void ABSSecurityMonitor::BeginPlay()
 	ApplyScreen();
 	ApplyButtons();
 	GetWorldTimerManager().SetTimer(PollTimer, this, &ABSSecurityMonitor::Poll, BSMonitorTuning::PollInterval, true);
+}
+
+void ABSSecurityMonitor::UseEmissiveSlot()
+{
+	const TArray<FName> Slots = MeshComponent->GetMaterialSlotNames();
+	for (int32 Slot = 0; Slot < MeshComponent->GetNumMaterials(); ++Slot)
+	{
+		const UMaterialInterface* Material = MeshComponent->GetMaterial(Slot);
+		UTexture* Unused = nullptr;
+		if (!Material || !Material->GetTextureParameterValue(FHashedMaterialParameterInfo(BSMonitorTuning::EmissiveTexture), Unused)) { continue; }
+		// The casing has the same parameter; only the picture tube may show the feed.
+		if (!Material->GetName().Contains(TEXT("Screen")) && !(Slots.IsValidIndex(Slot) && Slots[Slot].ToString().Contains(TEXT("Screen")))) { continue; }
+		Screen = MeshComponent->CreateAndSetMaterialInstanceDynamic(Slot);
+		ScreenTextureParameter = BSMonitorTuning::EmissiveTexture;
+		return;
+	}
 }
 
 void ABSSecurityMonitor::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -218,7 +243,19 @@ void ABSSecurityMonitor::Poll()
 	}
 	if (!bWatched || !ActiveCamera) { return; }
 	if (SecondsSeen.IsValidIndex(CameraIndex)) { SecondsSeen[CameraIndex] += BSMonitorTuning::PollInterval; }
-	if (bRevealMonitor && !bRevealed && CameraIndex == 0 && StaticAmount < 0.1f && HasSeenAllCameras()) { TriggerReveal(); }
+	if (bRevealMonitor && !bRevealed && CameraIndex == 0 && StaticAmount < 0.1f && HasSeenAllCameras() && !TriggerReveal())
+	{
+		// The story waits for this flag: without a figure to show, a long look at the empty room has to do.
+		FailedReveal += BSMonitorTuning::PollInterval;
+		if (FailedReveal > 3.f)
+		{
+			bRevealed = true;
+			BurstStatic(1.f);
+			BSWorld::SetStoryFlag(this, BSFlags::CameraReveal);
+			OnReveal.Broadcast();
+			OnRevealFinished.Broadcast();
+		}
+	}
 }
 
 bool ABSSecurityMonitor::HasSeenAllCameras() const
@@ -243,7 +280,7 @@ void ABSSecurityMonitor::ShowCamera(int32 Index)
 	if (ActiveCamera)
 	{
 		ActiveCamera->AddWatcher(this);
-		if (Screen) { Screen->SetTextureParameterValue(BSMonitorTuning::TextureParameter, ActiveCamera->GetFeed()); }
+		if (Screen) { Screen->SetTextureParameterValue(ScreenTextureParameter, ActiveCamera->GetFeed()); }
 	}
 	ApplyScreen();
 }
@@ -333,7 +370,9 @@ void ABSSecurityMonitor::ApplyScreen()
 	if (Screen)
 	{
 		Screen->SetScalarParameterValue(BSMonitorTuning::StaticParameter, bNoSignal ? 1.f : FMath::Max(StaticAmount, 0.06f));
-		Screen->SetScalarParameterValue(BSMonitorTuning::EmissiveParameter, bPowered ? ScreenEmissive : 0.f);
+		// Snow needs StaticAmount in the material; the brightness jumps with any material.
+		const float Jump = StaticAmount > 0.f ? FMath::FRandRange(1.f - 0.7f * FMath::Min(StaticAmount, 1.f), 1.f) : 1.f;
+		Screen->SetScalarParameterValue(BSMonitorTuning::EmissiveParameter, bPowered && !(bNoSignal && ScreenTextureParameter == BSMonitorTuning::EmissiveTexture) ? ScreenEmissive * Jump : 0.f);
 	}
 	ScreenGlow->SetVisibility(bPowered);
 }

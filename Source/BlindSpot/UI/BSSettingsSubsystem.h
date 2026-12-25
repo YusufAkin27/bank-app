@@ -53,7 +53,7 @@ struct FBSUserSettings
 	/** 0..1 multiplier over what the map asks for. */
 	UPROPERTY(BlueprintReadWrite, Category = "Graphics") float FilmGrain = 1.f;
 	UPROPERTY(BlueprintReadWrite, Category = "Graphics") float ChromaticAberration = 0.5f;
-	UPROPERTY(BlueprintReadWrite, Category = "Graphics") float Fov = 78.f;
+	UPROPERTY(BlueprintReadWrite, Category = "Graphics") float Fov = 74.f;
 	UPROPERTY(BlueprintReadWrite, Category = "Graphics") float Brightness = 1.f;
 	UPROPERTY(BlueprintReadWrite, Category = "Graphics") float Gamma = 2.2f;
 

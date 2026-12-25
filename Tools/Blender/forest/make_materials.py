@@ -50,8 +50,8 @@ m("MI_Ext_LampDead", None, 1, "Glass", tint=[.32, .31, .27], Roughness=.2)
 m("MI_Ext_Signs", "T_Ext_Signs", 1, "Metal", maps=("BC", "ORM"))
 m("MI_Ext_Paper", "T_Ext_Papers", 1, "Default", maps=("BC",), Roughness=.85)
 # vehicles
-m("MI_Veh_Paint", "T_Veh_Paint", 1, "Metal")
-m("MI_Veh_Plastic", "T_Veh_Plastic", 1 / .3, "Default")
+m("MI_Veh_Paint", "T_Veh_Paint", 2, "Metal", NormalStrength=.45)
+m("MI_Veh_Plastic", "T_Veh_Plastic", 1 / .16, "Default", NormalStrength=.45, RoughnessScale=.9)
 m("MI_Veh_PlasticSmooth", None, 1, "Default", tint=[.018, .018, .019], Roughness=.35)
 m("MI_Veh_Fabric", "T_Veh_Fabric", 1 / .4, "Fabric", "M_Cloth")
 m("MI_Veh_Headliner", None, 1, "Fabric", "M_Cloth", [.16, .15, .13], Roughness=.95)
@@ -69,7 +69,7 @@ m("MI_Veh_Cluster", "T_Veh_Cluster", 1, "Glass", maps=("BC", "E"), Roughness=.3,
 m("MI_Veh_Needle", None, 1, "Default", "M_Emissive", [1, .24, .03], EmissiveStrength=2.5)
 m("MI_Veh_AmbPaint", "T_Veh_AmbPaint", .5, "Metal")
 m("MI_Veh_AmbStripe", "T_Veh_AmbPaint", .5, "Metal", tint=[.50, .045, .03])
-m("MI_Veh_Decals", "T_Veh_Cluster", 1, "Metal", maps=("BC",), Roughness=.4)
+m("MI_Veh_Decals", "T_Veh_Cluster", 1, "Metal", "M_Decal", maps=("BC",), Roughness=.4)
 # distance
 m("MI_For_Hill", "T_For_Ground", .05, "Dirt", tint=[.22, .30, .22], NormalStrength=.3)
 

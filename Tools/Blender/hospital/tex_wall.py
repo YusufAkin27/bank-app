@@ -27,6 +27,8 @@ def make(tag, seed, damp, peel_amt, w=4096, h=2048):
     e1, c1, _ = voronoi(S, 15000, seed + "v1", 2, 1 / asp)
     e2, c2, _ = voronoi(S, 2600, seed + "v2", 2, 1 / asp)
     e1, c1, e2, c2 = [warp(a, wx, wy) for a in (e1, c1, e2, c2)]
+    big = ss(n("big", lo=2, hi=26, beta=1.5), .56, .86)                     # hand-sized to tray-sized losses
+    field = field + big * (.05 + .13 * (z < DADO + .1))
     shard = field + (c1 - .5) * .13 + (c2 - .5) * .12 + (fine - .5) * .05
     thr = 1.0 - peel_amt
     d = shard - thr
@@ -126,6 +128,6 @@ def make(tag, seed, damp, peel_amt, w=4096, h=2048):
 
 
 if __name__ == "__main__":
-    c = make("Wall", "wallA", 1.0, .245) if sys.argv[1] == "A" else make("WallB", "wallB", .8, .285)
+    c = make("Wall", "wallA", 1.0, .245) if sys.argv[1] == "A" else make("WallB", "wallB", .9, .275)
     if len(sys.argv) > 2:
         Image.fromarray((enc(np.clip(c, 0, 1)) * 255).astype("u1")).resize((1600, 1240)).save(sys.argv[2])

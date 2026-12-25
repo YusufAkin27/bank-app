@@ -25,13 +25,13 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "Roughness": 0.35
+   "Roughness": 0.6
   },
   "vectors": {
    "Tint": [
-    0.018,
-    0.03,
-    0.016
+    0.012,
+    0.019,
+    0.011
    ]
   },
   "surface": "Default",
@@ -46,7 +46,7 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 1.0
+   "EmissiveStrength": 130
   },
   "vectors": {
    "Tint": [
@@ -59,7 +59,7 @@
   "status": "placeholder"
  },
  "MI_Env_Rain": {
-  "master": "M_Decal",
+  "master": "M_Glass",
   "textures": {
    "BC": "T_Hos_RainCard_BC"
   },
@@ -67,13 +67,14 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "Opacity": 0.5
+   "Opacity": 0,
+   "EmissiveStrength": 14
   },
   "vectors": {
    "Tint": [
-    1,
-    1,
-    1
+    0.62,
+    0.76,
+    1.0
    ]
   },
   "surface": "Default",
@@ -86,7 +87,7 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 1
+   "EmissiveStrength": 130
   },
   "vectors": {
    "Tint": [
@@ -105,7 +106,7 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 1
+   "EmissiveStrength": 130
   },
   "vectors": {
    "Tint": [
@@ -218,7 +219,7 @@
    "RoughnessScale": 1,
    "NormalStrength": 1,
    "Opacity": 0.02,
-   "EmissiveStrength": 0.05,
+   "EmissiveStrength": 20,
    "GlassTint": 0.94
   },
   "vectors": {
@@ -386,6 +387,28 @@
   "surface": "Metal",
   "status": "final"
  },
+ "MI_Hos_Plank": {
+  "master": "M_Surface",
+  "textures": {
+   "BC": "T_Hos_WoodDark_BC",
+   "N": "T_Hos_WoodDark_N",
+   "ORM": "T_Hos_WoodDark_ORM"
+  },
+  "scalars": {
+   "Tiling": 1,
+   "RoughnessScale": 1.7,
+   "NormalStrength": 1
+  },
+  "vectors": {
+   "Tint": [
+    1.7,
+    1.75,
+    1.8
+   ]
+  },
+  "surface": "Wood",
+  "status": "final"
+ },
  "MI_Hos_RadiatorPaint": {
   "master": "M_Surface",
   "textures": {
@@ -415,7 +438,7 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 9,
+   "EmissiveStrength": 900,
    "Roughness": 0.25
   },
   "vectors": {
@@ -548,7 +571,13 @@
   "scalars": {
    "Tiling": 0.5,
    "RoughnessScale": 1,
-   "NormalStrength": 1
+   "NormalStrength": 1,
+   "Wetness": 0.85,
+   "WetRoughness": 0.07,
+   "DryPatches": 0.7,
+   "PuddleAmount": 0.42,
+   "MacroStrength": 0.3,
+   "MacroScale": 2.6
   },
   "vectors": {
    "Tint": [
@@ -608,14 +637,14 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 16,
+   "EmissiveStrength": 2600,
    "Roughness": 0.3
   },
   "vectors": {
    "Tint": [
+    0.95,
     1.0,
-    0.9,
-    0.48
+    0.42
    ]
   },
   "surface": "Glass",
@@ -739,7 +768,7 @@
    "Tiling": 1,
    "RoughnessScale": 1,
    "NormalStrength": 1,
-   "EmissiveStrength": 24
+   "EmissiveStrength": 2500
   },
   "vectors": {
    "Tint": [

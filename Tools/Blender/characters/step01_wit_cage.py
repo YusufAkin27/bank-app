@@ -25,7 +25,7 @@ O["head"] = (osp["head"], J["joint-head-2"]); N["head"] = (SP["head"], SP["head"
 S5 = rot_between(O["spine_05"][1] - O["spine_05"][0], N["spine_05"][1] - N["spine_05"][0])
 FING = {"thumb": 1, "index": 2, "middle": 3, "ring": 4, "pinky": 5}
 THICK = {"pelvis": 1.02, "spine_01": .98, "spine_02": .98, "spine_03": 1.0, "spine_04": 1.04, "spine_05": 1.05, "neck_01": .95, "neck_02": .95, "head": 1,
-         "clavicle": 1.0, "upperarm": .92, "lowerarm": .96, "thigh": .84, "calf": .84, "foot": 1.12, "ball": 1.12}
+         "clavicle": 1.0, "upperarm": 1.02, "lowerarm": 1.08, "thigh": .84, "calf": .84, "foot": 1.30, "ball": 1.36}
 A = {}
 for s in (1, -1):
     c = "l" if s > 0 else "r"; jj = lambda n: J["joint-%s-%s" % (c, n)]
@@ -43,15 +43,15 @@ for s in (1, -1):
     _, Rf = affine(O["lowerarm_" + c], N["lowerarm_" + c], 1)
     mid = jj("finger-3-1"); wo = jj("hand"); tgt = norm(np.array([.03 * s, -.10, -1.0]))
     R = axis_rot(tgt, 25 * s) @ rot_between(Rf @ norm(mid - wo), tgt) @ Rf
-    fa = norm(mid - wo); M = np.eye(4); M[:3, :3] = R @ (np.eye(3) * .98 + .32 * np.outer(fa, fa)); M[:3, 3] = wr - M[:3, :3] @ wo
+    fa = norm(mid - wo); M = np.eye(4); M[:3, :3] = R @ (np.eye(3) * 1.16 + .30 * np.outer(fa, fa)); M[:3, 3] = wr - M[:3, :3] @ wo
     A["hand_" + c] = M; tf = lambda p: M[:3, :3] @ p + M[:3, 3]
     O["hand_" + c] = (wo, mid); N["hand_" + c] = (wr, tf(mid))
     for f, i in FING.items():
         p = tf(jj("finger-%d-1" % i))
         for k in (1, 2, 3):
-            a, b = jj("finger-%d-%d" % (i, k)), jj("finger-%d-%d" % (i, k + 1)); v = R @ norm(b - a); q = .45 if f != "thumb" else .25
-            v = norm(v * (1 - q) + tgt * q); L = np.linalg.norm(b - a) * (1.95 if f != "thumb" else 1.70)
-            n = "%s_0%d_%s" % (f, k, c); O[n] = (a, b); N[n] = (p, p + v * L); A[n], _ = affine(O[n], N[n], .94, R); p = p + v * L
+            a, b = jj("finger-%d-%d" % (i, k)), jj("finger-%d-%d" % (i, k + 1)); v = R @ norm(b - a); q = .45 if f != "thumb" else .62
+            v = norm(v * (1 - q) + tgt * q); L = np.linalg.norm(b - a) * (2.12 if f != "thumb" else 1.70)
+            n = "%s_0%d_%s" % (f, k, c); O[n] = (a, b); N[n] = (p, p + v * L); A[n], _ = affine(O[n], N[n], 1.16, R); p = p + v * L
 for b in O:
     k = b[:-2] if b[-2:] in ("_l", "_r") else b
     if b not in A: A[b], _ = affine(O[b], N[b], THICK[k])

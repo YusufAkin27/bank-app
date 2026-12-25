@@ -72,7 +72,7 @@ void UBSSettingsSubsystem::Sanitise(FBSUserSettings& S)
 	S.FrameLimit = S.FrameLimit <= 0 ? 0 : FMath::Clamp(S.FrameLimit, 30, 240);
 	S.FilmGrain = BSLogic::ClampSetting(S.FilmGrain, 0.f, 1.f, 1.f);
 	S.ChromaticAberration = BSLogic::ClampSetting(S.ChromaticAberration, 0.f, 1.f, 0.5f);
-	S.Fov = BSLogic::ClampSetting(S.Fov, 65.f, 100.f, 78.f);
+	S.Fov = BSLogic::ClampSetting(S.Fov, 65.f, 100.f, 74.f);
 	S.Brightness = BSLogic::ClampSetting(S.Brightness, 0.7f, 1.5f, 1.f);
 	S.Gamma = BSLogic::ClampSetting(S.Gamma, 1.6f, 2.8f, 2.2f);
 	S.MasterVolume = BSLogic::ClampSetting(S.MasterVolume, 0.f, 1.f, 1.f);
@@ -188,6 +188,7 @@ void UBSSettingsSubsystem::ApplyGraphics() const
 
 	SetCVar(TEXT("r.DynamicGlobalIlluminationMethod"), Settings.bLumen ? 1.f : 2.f);  // Lumen / screen space
 	SetCVar(TEXT("r.ReflectionMethod"), Settings.bLumen ? 1.f : 2.f);
+	SetCVar(TEXT("r.RayTracing.Enable"), Settings.bRayTracing ? 1.f : 0.f); // Compiled in, idle until asked for.
 	SetCVar(TEXT("r.Lumen.HardwareRayTracing"), Settings.bRayTracing ? 1.f : 0.f);
 
 	static constexpr float FogPixels[] = { 16.f, 16.f, 12.f, 8.f, 4.f };

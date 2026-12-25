@@ -1,4 +1,432 @@
 {
+ "SM_Ext_NightSky": {
+  "file": "Meshes/Exterior/SM_Ext_NightSky.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   299988.57,
+   149994.29,
+   139077.58
+  ],
+  "min_cm": [
+   -149994.29,
+   -149994.29,
+   -20875.97
+  ],
+  "max_cm": [
+   149994.29,
+   0.0,
+   118201.61
+  ],
+  "nanite": false,
+  "collision": "none",
+  "slots": [
+   "MI_Ext_NightSky"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 4608
+ },
+ "SM_Ext_RainVolume_A": {
+  "file": "Meshes/Exterior/SM_Ext_RainVolume_A.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   361.27,
+   300.62,
+   451.3
+  ],
+  "min_cm": [
+   0.0,
+   -299.9,
+   -31.43
+  ],
+  "max_cm": [
+   361.27,
+   0.72,
+   419.87
+  ],
+  "nanite": false,
+  "collision": "none",
+  "slots": [
+   "MI_Ext_RainStreak"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 18000
+ },
+ "SM_Ext_RainVolume_B": {
+  "file": "Meshes/Exterior/SM_Ext_RainVolume_B.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   361.31,
+   300.26,
+   445.49
+  ],
+  "min_cm": [
+   0.0,
+   -299.96,
+   -25.66
+  ],
+  "max_cm": [
+   361.31,
+   0.3,
+   419.82
+  ],
+  "nanite": false,
+  "collision": "none",
+  "slots": [
+   "MI_Ext_RainStreak"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 18000
+ },
+ "SM_Ext_RidgeFar": {
+  "file": "Meshes/Exterior/SM_Ext_RidgeFar.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   253098.22,
+   135370.02,
+   24412.67
+  ],
+  "min_cm": [
+   -126549.11,
+   -126542.33,
+   -6000.0
+  ],
+  "max_cm": [
+   126549.11,
+   8827.68,
+   18412.67
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Ext_RidgeMist"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 181370
+ },
+ "SM_Ext_RidgeMid": {
+  "file": "Meshes/Exterior/SM_Ext_RidgeMid.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   117299.17,
+   62737.66,
+   16233.71
+  ],
+  "min_cm": [
+   -58649.58,
+   -58646.45,
+   -4800.0
+  ],
+  "max_cm": [
+   58649.58,
+   4091.22,
+   11433.71
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Ext_RidgeMist"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 326090
+ },
+ "SM_Ext_RidgeNear": {
+  "file": "Meshes/Exterior/SM_Ext_RidgeNear.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   55049.62,
+   29443.38,
+   8565.65
+  ],
+  "min_cm": [
+   -27524.81,
+   -27523.33,
+   -5850.11
+  ],
+  "max_cm": [
+   27524.81,
+   1920.05,
+   2715.53
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Ext_RidgeMist"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 167506
+ },
+ "SM_Ext_Spray_A": {
+  "file": "Meshes/Exterior/SM_Ext_Spray_A.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   179.5,
+   47.97,
+   48.6
+  ],
+  "min_cm": [
+   -0.3,
+   -24.31,
+   -43.02
+  ],
+  "max_cm": [
+   179.2,
+   23.66,
+   5.58
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_Ext_LeafWet"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5714
+ },
+ "SM_Ext_Spray_B": {
+  "file": "Meshes/Exterior/SM_Ext_Spray_B.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   141.44,
+   54.7,
+   54.26
+  ],
+  "min_cm": [
+   -0.09,
+   -28.38,
+   -44.58
+  ],
+  "max_cm": [
+   141.36,
+   26.32,
+   9.68
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_Ext_LeafWet"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 4582
+ },
+ "SM_Ext_Spray_C": {
+  "file": "Meshes/Exterior/SM_Ext_Spray_C.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   216.71,
+   84.82,
+   38.09
+  ],
+  "min_cm": [
+   -0.4,
+   -48.22,
+   -24.7
+  ],
+  "max_cm": [
+   216.31,
+   36.6,
+   13.38
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_Ext_LeafWet"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5210
+ },
+ "SM_Ext_Spray_D": {
+  "file": "Meshes/Exterior/SM_Ext_Spray_D.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   106.69,
+   39.23,
+   50.08
+  ],
+  "min_cm": [
+   -0.11,
+   -18.07,
+   -45.83
+  ],
+  "max_cm": [
+   106.58,
+   21.16,
+   4.25
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_Ext_LeafWet"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 3962
+ },
+ "SM_Ext_WindowBank": {
+  "file": "Meshes/Exterior/SM_Ext_WindowBank.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   9000.0,
+   11500.0,
+   3187.09
+  ],
+  "min_cm": [
+   -4500.0,
+   -11535.0,
+   -3522.25
+  ],
+  "max_cm": [
+   4500.0,
+   -35.0,
+   -335.16
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 12420
+ },
+ "SM_Ext_WindowGlass_A": {
+  "file": "Meshes/Exterior/SM_Ext_WindowGlass_A.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   260.0,
+   0.82,
+   191.0
+  ],
+  "min_cm": [
+   50.0,
+   -20.78,
+   95.0
+  ],
+  "max_cm": [
+   310.0,
+   -19.96,
+   286.0
+  ],
+  "nanite": false,
+  "collision": "box",
+  "slots": [
+   "MI_Hos_WindowGlass",
+   "MI_Hos_GlassHaze"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 48
+ },
+ "SM_Ext_WindowGlass_B": {
+  "file": "Meshes/Exterior/SM_Ext_WindowGlass_B.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   260.0,
+   0.9,
+   191.0
+  ],
+  "min_cm": [
+   50.0,
+   -20.83,
+   95.0
+  ],
+  "max_cm": [
+   310.0,
+   -19.93,
+   286.0
+  ],
+  "nanite": false,
+  "collision": "box",
+  "slots": [
+   "MI_Hos_WindowGlass",
+   "MI_Hos_GlassHaze"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 48
+ },
+ "SM_Ext_WindowGlass_C": {
+  "file": "Meshes/Exterior/SM_Ext_WindowGlass_C.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   260.0,
+   0.85,
+   191.0
+  ],
+  "min_cm": [
+   50.0,
+   -20.85,
+   95.0
+  ],
+  "max_cm": [
+   310.0,
+   -20.0,
+   286.0
+  ],
+  "nanite": false,
+  "collision": "box",
+  "slots": [
+   "MI_Hos_WindowGlass",
+   "MI_Hos_GlassHaze"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 48
+ },
+ "SM_Ext_WindowGlass_D": {
+  "file": "Meshes/Exterior/SM_Ext_WindowGlass_D.fbx",
+  "category": "Exterior",
+  "bounds_cm": [
+   260.0,
+   0.87,
+   191.0
+  ],
+  "min_cm": [
+   50.0,
+   -20.89,
+   95.0
+  ],
+  "max_cm": [
+   310.0,
+   -20.02,
+   286.0
+  ],
+  "nanite": false,
+  "collision": "box",
+  "slots": [
+   "MI_Hos_WindowGlass",
+   "MI_Hos_GlassHaze"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 48
+ },
  "SM_For_Beech_A": {
   "file": "Meshes/Forest/SM_For_Beech_A.fbx",
   "category": "Forest",
@@ -2648,5 +3076,494 @@
   "mass_kg": 0.0,
   "status": "final",
   "triangles": 16120
+ },
+ "SM_Veh_Ambulance": {
+  "file": "Meshes/Vehicle/SM_Veh_Ambulance.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   518.5,
+   222.0,
+   245.5
+  ],
+  "min_cm": [
+   -259.5,
+   -111.0,
+   1.0
+  ],
+  "max_cm": [
+   259.0,
+   111.0,
+   246.5
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Veh_AmbPaint",
+   "MI_Veh_AmbStripe",
+   "MI_Ext_Glass",
+   "MI_Veh_Rubber",
+   "MI_Veh_Decals",
+   "MI_Veh_Tyre",
+   "MI_Ext_Rust",
+   "MI_Veh_Headliner",
+   "MI_Veh_PlasticSmooth",
+   "MI_Ext_LampDead",
+   "MI_Veh_AmberLens",
+   "MI_Veh_TailLens",
+   "MI_Ext_Dark"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 26176,
+  "note": "derelict static prop; original emblem, no protected symbols"
+ },
+ "SM_Veh_Sedan_Body": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_Body.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   444.75,
+   197.0,
+   124.8
+  ],
+  "min_cm": [
+   -225.0,
+   -98.5,
+   19.25
+  ],
+  "max_cm": [
+   219.75,
+   98.5,
+   144.05
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Veh_Paint",
+   "MI_Veh_Rubber",
+   "MI_Veh_Plastic",
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Headliner",
+   "MI_Veh_Glass",
+   "MI_Veh_Mirror",
+   "MI_Veh_Chrome",
+   "MI_Veh_HeadLens",
+   "MI_Veh_AmberLens",
+   "MI_Veh_TailLens",
+   "MI_Veh_Decals",
+   "MI_Veh_Steel"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 26100
+ },
+ "SM_Veh_Sedan_DoorFL": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_DoorFL.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   105.82,
+   24.59,
+   109.08
+  ],
+  "min_cm": [
+   -105.5,
+   -4.61,
+   -31.5
+  ],
+  "max_cm": [
+   0.32,
+   19.97,
+   77.58
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Paint",
+   "MI_Veh_Rubber",
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Plastic",
+   "MI_Veh_Glass",
+   "MI_Veh_Fabric",
+   "MI_Veh_Chrome"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5428
+ },
+ "SM_Veh_Sedan_DoorFR": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_DoorFR.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   105.82,
+   24.59,
+   109.08
+  ],
+  "min_cm": [
+   -105.5,
+   -19.97,
+   -31.5
+  ],
+  "max_cm": [
+   0.32,
+   4.61,
+   77.58
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Paint",
+   "MI_Veh_Rubber",
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Plastic",
+   "MI_Veh_Glass",
+   "MI_Veh_Fabric",
+   "MI_Veh_Chrome"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5428
+ },
+ "SM_Veh_Sedan_DoorRL": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_DoorRL.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   93.29,
+   24.6,
+   109.11
+  ],
+  "min_cm": [
+   -93.29,
+   -4.61,
+   -31.5
+  ],
+  "max_cm": [
+   0.0,
+   19.98,
+   77.61
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Paint",
+   "MI_Veh_Rubber",
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Plastic",
+   "MI_Veh_Glass",
+   "MI_Veh_Fabric",
+   "MI_Veh_Chrome"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5476
+ },
+ "SM_Veh_Sedan_DoorRR": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_DoorRR.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   93.29,
+   24.61,
+   109.11
+  ],
+  "min_cm": [
+   -93.29,
+   -19.99,
+   -31.5
+  ],
+  "max_cm": [
+   0.0,
+   4.61,
+   77.61
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Paint",
+   "MI_Veh_Rubber",
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Plastic",
+   "MI_Veh_Glass",
+   "MI_Veh_Fabric",
+   "MI_Veh_Chrome"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5476
+ },
+ "SM_Veh_Sedan_Interior": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_Interior.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   244.0,
+   147.0,
+   115.0
+  ],
+  "min_cm": [
+   -147.0,
+   -73.5,
+   24.5
+  ],
+  "max_cm": [
+   97.0,
+   73.5,
+   139.5
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Headliner",
+   "MI_Veh_Plastic",
+   "MI_Veh_Fabric",
+   "MI_Veh_Rubber",
+   "MI_Veh_Cluster",
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Steel",
+   "MI_Ext_LampDead",
+   "MI_Ext_Paper"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 31016
+ },
+ "SM_Veh_Sedan_Mirror": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_Mirror.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   8.88,
+   24.5,
+   10.23
+  ],
+  "min_cm": [
+   -1.58,
+   -12.25,
+   -3.4
+  ],
+  "max_cm": [
+   7.3,
+   12.25,
+   6.83
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Mirror"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1362
+ },
+ "SM_Veh_Sedan_Needle": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_Needle.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   0.4,
+   5.25,
+   1.7
+  ],
+  "min_cm": [
+   -0.3,
+   -4.4,
+   -0.85
+  ],
+  "max_cm": [
+   0.1,
+   0.85,
+   0.85
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Needle",
+   "MI_Veh_PlasticSmooth"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 268
+ },
+ "SM_Veh_Sedan_NeedleSmall": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_NeedleSmall.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   0.4,
+   3.0,
+   1.2
+  ],
+  "min_cm": [
+   -0.3,
+   -2.2,
+   -0.6
+  ],
+  "max_cm": [
+   0.1,
+   0.8,
+   0.6
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Needle",
+   "MI_Veh_PlasticSmooth"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 268
+ },
+ "SM_Veh_Sedan_SteeringWheel": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_SteeringWheel.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   5.37,
+   41.44,
+   41.44
+  ],
+  "min_cm": [
+   -1.52,
+   -20.72,
+   -20.72
+  ],
+  "max_cm": [
+   3.85,
+   20.72,
+   20.72
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Plastic",
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Chrome"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2748
+ },
+ "SM_Veh_Sedan_TrunkLid": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_TrunkLid.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   62.9,
+   135.16,
+   21.45
+  ],
+  "min_cm": [
+   -62.8,
+   -67.58,
+   -19.25
+  ],
+  "max_cm": [
+   0.1,
+   67.58,
+   2.2
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Paint",
+   "MI_Veh_Rubber",
+   "MI_Veh_Chrome"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 864
+ },
+ "SM_Veh_Sedan_Windshield": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_Windshield.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   80.7,
+   143.0,
+   43.2
+  ],
+  "min_cm": [
+   16.8,
+   -71.5,
+   96.6
+  ],
+  "max_cm": [
+   97.5,
+   71.5,
+   139.8
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Windshield"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 320
+ },
+ "SM_Veh_Sedan_Wiper": {
+  "file": "Meshes/Vehicle/SM_Veh_Sedan_Wiper.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   55.81,
+   2.6,
+   2.8
+  ],
+  "min_cm": [
+   -1.3,
+   -1.3,
+   -0.3
+  ],
+  "max_cm": [
+   54.51,
+   1.3,
+   2.5
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_PlasticSmooth",
+   "MI_Veh_Steel",
+   "MI_Veh_Rubber"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 416
+ },
+ "SM_Veh_Wheel": {
+  "file": "Meshes/Vehicle/SM_Veh_Wheel.fbx",
+  "category": "Vehicle",
+  "bounds_cm": [
+   60.4,
+   18.0,
+   60.4
+  ],
+  "min_cm": [
+   -30.2,
+   -9.0,
+   -30.2
+  ],
+  "max_cm": [
+   30.2,
+   9.0,
+   30.2
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_Veh_Tyre",
+   "MI_Veh_Steel",
+   "MI_Veh_Rubber",
+   "MI_Veh_Chrome"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2632
  }
 }

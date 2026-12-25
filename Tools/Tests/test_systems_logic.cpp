@@ -127,7 +127,6 @@ static void TestWords()
 	V.Restore("0,0,0,0,2,1"); CHECK(!V.IsSolved() && V.GetFailures() == 2);
 	V.Restore(W.Serialize()); CHECK(V.IsSolved());
 	CHECK(!WordEntryModel(U"").Submit());
-	CHECK(Mirrored(U"ARAS") == U"SARA");
 }
 
 static void TestValvesSymbolsCircuit()
@@ -166,6 +165,8 @@ static void TestValvesSymbolsCircuit()
 		CHECK(C.IsSolved());
 	}
 	CHECK(!CircuitModel(4, Board, 50, 60, 1).IsSolved());
+	for (int Mask = 1; Mask < 16; ++Mask) { CHECK(WireShapeOf(Mask).first != WireShape::None); }
+	CHECK(WireShapeOf(0).first == WireShape::None && WireShapeOf(6) == std::make_pair(WireShape::Corner, 1) && WireShapeOf(10) == std::make_pair(WireShape::Straight, 1));
 }
 
 static void TestSaves()

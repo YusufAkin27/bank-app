@@ -3,6 +3,7 @@
 #include "Animation/AnimNodeBase.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimationPoseData.h"
+#include "Animation/Skeleton.h"
 #include "AnimationRuntime.h"
 #include "BoneContainer.h"
 #include "BonePose.h"

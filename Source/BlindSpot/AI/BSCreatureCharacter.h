@@ -53,6 +53,8 @@ public:
 	void SetPresenceMode(EBSCreaturePresence Mode);
 	EBSCreaturePresence GetPresenceMode() const { return Presence; }
 	bool IsPresent() const { return Presence == EBSCreaturePresence::Present; }
+	/** False while the placeholder is shown. */
+	bool HasBody() const { return bHasBody; }
 
 	UFUNCTION(BlueprintPure, Category = "BlindSpot") EBSCreatureState GetState() const;
 	/** Inside the player's view and not occluded. False unless the presence is Present. */

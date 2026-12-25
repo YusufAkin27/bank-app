@@ -3,19 +3,19 @@
   "file": "Meshes/Props/SM_Env_BranchWindow.fbx",
   "category": "Props",
   "bounds_cm": [
-   181.98,
-   85.39,
-   154.33
+   209.09,
+   63.84,
+   140.92
   ],
   "min_cm": [
    -0.23,
-   -28.09,
-   -98.33
+   -28.78,
+   -62.67
   ],
   "max_cm": [
-   181.76,
-   57.31,
-   56.0
+   208.86,
+   35.06,
+   78.25
   ],
   "nanite": true,
   "collision": "none",
@@ -26,7 +26,7 @@
   "physics": false,
   "mass_kg": 0.0,
   "status": "final",
-  "triangles": 7052
+  "triangles": 5852
  },
  "SM_Env_NightBackdrop": {
   "file": "Meshes/Props/SM_Env_NightBackdrop.fbx",
@@ -1326,6 +1326,34 @@
   "status": "final",
   "triangles": 1116
  },
+ "SM_Hos_WindowBoards_260": {
+  "file": "Meshes/Hospital/SM_Hos_WindowBoards_260.fbx",
+  "category": "Hospital",
+  "bounds_cm": [
+   271.61,
+   4.8,
+   197.17
+  ],
+  "min_cm": [
+   43.76,
+   0.3,
+   98.45
+  ],
+  "max_cm": [
+   315.37,
+   5.1,
+   295.62
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Hos_Plank"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1188
+ },
  "SM_Hos_WindowGlass_260": {
   "file": "Meshes/Hospital/SM_Hos_WindowGlass_260.fbx",
   "category": "Hospital",
@@ -1512,7 +1540,7 @@
   "bounds_cm": [
    44.0,
    45.6,
-   66.0
+   84.0
   ],
   "min_cm": [
    -22.0,
@@ -1522,7 +1550,7 @@
   "max_cm": [
    22.0,
    25.6,
-   66.0
+   84.0
   ],
   "nanite": true,
   "collision": "complex",

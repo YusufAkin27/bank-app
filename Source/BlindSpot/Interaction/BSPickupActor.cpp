@@ -95,6 +95,11 @@ void ABSPickupActor::BeginInteract_Implementation(APawn* InstigatorPawn, const F
 	BSWorld::SetStoryFlag(this, SetFlag);
 }
 
+void ABSPickupActor::SetActorHiddenInGame(bool bNewHidden)
+{
+	Super::SetActorHiddenInGame(bNewHidden || bUsed);
+}
+
 void ABSPickupActor::HidePickup()
 {
 	// Kept in the world so that the save file can still name it.

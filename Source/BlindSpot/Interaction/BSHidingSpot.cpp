@@ -2,6 +2,7 @@
 
 #include "AI/BSCreatureAIController.h"
 #include "CollisionQueryParams.h"
+#include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
@@ -15,6 +16,8 @@ namespace BSHidingTuning
 {
 	constexpr float DoorOpenAngle = 95.f;
 	constexpr float PeekAngle = 14.f;
+	/** Each of two leaves. */
+	constexpr float DoublePeekAngle = 27.f;
 	constexpr float BodyRadius = 34.f;
 	constexpr float BodyHalfHeight = 88.f;
 }
@@ -34,6 +37,28 @@ ABSHidingSpot::ABSHidingSpot()
 	// A swinging locker door must not shove the player who stands in front of it.
 	DoorComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	DoorComponent->SetCanEverAffectNavigation(false);
+	RightDoorComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightDoor"));
+	RightDoorComponent->SetupAttachment(SceneRoot);
+	RightDoorComponent->SetMobility(EComponentMobility::Movable);
+	RightDoorComponent->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
+	RightDoorComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	RightDoorComponent->SetCanEverAffectNavigation(false);
+
+	// Found by object type; blocks nothing, so it cannot hide the player from anyone by itself.
+	UseZone = CreateDefaultSubobject<UBoxComponent>(TEXT("UseZone"));
+	UseZone->SetupAttachment(SceneRoot);
+	UseZone->SetCollisionObjectType(ECC_WorldDynamic);
+	UseZone->SetCollisionResponseToAllChannels(ECR_Ignore);
+	UseZone->SetGenerateOverlapEvents(false);
+	UseZone->SetCanEverAffectNavigation(false);
+}
+
+FName ABSHidingSpot::ResolveCue(bool bOpening) const
+{
+	const FName Own = bOpening ? OpenCue : CloseCue;
+	if (!Own.IsNone()) { return Own; }
+	if (HasTwoDoors()) { return bOpening ? FName(TEXT("Door_Open")) : FName(TEXT("Door_Close")); }
+	return bOpening ? FName(TEXT("Locker_Open")) : FName(TEXT("Locker_Close"));
 }
 
 FBox ABSHidingSpot::GetLocalBounds() const
@@ -56,7 +81,9 @@ FVector ABSHidingSpot::ResolveEye() const
 	{
 	case EBSHidingType::UnderBed: return FVector(Center.X, Center.Y, Box.Min.Z + 20.0);
 	case EBSHidingType::BehindDoor: return FVector(Center.X, Center.Y, Box.Min.Z + 158.0);
-	default: return FVector(Center.X, Center.Y - 2.0, Box.Min.Z + 156.0);
+	default:
+		// Close to the slit between two doors, otherwise nothing of the room is visible.
+		return FVector(Center.X, HasTwoDoors() ? FMath::Max(Box.Max.Y - 14.0, Center.Y) : Center.Y - 2.0, Box.Min.Z + 156.0);
 	}
 }
 
@@ -75,7 +102,9 @@ FVector ABSHidingSpot::ResolvePeek() const
 	{
 	case EBSHidingType::UnderBed: return FVector(0.0, Box.GetExtent().Y + 6.0, 4.0);
 	case EBSHidingType::BehindDoor: return FVector(36.0, 12.0, 0.0);
-	default: return FVector(6.0, FMath::Max(Box.GetExtent().Y - 10.0, 8.0), 0.0);
+	default:
+		// Two doors: straight towards the gap in the middle.
+		return HasTwoDoors() ? FVector(0.0, 13.0, 0.0) : FVector(6.0, FMath::Max(Box.GetExtent().Y - 10.0, 8.0), 0.0);
 	}
 }
 
@@ -93,7 +122,16 @@ void ABSHidingSpot::OnConstruction(const FTransform& Transform)
 	BSWorld::ApplyMesh(MeshComponent, Mesh);
 	BSWorld::ApplyMesh(DoorComponent, DoorMesh);
 	const FBox Box = GetLocalBounds();
-	DoorComponent->SetRelativeLocation(FVector(Box.Min.X, Box.Max.Y, Box.Min.Z));
+	const FVector Hinge = DoorHinge.IsNearlyZero() ? FVector(Box.Min.X, Box.Max.Y, Box.Min.Z) : DoorHinge;
+	DoorComponent->SetRelativeLocation(Hinge);
+	BSWorld::ApplyMesh(RightDoorComponent, HasTwoDoors() && DoorMeshRight.IsNull() ? DoorMesh : DoorMeshRight);
+	RightDoorComponent->SetVisibility(HasTwoDoors());
+	RightDoorComponent->SetCollisionEnabled(HasTwoDoors() ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	RightDoorComponent->SetRelativeLocation(FVector(Box.GetCenter().X * 2.0 - Hinge.X, Hinge.Y, Hinge.Z));
+	RightDoorComponent->SetRelativeScale3D(DoorMeshRight.IsNull() ? FVector(-1.0, 1.0, 1.0) : FVector::OneVector);
+	UseZone->SetRelativeLocation(Box.GetCenter());
+	UseZone->SetBoxExtent(Box.GetExtent() + FVector(2.0));
+	UseZone->SetCollisionEnabled(MeshComponent->GetStaticMesh() ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryOnly);
 	ApplyDoor();
 }
 
@@ -107,6 +145,7 @@ void ABSHidingSpot::ApplyDoor()
 {
 	// Hinge on the left, leaf along +X: positive yaw swings it out towards +Y.
 	DoorComponent->SetRelativeRotation(FRotator(0.0, DoorModel.GetTravel(), 0.0));
+	RightDoorComponent->SetRelativeRotation(FRotator(0.0, -DoorModel.GetTravel(), 0.0));
 }
 
 void ABSHidingSpot::SwingDoor(float Angle, float Speed)
@@ -121,7 +160,13 @@ void ABSHidingSpot::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	const BSLogic::FDoorStep Step = DoorModel.Step(DeltaSeconds);
 	if (Step.bMoved) { ApplyDoor(); }
-	if (Step.bLatched && Step.ImpactSpeed > 40.f) { BSWorld::PlayCueAttached(this, TEXT("Locker_Close"), DoorComponent); }
+	// Two doors come to rest just ajar instead of latching.
+	const bool bAjar = Step.bArrived && Occupant.IsValid() && Peek <= 0.f && DoorModel.GetTravel() < GapAngle + 0.5f && bClosing;
+	if ((Step.bLatched && Step.ImpactSpeed > 40.f) || bAjar)
+	{
+		BSWorld::PlayCueAttached(this, ResolveCue(false), DoorComponent);
+	}
+	if (Step.bLatched || Step.bArrived) { bClosing = false; }
 	if (!DoorModel.IsAwake()) { SetActorTickEnabled(false); }
 }
 
@@ -133,7 +178,7 @@ void ABSHidingSpot::Enter(ABSPlayerCharacter* Player)
 	++TimesUsed;
 	if (HidingType == EBSHidingType::Locker)
 	{
-		BSWorld::PlayCueAttached(this, TEXT("Locker_Open"), SceneRoot);
+		BSWorld::PlayCueAttached(this, ResolveCue(true), SceneRoot);
 		BSWorld::MakeNoise(this, GetActorLocation(), 0.2f, EBSNoiseType::Door, Player);
 		SwingDoor(BSHidingTuning::DoorOpenAngle, 320.f);
 		GetWorldTimerManager().SetTimer(DoorTimer, this, &ABSHidingSpot::CloseDoorBehindPlayer, FMath::Max(TransitionSeconds, 0.05f), false);
@@ -148,7 +193,8 @@ void ABSHidingSpot::Enter(ABSPlayerCharacter* Player)
 
 void ABSHidingSpot::CloseDoorBehindPlayer()
 {
-	SwingDoor(0.f, 230.f);
+	bClosing = true;
+	SwingDoor(HasTwoDoors() && Occupant.IsValid() ? GapAngle : 0.f, 230.f);
 }
 
 void ABSHidingSpot::Exit(ABSPlayerCharacter* Player)
@@ -158,7 +204,7 @@ void ABSHidingSpot::Exit(ABSPlayerCharacter* Player)
 	Peek = 0.f;
 	if (HidingType == EBSHidingType::Locker)
 	{
-		BSWorld::PlayCueAttached(this, TEXT("Locker_Open"), SceneRoot);
+		BSWorld::PlayCueAttached(this, ResolveCue(true), SceneRoot);
 		BSWorld::MakeNoise(this, GetActorLocation(), 0.2f, EBSNoiseType::Door, Player);
 		SwingDoor(BSHidingTuning::DoorOpenAngle, 260.f);
 		GetWorldTimerManager().SetTimer(DoorTimer, this, &ABSHidingSpot::CloseDoorBehindPlayer, TransitionSeconds + 0.6f, false);
@@ -183,7 +229,7 @@ void ABSHidingSpot::SetPeek(float NewPeek01)
 	const float Clamped = FMath::Clamp(NewPeek01, 0.f, 1.f);
 	if (FMath::IsNearlyEqual(Clamped, Peek)) { return; }
 	Peek = Clamped;
-	if (!GetWorldTimerManager().IsTimerActive(DoorTimer)) { SwingDoor(Peek * BSHidingTuning::PeekAngle, 40.f); }
+	if (!GetWorldTimerManager().IsTimerActive(DoorTimer)) { SwingDoor(HasTwoDoors() ? FMath::Lerp(GapAngle, BSHidingTuning::DoublePeekAngle, Peek) : Peek * BSHidingTuning::PeekAngle, 40.f); }
 }
 
 FTransform ABSHidingSpot::GetHideViewTransform() const
@@ -243,7 +289,7 @@ bool ABSHidingSpot::GetHandTarget_Implementation(FTransform& OutTransform) const
 {
 	if (HidingType != EBSHidingType::Locker) { return false; }
 	const FBox Box = GetLocalBounds();
-	const FVector Grip(Box.Max.X - 6.0, Box.Max.Y + 4.0, Box.Min.Z + 105.0);
+	const FVector Grip(HasTwoDoors() ? Box.GetCenter().X - 5.0 : Box.Max.X - 6.0, Box.Max.Y + 4.0, Box.Min.Z + 105.0);
 	OutTransform = FTransform(FRotator(0.0, -90.0, 0.0), Grip) * FTransform(GetActorRotation(), GetActorLocation());
 	return true;
 }

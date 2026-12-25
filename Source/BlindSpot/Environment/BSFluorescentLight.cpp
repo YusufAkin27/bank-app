@@ -148,6 +148,12 @@ void ABSFluorescentLight::SetFlickerMode(EBSFlickerMode NewMode)
 	Wake();
 }
 
+void ABSFluorescentLight::SetActorHiddenInGame(bool bNewHidden)
+{
+	Super::SetActorHiddenInGame(bNewHidden);
+	if (HasActorBegunPlay()) { UpdateBuzz(); }
+}
+
 void ABSFluorescentLight::Wake()
 {
 	GetWorldTimerManager().ClearTimer(WakeTimer);
@@ -198,13 +204,13 @@ void ABSFluorescentLight::ApplyBrightness()
 
 void ABSFluorescentLight::UpdateBuzz()
 {
-	const bool bWanted = bBuzz && !bCaged && AppliedLevel > 0.02f;
+	const bool bWanted = bBuzz && !bCaged && !IsHidden() && AppliedLevel > 0.02f;
 	if (bWanted && !Buzz.IsValid())
 	{
 		Buzz = BSWorld::PlayCueAttached(this, TEXT("Fluoro_Buzz"), SwingPivot);
 		if (Buzz.IsValid()) { BuzzBaseVolume = Buzz->VolumeMultiplier; }
 	}
-	else if (!bWanted && Buzz.IsValid() && !Model.IsPowered())
+	else if (!bWanted && Buzz.IsValid() && (!Model.IsPowered() || IsHidden()))
 	{
 		Buzz->FadeOut(0.05f, 0.f);
 		Buzz = nullptr;

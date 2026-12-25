@@ -30,7 +30,7 @@ for sd, c in ((1, "l"), (-1, "r")):
     S = simulate(P, F, [(cv, cf)], 60, pin.ravel(), grow.ravel(), mass=.4, tension=14, bending=.12); print("leg", c, round(time.time() - t, 1), "s", S.min(0).round(3), S.max(0).round(3)); legs.append((S, F))
 
 # --- tunic: cylinder below the chest, spherical fan above it with the pole at the neck -------
-TC, TRl, TRu = 176, 92, 36; tor = [bi[b] for b in ("pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "neck_01", "clavicle_l", "clavicle_r")]
+TC, TRl, TRu = 176, 92, 36; tor = [bi[b] for b in ("pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "neck_01", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r")]
 from mathutils.bvhtree import BVHTree
 tm = BW[BF].mean(1)[:, tor].sum(1) > .45; tv, tf, _ = compact(BV, BF[tm]); TREE = bvh(tv, tf)
 a = np.linspace(0, 2 * np.pi, TC, endpoint=False)          # 0 = left (+X), 90 = back, 270 = front
@@ -56,15 +56,15 @@ for _ in range(10):
 ang = np.degrees(a); ri = np.arange(nr); E = np.where(ri < TRl, (ri - TRl) * 1.6, np.degrees(np.r_[np.zeros(TRl), el])[ri] if True else 0)
 AA, EE = np.meshgrid(ang, E); dl = np.abs((AA + 180) % 360 - 180); drr = np.abs(AA - 180); sidea = np.minimum(dl, drr)      # angle from the side
 # armholes: deep ellipse on each side; neckline: wide low scoop in front, shallow behind
-arm = ((sidea) / 37.) ** 2 + ((EE - 18.) / np.where(EE > 18., 33., 32.)) ** 2 < 1
+arm = ((sidea) / 27.) ** 2 + ((EE - 24.) / np.where(EE > 24., 27., 25.)) ** 2 < 1
 front = np.cos(np.radians(AA - 270)); front = np.clip(front, -1, 1)
-neckE = np.interp(front, [-1, -.3, .15, .6, 1], [74, 74, 66, 50, 43])
+neckE = np.interp(front, [-1, -.3, .15, .6, 1], [76, 76, 68, 60, 53])
 cut = arm | (EE > neckE)
 F = grid_faces(nr, TC); keep = cut.ravel()[F].sum(1) < 2
 P = G.reshape(-1, 3); Pc, Fc, used = compact(P, F[keep]); R_, C_ = used // TC, used % TC
 e_ = EE.ravel()[used]; s_ = sidea.ravel()[used]; f_ = front.ravel()[used]; z = Pc[:, 2]
 strap = smooth(50, 58, e_) * (1 - smooth(52, 66, s_)); pin = strap * .9
-grow = .05 + .24 * smooth(.25, .9, f_) * smooth(1.30, 1.56, z) + .07 * (1 - smooth(.85, 1.25, z)) + .06 * smooth(.4, .9, -f_) * smooth(1.3, 1.6, z)
+grow = .05 + .07 * smooth(.25, .9, f_) * smooth(1.30, 1.56, z) + .07 * (1 - smooth(.85, 1.25, z)) + .06 * smooth(.4, .9, -f_) * smooth(1.3, 1.6, z)
 mA = BW[BF].mean(1); legs_ = sum(mA[:, bi[b]] for b in bones if b[:-2] in ("calf", "foot", "ball") or "_0" in b and b[-2:] in ("_l", "_r") or b[:-2] in ("hand", "lowerarm"))
 cv, cf, _ = compact(BV, BF[(legs_ < .5) & (mA[:, bi["head"]] < .5)])
 LC = []

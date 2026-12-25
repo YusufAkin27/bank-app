@@ -21,12 +21,12 @@ def Hos_Terrazzo():
     S, px, N = (2048, 2048), 1024, "Hos_Terrazzo"
     n = lambda s, **k: fbm(S, N + s, **k)
     lowf, mid, fine = n("l", lo=1, hi=7), n("m", lo=6, hi=90, beta=1.5), n("f", lo=90, beta=.7)
-    bind = lerp(srgb("#403d38"), srgb("#5a564e"), np.clip(mid * .6 + fine * .5 - .1, 0, 1))
+    bind = lerp(srgb("#2f2d2a"), srgb("#444039"), np.clip(mid * .6 + fine * .5 - .1, 0, 1))
     col, H = bind, fine * .10
-    pal = [srgb(c) for c in ("#2a2826", "#8d8778", "#6b6459", "#a69e8a", "#4b4640", "#7a6a55", "#38383a", "#c0b8a4", "#5e5a57", "#55483b")]
-    wts = np.array([.16, .13, .15, .10, .13, .08, .10, .05, .06, .04])
+    pal = [srgb(c) for c in ("#232221", "#77715f", "#565046", "#968d78", "#3b3833", "#66573f", "#2e2f32", "#a9a18c", "#4b4846", "#463a2d")]
+    wts = np.array([.20, .09, .15, .05, .17, .07, .13, .025, .08, .035])
     chipm = np.zeros(S, "f4")
-    for k, (cells, gap, keep, scale) in enumerate(((150000, 1.2, .55, 1), (34000, 2.2, .62, 1), (9000, 4.0, .55, 2))):
+    for k, (cells, gap, keep, scale) in enumerate(((60000, 1.6, .50, 1), (15000, 3.0, .60, 1), (5200, 4.5, .62, 2))):
         e, c, _ = voronoi(S, cells, N + f"v{k}", scale)
         wob = (n(f"w{k}", lo=60, hi=500, beta=.8) - .5) * gap * 1.6
         m = ss(e + wob, gap - .8, gap + .8) * (np.modf(c * 977)[0] < keep)
@@ -54,7 +54,7 @@ def Hos_Terrazzo():
     H = H - joint * .55 - crack * .5 - pits * .35 + (lowf - .5) * .8 + (mid - .5) * .10
     dry = ss(n("d1", lo=2, hi=30, beta=1.8) * .7 + n("d2", lo=20, hi=300) * .35, .58, .74)
     smear = n("sm", lo=4, hi=300, ax=.25, beta=1.2)
-    rough = .115 + dry * .24 + dirt * .10 + (smear - .5) * .07 + (fine - .5) * .05 + crack * .3 + pits * .3 + joint * .22
+    rough = .095 + dry * .20 + dirt * .06 + (smear - .5) * .05 + (fine - .5) * .03 + crack * .3 + pits * .3 + joint * .22
     save_bc("T_" + N, col * .92)
     save_n("T_" + N, H, px, .8)
     save_orm("T_" + N, ao_from(H, px, 4, .5), np.clip(rough, .06, .9))
@@ -66,10 +66,11 @@ def Hos_Ceiling():
     S, px, N = (2048, 2048), 683, "Hos_Ceiling"
     n = lambda s, **k: fbm(S, N + s, **k)
     lowf, mid, fine, grain = n("l", lo=1, hi=6), n("m", lo=6, hi=90, beta=1.6), n("f", lo=60, hi=900, beta=1), n("g", lo=300, beta=.2)
-    t = lowf * .62 + mid * .33 + fine * .05
+    drift = n("dr", lo=1, hi=16, ax=2.6, beta=1.7)
+    t = lowf * .34 + drift * .36 + mid * .26 + fine * .04
     e, c, _ = voronoi(S, 9000, N + "v", 2)
     e, c = [warp(a, (mid - .5) * 40, (fine - .5) * 20) for a in (e, c)]
-    d = t + (c - .5) * .11 + (fine - .5) * .05 - .69
+    d = t + (c - .5) * .11 + (fine - .5) * .05 - .655
     paint = 1 - ss(d, -.005, .005)
     conc = lerp(srgb("#6f685c"), srgb("#48423a"), np.clip(mid * .7 + (grain - .5) * .7, 0, 1))
     col = lerp(srgb("#a89d83"), srgb("#8d8069"), np.clip(lowf * .6 + fine * .4, 0, 1))
@@ -335,7 +336,7 @@ def Prop_Leather():
     e2 = warp(e2, (fine - .5) * 30, (mid - .5) * 40)
     crack = (1 - ss(e2, .6, 3.0 + mid * 4)) * ss(mid, .45, .62)
     tear = ss(n("t", lo=3, hi=70, beta=1.5) + crack * .1, .80, .82)
-    col = lerp(srgb("#5a3a26"), srgb("#38241a"), np.clip(mid * .7 + c * .3, 0, 1))
+    col = lerp(srgb("#4a3122"), srgb("#2c1d15"), np.clip(mid * .7 + c * .3, 0, 1))
     col = lerp(col, srgb("#8a7254"), crack * .65)
     col = lerp(col, lerp(srgb("#8f8266"), srgb("#5f543f"), fine), tear)
     save_bc("T_" + N, col)

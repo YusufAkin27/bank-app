@@ -3,16 +3,18 @@ import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 import bslib as bs
 
+bs.PHOTO = .02          # physical light scale, see bslib.light_energy
 
-def shot(mp, cam, out, samples=32, exposure=0, fog=0.0, res=(960, 540), variants=("Ward_Before",), world=(.030, .042, .066), ws=1.0, **kw):
+
+def shot(mp, cam, out, samples=32, exposure=0, fog=0.0, res=(960, 540), variants=("Ward_Before", "Previs"), world=(.006, .008, .012), ws=1.0, **kw):
     bs.reset()
     d = bs.load_layout(mp, variants=variants, **kw)
     c = next(c for c in d["cameras"] if c["id"] == cam)
     bs.camera_ue(c["loc"], c["rot"], fov=c["fov"])
     bs.world(world, ws)
     if fog:
-        bs.fog_box((-200, -30, -5), (4400, 380, 312), fog)
-    return bs.render(out, res, samples, exposure)
+        bs.fog_box((2750, 0, 0), (4316, 360, 308), fog, (.9, .9, .9), .2)
+    return bs.render(out, res, samples, exposure, bounces=8, threads=int(os.environ.get("BS_THREADS", 2)), clamp=6)
 
 
 if __name__ == "__main__":

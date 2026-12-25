@@ -153,6 +153,7 @@ private:
 
 	/** Every material with a scalar "WiperPhase". */
 	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> WiperMaterials;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> ClearMaterials;
 	UPROPERTY(Transient) TArray<TObjectPtr<AActor>> TrunkContents;
 
 	BSLogic::FDoorModel DoorModel;

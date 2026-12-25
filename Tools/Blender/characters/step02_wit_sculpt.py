@@ -78,7 +78,8 @@ for sd, c in ((1, "l"), (-1, "r")):
     # shoulder head, acromion, coracoid shadow
     sh = b; knob(near(sh + [.05 * sd, -.02, .02]), .010, .030); knob(near(sh + [.03 * sd, .03, .04]), .008, .013); knob(near(sh + [-.035 * sd, -.06, -.045]), -.009, .020)
     # trapezius edge: neck to acromion
-    nb = JH["neck_02"]; ridge([near(nb + [.045 * sd, .055, .02]), near(JH["neck_01"] + [.070 * sd, .035, .035]), near(JH["neck_01"] + [.115 * sd, .040, .012]), near(q1 + [-.02 * sd, .03, .01])], .012, .017, (.2, .2))
+    nb = JH["neck_02"]; ridge([near(nb + [.045 * sd, .055, .02]), near(JH["neck_01"] + [.070 * sd, .035, .035]), near(JH["neck_01"] + [.115 * sd, .040, .012]), near(q1 + [-.02 * sd, .03, .01])], .020, .026, (.15, .2))
+    ridge([near(nb + [.040 * sd, .0, -.010]), near(JH["neck_01"] + [.075 * sd, -.005, -.010]), near(JH["neck_01"] + [.120 * sd, .005, -.030])], .013, .020, (.15, .3))
     # scapula
     s5, sp4, sp3 = JH["spine_05"], JH["spine_04"], JH["spine_03"]
     bk = lambda s, x_: near(cs(s) + np.array([x_ * sd, .12, .02]))
@@ -111,10 +112,10 @@ for sd, c in ((1, "l"), (-1, "r")):
     lat = norm(JH["pinky_01_" + c] - JH["index_01_" + c]); knob(ray(wr, dor + .9 * lat), .0068, .0085); knob(ray(wr, dor - 1.2 * lat), .0035, .008)
     for f in ("index", "middle", "ring", "pinky"):
         j = [JH["%s_0%d_%s" % (f, k, c)] for k in (1, 2, 3)] + [JT["%s_03_%s" % (f, c)]]
-        knob(ray(j[0], dor), .0040, .0082); w0 = wr + (j[0] - wr) * .12 + lat * .004
+        knob(ray(j[0], dor), .0052, .0100); w0 = wr + (j[0] - wr) * .12 + lat * .004
         ridge([p for p in (ray(w0 + (j[0] - w0) * t_, dor) for t_ in np.linspace(.05, .95, 8)) if p is not None], .0030, .0038, (.25, .10), spl=False)
         for k, A_ in ((1, .0024), (2, .0017)):
-            for dr in (dor, lat, -lat): knob(ray(j[k], dr), A_ * (.75 if dr is dor else .45), .0080)
+            for dr in (dor, lat, -lat): knob(ray(j[k], dr), A_ * (1.1 if dr is dor else .8), .0095)
         for a, b in ((0, 1), (1, 2)):
             for dr in (dor, -dor, lat, -lat): knob(ray((j[a] + j[b]) / 2, dr), -.0010, .011)
     for f in ("index", "middle", "ring"):

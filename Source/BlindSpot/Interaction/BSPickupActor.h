@@ -45,6 +45,8 @@ public:
 
 	virtual bool CanInteract_Implementation(APawn* InstigatorPawn) const override;
 	virtual void BeginInteract_Implementation(APawn* InstigatorPawn, const FHitResult& Hit) override;
+	/** Something already taken does not come back when its variant is switched on. */
+	virtual void SetActorHiddenInGame(bool bNewHidden) override;
 
 protected:
 	virtual FName ResolvePromptKey(const APawn* InstigatorPawn) const override;

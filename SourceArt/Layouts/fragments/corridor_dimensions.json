@@ -1,0 +1,810 @@
+{
+ "units": "cm, UE axes (X forward, Y right, Z up); local front/room side = +Y; slot names = MI_*; UV0 in metres for tiling materials (Tiling = repeats per metre)",
+ "corridor": {
+  "x": [
+   0,
+   4320
+  ],
+  "width_y": [
+   0,
+   360
+  ],
+  "ceiling_z": 310,
+  "window_wall": "y = 0, faces +Y, outside is y < 0",
+  "door_wall": "y = 360, faces -Y (modules have yaw 180)",
+  "dado_z": 125,
+  "wall_finish": "below 125 petrol green, above dirty cream; skirting 12 cm dark stone"
+ },
+ "window_bay": {
+  "mesh": "SM_Hos_WallWin_360_A/B/C",
+  "bay_pitch": 360,
+  "first_bay_x": 0,
+  "count": 12,
+  "opening_x": [
+   50,
+   310
+  ],
+  "opening_z": [
+   95,
+   286
+  ],
+  "wall_thickness": 32,
+  "outer_face_y": -32,
+  "glazing_plane_y": -20,
+  "pier": "x -36..36 around every multiple of 360, projects 14 cm into the corridor",
+  "mullion_centres_x": [
+   112,
+   180,
+   248
+  ],
+  "rail_centres_z": [
+   152,
+   220
+  ],
+  "boarded_bays": [
+   7,
+   8,
+   9,
+   10,
+   11
+  ]
+ },
+ "door_wall": {
+  "module": "SM_Hos_WallDoor_200_*",
+  "rough_opening": [
+   120,
+   219
+  ],
+  "wall_thickness": 20,
+  "clear_opening": [
+   105,
+   211
+  ]
+ },
+ "moon": "set in the layout (directional light 'Moon'); the exterior must not contain a shadow-casting light and its backdrop must not cast shadows",
+ "camera": [
+  {
+   "id": "Cam_REF1",
+   "loc": [
+    923,
+    164,
+    126
+   ],
+   "rot": [
+    -3.1,
+    -1.35,
+    0
+   ],
+   "fov": 74
+  }
+ ],
+ "exterior_fragment_format": {
+  "file": "SourceArt/Layouts/fragments/corridor_exterior.json",
+  "format": "same keys as a layout file (meshes, lights, decals, actors, volumes) in L_Hospital world coordinates; ids prefixed Ext_",
+  "replaces": [
+   "SM_Env_NightBackdrop",
+   "SM_Env_RidgeFar",
+   "SM_Env_RidgeNear",
+   "SM_Env_RainCard",
+   "SM_Env_BranchWindow"
+  ],
+  "note": "mesh entries may carry \"cast_shadow\": false; near branches may cast"
+ },
+ "pivots": {
+  "SM_Hos_WindowSteel_260": {
+   "note": "pivot = lower left corner of the 360 cm bay on the wall face; frame fills x 50..310, z 95..286, glazing plane y = -20",
+   "bounds_cm": [
+    260.0,
+    12.25,
+    191.0
+   ],
+   "min_cm": [
+    50.0,
+    -23.75,
+    95.0
+   ],
+   "max_cm": [
+    310.0,
+    -11.5,
+    286.0
+   ]
+  },
+  "SM_Hos_WindowGlass_260": {
+   "note": "same pivot; panes at y about -20.4. Rain/condensation material MI_Hos_GlassWet belongs to the exterior agent",
+   "bounds_cm": [
+    260.0,
+    0.67,
+    191.0
+   ],
+   "min_cm": [
+    50.0,
+    -20.7,
+    95.0
+   ],
+   "max_cm": [
+    310.0,
+    -20.03,
+    286.0
+   ]
+  },
+  "SM_Hos_Sill_260": {
+   "note": "same pivot; top z = 95, x 45..315, y -17 (window side) .. +7 (projects into the corridor)",
+   "bounds_cm": [
+    270.0,
+    24.0,
+    6.18
+   ],
+   "min_cm": [
+    45.0,
+    -17.0,
+    89.25
+   ],
+   "max_cm": [
+    315.0,
+    7.0,
+    95.43
+   ]
+  },
+  "SM_Hos_Radiator": {
+   "note": "pivot floor centre, back towards -Y (stands 4 cm off the wall when placed at y = 14), pipes leave towards -X at z 24 and 13.5, wall plane at y = -14 local",
+   "bounds_cm": [
+    149.9,
+    19.31,
+    76.4
+   ],
+   "min_cm": [
+    -106.0,
+    -10.0,
+    0.0
+   ],
+   "max_cm": [
+    43.9,
+    9.31,
+    76.4
+   ]
+  },
+  "SM_Hos_DoorFrame": {
+   "note": "pivot = hinge at floor. Clear opening x 0..105, z 0..211; frame may use x -7..112, z 0..218, y +2.7 (corridor) .. -22.7 (room). Wall is y -20..0",
+   "bounds_cm": [
+    122.9,
+    25.6,
+    219.15
+   ],
+   "min_cm": [
+    -8.95,
+    -22.9,
+    0.0
+   ],
+   "max_cm": [
+    113.95,
+    2.7,
+    219.15
+   ]
+  },
+  "SM_Hos_DoorLeaf_207": {
+   "note": "pivot = hinge at floor, leaf x 0..105, z 0.8..210, thickness y 0..-4.4, opens towards +Y. The face seen in REF1 is the y = -4.4 face: plate 207, kick plate and lever on BOTH faces. Vision slit on the hinge side x 16.5..32.5, z 142..200",
+   "bounds_cm": [
+    106.0,
+    6.2,
+    209.2
+   ],
+   "min_cm": [
+    0.0,
+    -5.3,
+    0.8
+   ],
+   "max_cm": [
+    106.0,
+    0.9,
+    210.0
+   ]
+  },
+  "SM_Hos_DoorLeaf": {
+   "note": "as DoorLeaf_207 without the plate",
+   "bounds_cm": [
+    106.0,
+    6.2,
+    209.2
+   ],
+   "min_cm": [
+    0.0,
+    -5.3,
+    0.8
+   ],
+   "max_cm": [
+    106.0,
+    0.9,
+    210.0
+   ]
+  },
+  "SM_Hos_DoorLeafBlind": {
+   "note": "as DoorLeaf_207 without plate and slit",
+   "bounds_cm": [
+    106.0,
+    5.4,
+    209.2
+   ],
+   "min_cm": [
+    0.0,
+    -4.9,
+    0.8
+   ],
+   "max_cm": [
+    106.0,
+    0.5,
+    210.0
+   ]
+  },
+  "SM_Hos_DoorHandle": {
+   "note": "pivot = spindle; code places it at x = LeafWidth-8 = 97, y = 0, z = 100 of the leaf and pitches it. Lever points to -X (hinge). Must cover both faces: y = 0 side and y = -4.4 side. Back plates belong to the leaf",
+   "bounds_cm": [
+    14.9,
+    16.72,
+    2.64
+   ],
+   "min_cm": [
+    -13.6,
+    -10.56,
+    -1.36
+   ],
+   "max_cm": [
+    1.3,
+    6.16,
+    1.28
+   ]
+  },
+  "SM_Prop_Wheelchair": {
+   "note": "pivot floor centre, front +Y, all four wheels at z = 0",
+   "bounds_cm": [
+    67.1,
+    91.14,
+    98.13
+   ],
+   "min_cm": [
+    -33.55,
+    -41.44,
+    0.0
+   ],
+   "max_cm": [
+    33.55,
+    49.71,
+    98.13
+   ]
+  },
+  "SM_Prop_TrolleyA": {
+   "note": "pivot floor centre, front +Y",
+   "bounds_cm": [
+    73.03,
+    49.29,
+    86.95
+   ],
+   "min_cm": [
+    -35.68,
+    -23.18,
+    0.1
+   ],
+   "max_cm": [
+    37.35,
+    26.11,
+    87.05
+   ]
+  },
+  "SM_Prop_TrolleyB": {
+   "note": "pivot floor centre, front +Y, cloth over the top",
+   "bounds_cm": [
+    70.86,
+    52.54,
+    87.83
+   ],
+   "min_cm": [
+    -37.35,
+    -25.17,
+    0.1
+   ],
+   "max_cm": [
+    33.5,
+    27.36,
+    87.93
+   ]
+  },
+  "SM_Prop_NoticeBoard": {
+   "note": "pivot = board centre on the wall face, front +Y",
+   "bounds_cm": [
+    105.0,
+    4.45,
+    81.5
+   ],
+   "min_cm": [
+    -52.5,
+    -0.0,
+    -40.75
+   ],
+   "max_cm": [
+    52.5,
+    4.45,
+    40.75
+   ]
+  },
+  "SM_Hos_Rail_280": {
+   "note": "pivot on the wall face at the floor, runs x 0..280, board z 85..100, front +Y (also _200, _100, _040)",
+   "bounds_cm": [
+    280.0,
+    4.65,
+    15.0
+   ],
+   "min_cm": [
+    0.0,
+    -0.0,
+    85.0
+   ],
+   "max_cm": [
+    280.0,
+    4.65,
+    100.0
+   ]
+  },
+  "SM_Hos_Fluoro": {
+   "note": "pivot at the ceiling, tubes along X, hangs 11 cm. Slots: MI_Hos_TubeOn (emissive), MI_Hos_TubeEnd. Code puts a rect light 1 cm under the lowest point and scales the material by EmissiveScale",
+   "bounds_cm": [
+    113.4,
+    20.4,
+    11.0
+   ],
+   "min_cm": [
+    -56.7,
+    -10.2,
+    -11.0
+   ],
+   "max_cm": [
+    56.7,
+    10.2,
+    0.0
+   ]
+  },
+  "SM_Hos_EmergencyLamp": {
+   "note": "pivot on the wall plane, front +Y. Emissive slot MI_Hos_RedLens",
+   "bounds_cm": [
+    24.0,
+    9.02,
+    21.5
+   ],
+   "min_cm": [
+    -12.0,
+    -0.0,
+    -5.5
+   ],
+   "max_cm": [
+    12.0,
+    9.02,
+    16.0
+   ]
+  },
+  "SM_Hos_ConduitSwitch": {
+   "note": "pivot on the wall face at the floor, conduit x = 0 from z 310 to 144, switch box centre z = 138",
+   "bounds_cm": [
+    9.5,
+    6.7,
+    178.25
+   ],
+   "min_cm": [
+    -4.75,
+    -0.0,
+    131.75
+   ],
+   "max_cm": [
+    4.75,
+    6.7,
+    310.0
+   ]
+  }
+ },
+ "placements": [
+  {
+   "id": "Hos_Radiator_01",
+   "what": "SM_Hos_Radiator",
+   "loc": [
+    1235,
+    14,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_ConduitSwitch_01",
+   "what": "SM_Hos_ConduitSwitch",
+   "loc": [
+    1175,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Prop_NoticeBoard_01",
+   "what": "SM_Prop_NoticeBoard",
+   "loc": [
+    1602,
+    360,
+    186
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Prop_TrolleyB_01",
+   "what": "SM_Prop_TrolleyB",
+   "loc": [
+    2090,
+    318,
+    0
+   ],
+   "rot": [
+    0,
+    86,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Prop_TrolleyA_01",
+   "what": "SM_Prop_TrolleyA",
+   "loc": [
+    2270,
+    322,
+    0
+   ],
+   "rot": [
+    0,
+    94,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_Rail_280_01",
+   "what": "SM_Hos_Rail_280",
+   "loc": [
+    1800,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_Rail_280_02",
+   "what": "SM_Hos_Rail_280",
+   "loc": [
+    1200,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_Rail_280_03",
+   "what": "SM_Hos_Rail_280",
+   "loc": [
+    2400,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_Radiator_02",
+   "what": "SM_Hos_Radiator",
+   "loc": [
+    1630,
+    14,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_Radiator_03",
+   "what": "SM_Hos_Radiator",
+   "loc": [
+    1990,
+    14,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_Radiator_04",
+   "what": "SM_Hos_Radiator",
+   "loc": [
+    2710,
+    14,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_Radiator_05",
+   "what": "SM_Hos_Radiator",
+   "loc": [
+    3070,
+    14,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Hos_Radiator_06",
+   "what": "SM_Hos_Radiator",
+   "loc": [
+    3790,
+    14,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "props": {}
+  },
+  {
+   "id": "Light_CorridorEnd",
+   "what": "SM_Hos_EmergencyLamp",
+   "loc": [
+    4316,
+    172,
+    268
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "props": {
+    "Mesh": "SM_Hos_EmergencyLamp",
+    "Circuit": "Emergency",
+    "Lumens": 900
+   }
+  },
+  {
+   "id": "Door_207",
+   "what": "SM_Hos_DoorLeaf_207",
+   "loc": [
+    1313,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {
+    "FrameMesh": "SM_Hos_DoorFrame",
+    "LeafMesh": "SM_Hos_DoorLeaf_207",
+    "HandleMesh": "SM_Hos_DoorHandle",
+    "bLocked": false,
+    "RequiredKey": "None",
+    "bStartOpen": true,
+    "MaxAngle": 56,
+    "LeafWidth": 105,
+    "DoorId": "207",
+    "Surface": "Metal"
+   }
+  },
+  {
+   "id": "HT_Wheelchair",
+   "what": "SM_Prop_Wheelchair",
+   "loc": [
+    1318,
+    100,
+    0
+   ],
+   "rot": [
+    0,
+    28,
+    0
+   ],
+   "props": {
+    "Mesh": "SM_Prop_Wheelchair",
+    "Motion": "Roll",
+    "PropId": "HT_Wheelchair"
+   }
+  },
+  {
+   "id": "Light_Ward_01",
+   "what": "SM_Hos_Fluoro",
+   "loc": [
+    1568,
+    202,
+    310
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "props": {
+    "Mesh": "SM_Hos_Fluoro",
+    "Circuit": "Ward",
+    "FlickerMode": "Faulty",
+    "Lumens": 2300,
+    "Temperature": 3900,
+    "bSwinging": false
+   }
+  },
+  {
+   "id": "Door_205",
+   "what": "SM_Hos_DoorLeaf",
+   "loc": [
+    1913,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {
+    "FrameMesh": "SM_Hos_DoorFrame",
+    "LeafMesh": "SM_Hos_DoorLeaf",
+    "HandleMesh": "SM_Hos_DoorHandle",
+    "bLocked": false,
+    "RequiredKey": "None",
+    "bStartOpen": false,
+    "MaxAngle": 100,
+    "LeafWidth": 105,
+    "DoorId": "205",
+    "Surface": "Metal"
+   }
+  },
+  {
+   "id": "Door_204",
+   "what": "SM_Hos_DoorLeaf",
+   "loc": [
+    2513,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {
+    "FrameMesh": "SM_Hos_DoorFrame",
+    "LeafMesh": "SM_Hos_DoorLeaf",
+    "HandleMesh": "SM_Hos_DoorHandle",
+    "bLocked": true,
+    "RequiredKey": "None",
+    "bStartOpen": false,
+    "MaxAngle": 100,
+    "LeafWidth": 105,
+    "DoorId": "204",
+    "Surface": "Metal"
+   }
+  },
+  {
+   "id": "Door_203",
+   "what": "SM_Hos_DoorLeaf",
+   "loc": [
+    3113,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {
+    "FrameMesh": "SM_Hos_DoorFrame",
+    "LeafMesh": "SM_Hos_DoorLeaf",
+    "HandleMesh": "SM_Hos_DoorHandle",
+    "bLocked": true,
+    "RequiredKey": "None",
+    "bStartOpen": false,
+    "MaxAngle": 100,
+    "LeafWidth": 105,
+    "DoorId": "203",
+    "Surface": "Metal"
+   }
+  },
+  {
+   "id": "Door_202",
+   "what": "SM_Hos_DoorLeaf",
+   "loc": [
+    3713,
+    360,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "props": {
+    "FrameMesh": "SM_Hos_DoorFrame",
+    "LeafMesh": "SM_Hos_DoorLeaf",
+    "HandleMesh": "SM_Hos_DoorHandle",
+    "bLocked": true,
+    "RequiredKey": "None",
+    "bStartOpen": false,
+    "MaxAngle": 100,
+    "LeafWidth": 105,
+    "DoorId": "202",
+    "Surface": "Metal"
+   }
+  },
+  {
+   "id": "Light_Ward_02",
+   "what": "SM_Hos_Fluoro",
+   "loc": [
+    600,
+    118,
+    310
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "props": {
+    "Mesh": "SM_Hos_Fluoro",
+    "Circuit": "Ward",
+    "FlickerMode": "Irregular",
+    "Lumens": 700,
+    "Temperature": 3500,
+    "bSwinging": false
+   }
+  }
+ ]
+}

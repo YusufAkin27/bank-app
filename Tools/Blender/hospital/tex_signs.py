@@ -137,14 +137,14 @@ def Hos_NightSky():
     y, x = np.mgrid[0:h, 0:w].astype("f4")
     X, Y = (x - w * .5) / h, (y - h * .38) / h
     r = np.hypot(X, Y)
-    c = n("a", lo=1, hi=14, ax=.6, beta=1.7) * .62 + n("b", lo=8, hi=200, ax=.7, beta=1.5) * .38
+    c = n("a", lo=1, hi=14, ax=2.2, beta=1.7) * .62 + n("b", lo=8, hi=200, ax=1.8, beta=1.5) * .38
     cl = ss(c, .34, .74)
-    glow = np.exp(-r / .10) * .55 + np.exp(-r / .34) * .22
+    glow = np.exp(-r / .07) * .34 + np.exp(-r / .30) * .20
     edge = np.exp(-((c - .45) / .10) ** 2)
     L = .030 + cl * .045 + glow * (.28 + .75 * edge) * (1 - cl * .45)
     L = L * (1 - .55 * ss(y / h, .45, 1.0))
-    col = L[..., None] * lerp(srgb("#5d80b4"), srgb("#b9cbe2"), np.clip(glow * 2, 0, 1)) * 2.0
-    R = .026
+    col = L[..., None] * lerp(srgb("#5d80b4"), srgb("#b9cbe2"), np.clip(glow * 2, 0, 1)) * .55
+    R = .024
     m = 1 - ss(r, R - .0012, R + .0012)
     mare = fbm((h, w), N + "mm", lo=20, hi=110, ay=2, beta=1.6)
     col = lerp(col, srgb("#eef1ee") * (.72 + .28 * ss(mare, .35, .7))[..., None], m * (1 - .10 * cl))

@@ -27,7 +27,10 @@ struct FBSPuzzlePart
 	float HoldSeconds = 0.f;
 };
 
-/** Base of every in-world puzzle: aimed parts, prompts, hints, solved state and saving. */
+/**
+ * Base of every in-world puzzle: aimed parts, prompts, hints, solved state and saving.
+ * Bodies follow the project's mesh convention: the front is +Y, so seen from the front +X is right and +Z is up.
+ */
 UCLASS(Abstract)
 class BLINDSPOT_API ABSPuzzleBase : public AActor, public IInteractable, public IBSSaveable
 {
@@ -93,8 +96,8 @@ protected:
 	FBSPuzzlePart& AddPart(FName Id, int32 Index, const FVector& Offset, const FVector& HalfExtent, const TSoftObjectPtr<UStaticMesh>& VisualMesh = nullptr, EBSInteractionType Type = EBSInteractionType::Press, float HoldSeconds = 0.f);
 	/** Offset of socket "<Prefix>_<Index>" on the body mesh, or Fallback. */
 	FVector SocketOr(const TCHAR* Prefix, int32 Index, const FVector& Fallback) const;
-	/** Faces +X like the front of the body. */
-	UWidgetComponent* AddScreen(const FVector& Offset, FVector2D SizeCm, FIntPoint Pixels);
+	/** Faces the front of the body. */
+	UWidgetComponent* AddScreen(const FVector& Offset, FVector2D SizeCm, FIntPoint Pixels, bool bTransparent = false);
 	void SetScreenText(UWidgetComponent* Screen, const FText& Text, const FLinearColor& Color, float FontSize = 22.f, bool bMirrored = false) const;
 	/** Loudness above 0 is heard by the creature. */
 	void PlayCue(FName Cue, float Loudness = 0.f) const;
