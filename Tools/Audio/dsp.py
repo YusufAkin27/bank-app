@@ -170,7 +170,8 @@ def body(freqs, dur, rng, t60=0.4, damp=0.6, tilt=0.5):
     """Modal bank with frequency-dependent damping (t60 ~ f^-damp), gain tilt (~ f^-tilt) and random gains."""
     freqs = np.asarray(freqs, float)
     r = freqs / freqs[0]
-    return modes(freqs, t60 * r ** -damp, r ** -tilt * rng.uniform(0.4, 1.0, r.size), dur, rng)
+    x = modes(freqs, t60 * r ** -damp, r ** -tilt * rng.uniform(0.4, 1.0, r.size), dur, rng)
+    return hp(x, max(22.0, 0.5 * freqs[0]), 1)  # radiation falls off below the lowest mode
 
 
 def pulse(ms, rng=None, noise=0.0):
@@ -229,7 +230,7 @@ def drops(n, rng, rate, snippets, sigma=0.8, channels=1, dens=None, loop=True):
     if dens is not None:
         keep = rng.random(total) < dens[pos] / (np.max(dens) + 1e-12)
         cls, pos = cls[keep], pos[keep]
-    amp = np.exp(sigma * rng.standard_normal(pos.size)) * rng.choice([-1, 1], pos.size)
+    amp = np.exp(sigma * np.clip(rng.standard_normal(pos.size), -3, 2.2)) * rng.choice([-1, 1], pos.size)
     pan = rng.uniform(0, np.pi / 2, pos.size)
     for k, s in enumerate(snippets):
         m = cls == k
@@ -417,5 +418,7 @@ def master(x, loop, lufs, ceiling_db=-1.5):
     c = float(db(ceiling_db))
     if true_peak(x) > c:
         x = limit(x, c * 0.94, loop)
+        if not loop:
+            x = x - x.mean(0) * w / w.mean()
         x = x * min(1.0, c / true_peak(x))
     return x

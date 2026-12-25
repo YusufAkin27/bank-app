@@ -1,6 +1,6 @@
 # KÖR NOKTA – Sanat Yönetimi (bağlayıcı)
 
-Ana referanslar proje sahibinindir: `SourceArt/References/REF1..REF7`. Bütün sahneler bunlara göre kurulur. Çelişkide
+Ana referanslar proje sahibinindir: `SourceArt/References/REF1..REF10`. Bütün sahneler bunlara göre kurulur. Çelişkide
 bu belge, TECHNICAL_DESIGN.md'deki ve görev tanımlarındaki sanat tariflerinin önüne geçer.
 Referanslar arka plan/doku olarak **kullanılmaz**; her şey üç boyutlu ve etkileşimli kurulur.
 Kalite ölçütü: aynı kamera açısından alınan görüntü, referansla yan yana konulur; sapmalar listelenir ve düzeltilir.
@@ -36,7 +36,7 @@ Kalite ölçütü: aynı kamera açısından alınan görüntü, referansla yan 
 - Merkezde büyük bej 80'ler CRT'si, kavisli cam, tarama çizgileri, kırmızı güç LED'i, altta düğmeler. Sağda kamera seçici: `KAMERA 1..4` ışıklı düğmeler (1 amber yanıyor) ve `SIRALI`; altında VHS kaydedici, yanında kasetler.
 - Masada: hasta dosyası (`HASTA DOSYASI`, Dosya No `3487`, Adı Soyadı `----`, Klinik `Psikiyatri`, Yıl `2006`), kareli kayıt defteri, tükenmez kalem, hastanenin siyah beyaz fotoğrafı, emaye kupa, metal vantilatör (duvarda gölgesi), duvarda anahtar panosu ve orman fotoğrafı.
 - Ekrandaki görüntü: aynı oda, üst köşe kamera; oyuncu masaya eğik, hemen arkasında Tanık. Oyunda gerçek SceneCapture'dır.
-- **Tanık'ın görünümü burada belirlenmiştir:** pürüzsüz, saçsız, yüz hatları olmayan yumurta biçimli soluk baş; ince uzun boyun, öne düşmüş baş; aşırı ince ve dizlere inen kollar, uzun parmaklar; deri altından okunan kaburga ve köprücükler; belden yere inen, ıslak ve yıpranmış koyu hastane örtüsü. Oyuncudan belirgin biçimde uzun.
+- **Tanık'ın görünümü burada belirlenmiştir:** pürüzsüz, saçsız, yüz hatları olmayan yumurta biçimli soluk baş; ince uzun boyun, öne düşmüş baş; aşırı ince ve dizlere inen kollar, uzun parmaklar; deri altından okunan kaburga ve köprücükler; ıslak ve yıpranmış koyu hastane giysisi (biçimi REF10). Oyuncudan belirgin biçimde uzun.
 - Aras: koyu kısa dalgalı saç, koyu kot/gabardin ceket.
 
 ## REF4 – Bahçe ve cephe
@@ -52,7 +52,7 @@ Kalite ölçütü: aynı kamera açısından alınan görüntü, referansla yan 
 - **Boyun ve göğüs:** ince uzun boyunda gerilmiş tendon şeritleri; çok belirgin köprücük kemikleri, aralarında derin çukur, göğüs üstünde yatay kaburga izleri.
 - **Kollar:** omuz başı yuvarlak ve kemikli, üst kol ince, dirsek belirgin, kaslar ip gibi.
 - **Deri:** gri-bej, soğuk; altında dallanan mavi-mor damarlar (başın yanında ve kollarda belirgin), ince gözenek ve kırışık dokusu; ıslak spekular: roughness ~0.25-0.45, parlak noktalar baş tepesi ve omuzda. SSS zayıf ve soğuk.
-- **Giysi:** askılı, bol, koyu antrasit çizgili dokuma; geniş düşük yaka, derin kol oyuğu, kenarlarda sökülmüş iplikler, önde ağır U kıvrımları; aşağıda yere inen yırtık örtüye dönüşür.
+- **Giysi:** askılı, bol, koyu antrasit çizgili dokuma; geniş düşük yaka, derin kol oyuğu, kenarlarda sökülmüş iplikler, önde ağır U kıvrımları; aşağısı REF10'daki tunik ve pantolondur.
 - **Topoloji:** düzgün akan quad ağı; omuz, dirsek, boyun ve köprücükte kenar döngüleri deformasyonu izler. Giysi ayrı kabuk.
 
 ## REF6 – Bodrum (Bölüm 7, demo sonrası ilk yeni alan)
@@ -69,6 +69,28 @@ Kalite ölçütü: aynı kamera açısından alınan görüntü, referansla yan 
 - Haki kanvas postacı çantası: askı sol omuzdan sağ kalçaya değil, **arkadan görünüşte sağ omuzdan sol kalçaya**. Referansın ön ve arka görünüşlerinde askı yönü çelişir; bağlayıcı olan arka görünüştür (çanta sol kalçada, fener eli boş kalır). Envanterin dünyadaki karşılığıdır.
 - El feneri siyah metal, **sağ elde**. Birinci şahısta görünen kollar: aynı ıslak deri kol ve manşet.
 - Bu görünüm REF3'teki "kot/gabardin ceket" notunun yerine geçer.
+
+## REF8 – Ameliyathane (Bölüm 6, demo sonrası)
+- Merkezde çapraz duran, döküm kaideli ameliyat masası: çatlamış koyu kahve deri minder, tokalı üç kayış, yan el çarkı, krom raylar, paslı krem kaide.
+- Tavanda mafsallı kollu iki cerrahi lamba: büyük olan 6+1 mercekli ve yanıyor (~2900 K, hafif toz huzmesi), küçük olan sönük. **İmza öğe:** lambanın duvara ve zemine düşen mercek biçimli ışık lekeleri; ızgaradaki gerçek açıklıklardan veya ışık fonksiyonundan gelir.
+- Solda ay ışıklı büyük pencereler (REF1 ile aynı doğrama), altında radyatör, tekerlekli sehpada yeşil izli osiloskop. Ortada yırtık kumaş paravan: arkasından Tanık'ın uzun kolu ve eli **gölge** olarak görünür.
+- Sağda üstü sıva, altı koyu yeşil 15 cm fayans duvar; camlı ilaç dolabı, serum askısı, leğen ayağı. Sağ ön planda paslanmaz araba: makas, pens, cam şırınga, böbrek küvet, tambur, katlı havlu.
+- Zemin REF1 terrazzosu, ıslak; ortada gider ızgarası.
+
+## REF9 – Elif Demir
+- Yaklaşık 30 yaşında; koyu kahve, ıslak, omuz hizasında dalgalı saç; ela göz. Koyu yeşil örgü hırka (düğmeli, cepli), kirli krem gömlek, yüksek bel antrasit kumaş pantolon (paçası kıvrık), bordo bağcıklı bot. Boynunda oval pirinç madalyon.
+- Sağ elinde VHS kaset. Kaset ve madalyon hikâye nesneleridir: kasetteki görüntüde de aynı giysi görünür.
+- Hırkanın yeşili duvarların petrol yeşiliyle aynı ailedendir: uzaktan duvara karışır, varlığı hep kuşkulu kalır. Genellikle uzakta, arkası dönük, camın ardında ya da CRT'de gösterilir.
+
+## REF10 – Tanık, dört yönlü görünüş (gövde, oran ve giysi için kesin kaynak)
+- Oran: baş yaklaşık boyun 1/8'i ve dar; omuzlar dar; dirsek bel hizasının altında, parmak uçları **diz üstüne** iner; eller ve ayaklar orantısız uzun.
+- Yandan: üst sırt kambur, boyun öne-yukarı yaklaşık 20-30° uzanır, baş göğsün 40-50 cm önünde ve dik durur.
+- Giysi: kolsuz, bol koyu gri tunik; yıpranmış, delikli etek ucu uyluk ortasına iner; altında ayak bileğine kadar yırtık paçalı pantolon. Çamur ve pas lekeleri. **Ayaklar çıplak.** (REF3 ve REF5'teki uzun örtü izleniminin yerine geçer; etek kemikleri tunik için gerekir.)
+- Deri REF5'ten daha soluk, kireç-gri; damar ağı kollarda belirgin.
+- Yürüyüş: gövde öne düşer, bir omuz alçalır, kollar gecikmeli sallanır, topuk geç kalkar.
+
+## Yüz ayrıntısı (proje sahibinin kararı)
+Aras ve Elif'in yüzleri referans kadar ayrıntılı olmak zorunda değildir. Tanınır siluet, saç, giysi ve doğru deri tonu yeterlidir; yüzler yakın plana alınmaz.
 
 ## Kararlar
 - Kurumun resmî adı `Kuzeytepe Nörolojik Araştırma Hastanesi`; cephede `KUZEYTEPE HASTANESİ`, eski basılı dosyalarda `KUZEYTEPE DEVLET HASTANESİ` (paravan ad).

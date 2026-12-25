@@ -1,0 +1,2652 @@
+{
+ "SM_For_Beech_A": {
+  "file": "Meshes/Forest/SM_For_Beech_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   1227.77,
+   1363.34,
+   2123.8
+  ],
+  "min_cm": [
+   -739.36,
+   -795.1,
+   -36.24
+  ],
+  "max_cm": [
+   488.41,
+   568.24,
+   2087.57
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_For_Beech"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 26572,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Beech_B": {
+  "file": "Meshes/Forest/SM_For_Beech_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   1151.62,
+   1217.83,
+   1822.82
+  ],
+  "min_cm": [
+   -430.2,
+   -598.26,
+   -41.95
+  ],
+  "max_cm": [
+   721.42,
+   619.57,
+   1780.86
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_For_Beech"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 23640,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Beech_C": {
+  "file": "Meshes/Forest/SM_For_Beech_C.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   1139.57,
+   1031.61,
+   1291.9
+  ],
+  "min_cm": [
+   -596.83,
+   -471.73,
+   -35.85
+  ],
+  "max_cm": [
+   542.75,
+   559.88,
+   1256.05
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_BarkBeech",
+   "MI_For_Beech"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 20120,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_BranchLitter_A": {
+  "file": "Meshes/Forest/SM_For_BranchLitter_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   345.73,
+   212.93,
+   4.95
+  ],
+  "min_cm": [
+   -185.91,
+   -107.79,
+   0.56
+  ],
+  "max_cm": [
+   159.82,
+   105.14,
+   5.51
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Spruce",
+   "MI_For_DeadWood"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 408,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_DeadTree_A": {
+  "file": "Meshes/Forest/SM_For_DeadTree_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   898.36,
+   993.09,
+   1627.61
+  ],
+  "min_cm": [
+   -404.54,
+   -403.03,
+   -39.73
+  ],
+  "max_cm": [
+   493.82,
+   590.06,
+   1587.88
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_DeadWood",
+   "MI_For_Beech"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 17454,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_DeadTree_B": {
+  "file": "Meshes/Forest/SM_For_DeadTree_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   338.8,
+   365.85,
+   1063.88
+  ],
+  "min_cm": [
+   -161.88,
+   -168.87,
+   -37.0
+  ],
+  "max_cm": [
+   176.93,
+   196.98,
+   1026.88
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_DeadWood",
+   "MI_For_WoodCut",
+   "MI_For_Spruce"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1204,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_FallenSpruce": {
+  "file": "Meshes/Forest/SM_For_FallenSpruce.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   1977.87,
+   841.12,
+   329.84
+  ],
+  "min_cm": [
+   -539.3,
+   -404.22,
+   3.01
+  ],
+  "max_cm": [
+   1438.57,
+   436.9,
+   332.85
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_BarkSpruce",
+   "MI_For_Spruce",
+   "MI_For_WoodCut"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 18396,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Fern_A": {
+  "file": "Meshes/Forest/SM_For_Fern_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   144.44,
+   148.22,
+   45.71
+  ],
+  "min_cm": [
+   -73.54,
+   -76.98,
+   -5.42
+  ],
+  "max_cm": [
+   70.9,
+   71.24,
+   40.29
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 312,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Fern_B": {
+  "file": "Meshes/Forest/SM_For_Fern_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   111.52,
+   103.53,
+   31.58
+  ],
+  "min_cm": [
+   -56.34,
+   -50.18,
+   -4.37
+  ],
+  "max_cm": [
+   55.18,
+   53.35,
+   27.21
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 216,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Grass_A": {
+  "file": "Meshes/Forest/SM_For_Grass_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   142.42,
+   113.9,
+   91.33
+  ],
+  "min_cm": [
+   -66.34,
+   -53.26,
+   -11.82
+  ],
+  "max_cm": [
+   76.08,
+   60.64,
+   79.51
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 108,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Grass_B": {
+  "file": "Meshes/Forest/SM_For_Grass_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   66.79,
+   87.51,
+   52.66
+  ],
+  "min_cm": [
+   -32.26,
+   -51.13,
+   -7.58
+  ],
+  "max_cm": [
+   34.53,
+   36.38,
+   45.09
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 84,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Grass_Patch": {
+  "file": "Meshes/Forest/SM_For_Grass_Patch.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   364.17,
+   260.06,
+   91.27
+  ],
+  "min_cm": [
+   -256.04,
+   -129.77,
+   -17.77
+  ],
+  "max_cm": [
+   108.13,
+   130.29,
+   73.5
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 408,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Herb_A": {
+  "file": "Meshes/Forest/SM_For_Herb_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   84.37,
+   84.73,
+   65.71
+  ],
+  "min_cm": [
+   -44.03,
+   -40.71,
+   -8.29
+  ],
+  "max_cm": [
+   40.34,
+   44.02,
+   57.42
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_DeadWood",
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 222,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_IvyHang": {
+  "file": "Meshes/Forest/SM_For_IvyHang.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   126.49,
+   141.16,
+   126.72
+  ],
+  "min_cm": [
+   -61.83,
+   -64.93,
+   -117.46
+  ],
+  "max_cm": [
+   64.66,
+   76.24,
+   9.26
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 264,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Ivy_Pillar": {
+  "file": "Meshes/Forest/SM_For_Ivy_Pillar.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   195.87,
+   46.73,
+   354.98
+  ],
+  "min_cm": [
+   -80.23,
+   -15.71,
+   -5.44
+  ],
+  "max_cm": [
+   115.64,
+   31.02,
+   349.54
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Plants",
+   "MI_For_DeadWood"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1102,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Ivy_Wall": {
+  "file": "Meshes/Forest/SM_For_Ivy_Wall.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   398.57,
+   61.29,
+   322.4
+  ],
+  "min_cm": [
+   -190.63,
+   -25.58,
+   -5.54
+  ],
+  "max_cm": [
+   207.93,
+   35.72,
+   316.86
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Plants",
+   "MI_For_DeadWood"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1510,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Laurel_A": {
+  "file": "Meshes/Forest/SM_For_Laurel_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   321.54,
+   344.9,
+   242.16
+  ],
+  "min_cm": [
+   -160.76,
+   -169.42,
+   -60.58
+  ],
+  "max_cm": [
+   160.78,
+   175.48,
+   181.57
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_DeadWood",
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1210,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Laurel_B": {
+  "file": "Meshes/Forest/SM_For_Laurel_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   197.12,
+   232.73,
+   140.97
+  ],
+  "min_cm": [
+   -109.8,
+   -115.25,
+   -28.4
+  ],
+  "max_cm": [
+   87.32,
+   117.48,
+   112.57
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_DeadWood",
+   "MI_For_Plants"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 668,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Log_A": {
+  "file": "Meshes/Forest/SM_For_Log_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   380.57,
+   60.23,
+   87.42
+  ],
+  "min_cm": [
+   -190.31,
+   -22.55,
+   -6.17
+  ],
+  "max_cm": [
+   190.26,
+   37.69,
+   81.26
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_DeadWood",
+   "MI_For_WoodCut"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 480
+ },
+ "SM_For_Path_0": {
+  "file": "Meshes/Forest/SM_For_Path_0.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   2521.92,
+   1291.28,
+   473.04
+  ],
+  "min_cm": [
+   -1315.81,
+   -541.84,
+   -215.0
+  ],
+  "max_cm": [
+   1206.12,
+   749.44,
+   258.05
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Mud"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 6372
+ },
+ "SM_For_Path_1": {
+  "file": "Meshes/Forest/SM_For_Path_1.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   1344.5,
+   2486.01,
+   466.6
+  ],
+  "min_cm": [
+   -772.99,
+   -1208.15,
+   -249.87
+  ],
+  "max_cm": [
+   571.51,
+   1277.85,
+   216.72
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Mud"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 6372
+ },
+ "SM_For_Path_2": {
+  "file": "Meshes/Forest/SM_For_Path_2.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   2281.75,
+   1408.1,
+   399.15
+  ],
+  "min_cm": [
+   -989.48,
+   -1017.42,
+   -204.37
+  ],
+  "max_cm": [
+   1292.27,
+   390.68,
+   194.78
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Mud"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 6372
+ },
+ "SM_For_Path_3": {
+  "file": "Meshes/Forest/SM_For_Path_3.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   1359.9,
+   2239.79,
+   287.29
+  ],
+  "min_cm": [
+   -1038.54,
+   -1311.67,
+   -172.53
+  ],
+  "max_cm": [
+   321.36,
+   928.11,
+   114.76
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Mud"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 6372
+ },
+ "SM_For_Path_4": {
+  "file": "Meshes/Forest/SM_For_Path_4.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   1458.27,
+   1860.96,
+   128.96
+  ],
+  "min_cm": [
+   -280.78,
+   -558.54,
+   -93.45
+  ],
+  "max_cm": [
+   1177.49,
+   1302.42,
+   35.51
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Mud"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 6372
+ },
+ "SM_For_Puddle": {
+  "file": "Meshes/Forest/SM_For_Puddle.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   200.0,
+   200.0,
+   0.0
+  ],
+  "min_cm": [
+   -100.0,
+   -100.0,
+   0.0
+  ],
+  "max_cm": [
+   100.0,
+   100.0,
+   0.0
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Water"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 24
+ },
+ "SM_For_Ridge_A": {
+  "file": "Meshes/Forest/SM_For_Ridge_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   26445.05,
+   61560.01,
+   15965.99
+  ],
+  "min_cm": [
+   5952.84,
+   -30411.54,
+   -4000.0
+  ],
+  "max_cm": [
+   32397.89,
+   31148.47,
+   11965.99
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Hill"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 24102,
+  "note": "far backdrop, never closer than 150 m"
+ },
+ "SM_For_Ridge_B": {
+  "file": "Meshes/Forest/SM_For_Ridge_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   60244.97,
+   102266.38,
+   24136.96
+  ],
+  "min_cm": [
+   -8899.0,
+   -51460.19,
+   -4000.0
+  ],
+  "max_cm": [
+   51345.97,
+   50806.2,
+   20136.96
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Hill"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 24102,
+  "note": "far backdrop, never closer than 150 m"
+ },
+ "SM_For_Road_0": {
+  "file": "Meshes/Forest/SM_For_Road_0.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4456.66,
+   1928.46,
+   461.42
+  ],
+  "min_cm": [
+   -2256.58,
+   -1041.07,
+   -237.18
+  ],
+  "max_cm": [
+   2200.08,
+   887.39,
+   224.24
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Asphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2400
+ },
+ "SM_For_Road_1": {
+  "file": "Meshes/Forest/SM_For_Road_1.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4546.92,
+   877.19,
+   170.53
+  ],
+  "min_cm": [
+   -2323.75,
+   -555.61,
+   -150.12
+  ],
+  "max_cm": [
+   2223.17,
+   321.59,
+   20.4
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Asphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2400
+ },
+ "SM_For_Road_2": {
+  "file": "Meshes/Forest/SM_For_Road_2.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   3215.29,
+   626.45,
+   17.83
+  ],
+  "min_cm": [
+   -1623.4,
+   -309.03,
+   -6.56
+  ],
+  "max_cm": [
+   1591.89,
+   317.42,
+   11.27
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Asphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 6848
+ },
+ "SM_For_Road_3": {
+  "file": "Meshes/Forest/SM_For_Road_3.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   2876.35,
+   755.11,
+   51.55
+  ],
+  "min_cm": [
+   -1411.91,
+   -443.75,
+   -43.31
+  ],
+  "max_cm": [
+   1464.43,
+   311.36,
+   8.24
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Asphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 5952
+ },
+ "SM_For_Road_4": {
+  "file": "Meshes/Forest/SM_For_Road_4.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   2054.58,
+   4172.38,
+   732.25
+  ],
+  "min_cm": [
+   -1586.07,
+   -2266.6,
+   -391.81
+  ],
+  "max_cm": [
+   468.51,
+   1905.77,
+   340.45
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Asphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2400
+ },
+ "SM_For_Road_5": {
+  "file": "Meshes/Forest/SM_For_Road_5.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4556.96,
+   5342.54,
+   949.96
+  ],
+  "min_cm": [
+   -2607.56,
+   -2453.78,
+   -419.25
+  ],
+  "max_cm": [
+   1949.39,
+   2888.76,
+   530.7
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Asphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 3520
+ },
+ "SM_For_Rock_Large_A": {
+  "file": "Meshes/Forest/SM_For_Rock_Large_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   288.14,
+   240.67,
+   273.48
+  ],
+  "min_cm": [
+   -151.08,
+   -143.62,
+   -52.12
+  ],
+  "max_cm": [
+   137.07,
+   97.06,
+   221.36
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Rock"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 19200
+ },
+ "SM_For_Rock_Large_B": {
+  "file": "Meshes/Forest/SM_For_Rock_Large_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   516.37,
+   223.42,
+   205.17
+  ],
+  "min_cm": [
+   -267.99,
+   -119.56,
+   -47.62
+  ],
+  "max_cm": [
+   248.37,
+   103.87,
+   157.55
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Rock"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 19200
+ },
+ "SM_For_Rock_Large_C": {
+  "file": "Meshes/Forest/SM_For_Rock_Large_C.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   242.9,
+   308.44,
+   327.37
+  ],
+  "min_cm": [
+   -123.57,
+   -159.15,
+   -79.74
+  ],
+  "max_cm": [
+   119.33,
+   149.29,
+   247.64
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Rock"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 19200
+ },
+ "SM_For_Rock_Medium_A": {
+  "file": "Meshes/Forest/SM_For_Rock_Medium_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   156.3,
+   104.66,
+   97.75
+  ],
+  "min_cm": [
+   -65.91,
+   -53.13,
+   -12.87
+  ],
+  "max_cm": [
+   90.39,
+   51.54,
+   84.87
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Rock"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 8112
+ },
+ "SM_For_Rock_Medium_B": {
+  "file": "Meshes/Forest/SM_For_Rock_Medium_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   108.43,
+   127.72,
+   81.41
+  ],
+  "min_cm": [
+   -45.31,
+   -56.09,
+   -19.76
+  ],
+  "max_cm": [
+   63.12,
+   71.63,
+   61.65
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Rock"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 8112
+ },
+ "SM_For_Rock_Slab_A": {
+  "file": "Meshes/Forest/SM_For_Rock_Slab_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   507.64,
+   340.07,
+   107.13
+  ],
+  "min_cm": [
+   -245.8,
+   -184.66,
+   -15.86
+  ],
+  "max_cm": [
+   261.84,
+   155.41,
+   91.27
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Rock"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 19200
+ },
+ "SM_For_Rock_Small_A": {
+  "file": "Meshes/Forest/SM_For_Rock_Small_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   56.9,
+   38.32,
+   33.48
+  ],
+  "min_cm": [
+   -23.49,
+   -21.29,
+   -3.26
+  ],
+  "max_cm": [
+   33.41,
+   17.02,
+   30.22
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Rock"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 2352
+ },
+ "SM_For_Rock_Small_B": {
+  "file": "Meshes/Forest/SM_For_Rock_Small_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   30.71,
+   26.78,
+   20.15
+  ],
+  "min_cm": [
+   -14.03,
+   -15.08,
+   -3.64
+  ],
+  "max_cm": [
+   16.68,
+   11.69,
+   16.51
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_Rock"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1728
+ },
+ "SM_For_Roots_A": {
+  "file": "Meshes/Forest/SM_For_Roots_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   94.96,
+   282.19,
+   17.56
+  ],
+  "min_cm": [
+   -60.49,
+   -141.6,
+   -14.03
+  ],
+  "max_cm": [
+   34.47,
+   140.59,
+   3.53
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkSpruce"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1470
+ },
+ "SM_For_SpruceYoung_A": {
+  "file": "Meshes/Forest/SM_For_SpruceYoung_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   403.41,
+   426.51,
+   744.94
+  ],
+  "min_cm": [
+   -206.01,
+   -231.2,
+   -59.94
+  ],
+  "max_cm": [
+   197.4,
+   195.3,
+   685.0
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkSpruce",
+   "MI_For_Spruce"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 9888,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_SpruceYoung_B": {
+  "file": "Meshes/Forest/SM_For_SpruceYoung_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   259.43,
+   272.15,
+   447.71
+  ],
+  "min_cm": [
+   -132.43,
+   -144.42,
+   -62.71
+  ],
+  "max_cm": [
+   127.0,
+   127.73,
+   385.0
+  ],
+  "nanite": true,
+  "collision": "none",
+  "slots": [
+   "MI_For_BarkSpruce",
+   "MI_For_Spruce"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 6172,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Spruce_A": {
+  "file": "Meshes/Forest/SM_For_Spruce_A.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   792.0,
+   822.03,
+   2582.59
+  ],
+  "min_cm": [
+   -385.75,
+   -428.13,
+   -37.59
+  ],
+  "max_cm": [
+   406.25,
+   393.89,
+   2545.0
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_BarkSpruce",
+   "MI_For_Spruce"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 27488,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Spruce_B": {
+  "file": "Meshes/Forest/SM_For_Spruce_B.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   643.38,
+   712.51,
+   2184.01
+  ],
+  "min_cm": [
+   -326.58,
+   -333.87,
+   -39.01
+  ],
+  "max_cm": [
+   316.81,
+   378.64,
+   2145.0
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_BarkSpruce",
+   "MI_For_Spruce"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 22812,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Spruce_C": {
+  "file": "Meshes/Forest/SM_For_Spruce_C.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   867.59,
+   889.63,
+   2883.51
+  ],
+  "min_cm": [
+   -442.8,
+   -454.56,
+   -38.51
+  ],
+  "max_cm": [
+   424.79,
+   435.06,
+   2845.0
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_BarkSpruce",
+   "MI_For_Spruce"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 27488,
+  "note": "masked cards: enable Nanite Preserve Area"
+ },
+ "SM_For_Stump_Broken": {
+  "file": "Meshes/Forest/SM_For_Stump_Broken.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   98.7,
+   108.73,
+   177.2
+  ],
+  "min_cm": [
+   -49.56,
+   -55.9,
+   -30.0
+  ],
+  "max_cm": [
+   49.14,
+   52.83,
+   147.2
+  ],
+  "nanite": true,
+  "collision": "box",
+  "slots": [
+   "MI_For_BarkSpruce",
+   "MI_For_WoodCut"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 916
+ },
+ "SM_For_Terrain_00": {
+  "file": "Meshes/Forest/SM_For_Terrain_00.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1805.84
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -845.0
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   960.84
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_01": {
+  "file": "Meshes/Forest/SM_For_Terrain_01.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2050.75
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -885.22
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1165.53
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_02": {
+  "file": "Meshes/Forest/SM_For_Terrain_02.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2277.09
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1309.44
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   967.66
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_03": {
+  "file": "Meshes/Forest/SM_For_Terrain_03.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2195.24
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -966.19
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1229.06
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_04": {
+  "file": "Meshes/Forest/SM_For_Terrain_04.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1313.5
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -779.13
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   534.37
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_10": {
+  "file": "Meshes/Forest/SM_For_Terrain_10.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1580.72
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -884.04
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   696.69
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_11": {
+  "file": "Meshes/Forest/SM_For_Terrain_11.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2226.2
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1120.86
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1105.35
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_12": {
+  "file": "Meshes/Forest/SM_For_Terrain_12.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2266.39
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1074.86
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1191.53
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_13": {
+  "file": "Meshes/Forest/SM_For_Terrain_13.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2222.0
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -942.64
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1279.36
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_14": {
+  "file": "Meshes/Forest/SM_For_Terrain_14.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1297.01
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -572.5
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   724.51
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_20": {
+  "file": "Meshes/Forest/SM_For_Terrain_20.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1685.59
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -909.52
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   776.07
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_21": {
+  "file": "Meshes/Forest/SM_For_Terrain_21.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2049.9
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1178.38
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   871.52
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 16200
+ },
+ "SM_For_Terrain_22": {
+  "file": "Meshes/Forest/SM_For_Terrain_22.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2332.1
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1134.01
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1198.09
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 16200
+ },
+ "SM_For_Terrain_23": {
+  "file": "Meshes/Forest/SM_For_Terrain_23.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2111.97
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -862.38
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1249.59
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 16200
+ },
+ "SM_For_Terrain_24": {
+  "file": "Meshes/Forest/SM_For_Terrain_24.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1812.73
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -910.71
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   902.02
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_30": {
+  "file": "Meshes/Forest/SM_For_Terrain_30.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2069.73
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1159.88
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   909.85
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_31": {
+  "file": "Meshes/Forest/SM_For_Terrain_31.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2870.56
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1693.98
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1176.58
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 16200
+ },
+ "SM_For_Terrain_32": {
+  "file": "Meshes/Forest/SM_For_Terrain_32.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2510.63
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1133.87
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1376.76
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 16200
+ },
+ "SM_For_Terrain_33": {
+  "file": "Meshes/Forest/SM_For_Terrain_33.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1838.61
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1116.22
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   722.39
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 16200
+ },
+ "SM_For_Terrain_34": {
+  "file": "Meshes/Forest/SM_For_Terrain_34.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1616.87
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -943.89
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   672.98
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_40": {
+  "file": "Meshes/Forest/SM_For_Terrain_40.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1852.59
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -963.68
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   888.91
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_41": {
+  "file": "Meshes/Forest/SM_For_Terrain_41.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2189.8
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1247.77
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   942.03
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 15232
+ },
+ "SM_For_Terrain_42": {
+  "file": "Meshes/Forest/SM_For_Terrain_42.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   3400.0,
+   4500.0,
+   2502.18
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -2367.22
+  ],
+  "max_cm": [
+   1150.0,
+   2250.0,
+   134.95
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 12240
+ },
+ "SM_For_Terrain_43": {
+  "file": "Meshes/Forest/SM_For_Terrain_43.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2450.46
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1738.32
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   712.15
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 15144
+ },
+ "SM_For_Terrain_44": {
+  "file": "Meshes/Forest/SM_For_Terrain_44.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2730.05
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1339.36
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1390.69
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_50": {
+  "file": "Meshes/Forest/SM_For_Terrain_50.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1650.86
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -880.0
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   770.86
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_51": {
+  "file": "Meshes/Forest/SM_For_Terrain_51.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   3400.0,
+   1339.29
+  ],
+  "min_cm": [
+   -2250.0,
+   -1150.0,
+   -157.06
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1182.23
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 12240
+ },
+ "SM_For_Terrain_53": {
+  "file": "Meshes/Forest/SM_For_Terrain_53.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   3300.0,
+   916.98
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -825.11
+  ],
+  "max_cm": [
+   2250.0,
+   1050.0,
+   91.87
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 11880
+ },
+ "SM_For_Terrain_54": {
+  "file": "Meshes/Forest/SM_For_Terrain_54.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   1665.27
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1006.86
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   658.41
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_60": {
+  "file": "Meshes/Forest/SM_For_Terrain_60.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2437.62
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1111.68
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1325.94
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_61": {
+  "file": "Meshes/Forest/SM_For_Terrain_61.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2715.89
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -618.69
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   2097.2
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1744
+ },
+ "SM_For_Terrain_62": {
+  "file": "Meshes/Forest/SM_For_Terrain_62.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   3900.0,
+   4500.0,
+   2111.33
+  ],
+  "min_cm": [
+   -1650.0,
+   -2250.0,
+   -432.47
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1678.86
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1560
+ },
+ "SM_For_Terrain_63": {
+  "file": "Meshes/Forest/SM_For_Terrain_63.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2144.31
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -628.32
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1515.99
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1736
+ },
+ "SM_For_Terrain_64": {
+  "file": "Meshes/Forest/SM_For_Terrain_64.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2486.97
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1033.23
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1453.74
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_70": {
+  "file": "Meshes/Forest/SM_For_Terrain_70.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   2903.73
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1611.93
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1291.8
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_71": {
+  "file": "Meshes/Forest/SM_For_Terrain_71.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   3635.55
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -2045.41
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1590.15
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_72": {
+  "file": "Meshes/Forest/SM_For_Terrain_72.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   3981.29
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -2220.6
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1760.7
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_73": {
+  "file": "Meshes/Forest/SM_For_Terrain_73.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   3866.1
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1855.81
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   2010.29
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Terrain_74": {
+  "file": "Meshes/Forest/SM_For_Terrain_74.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   4500.0,
+   4500.0,
+   3654.6
+  ],
+  "min_cm": [
+   -2250.0,
+   -2250.0,
+   -1783.02
+  ],
+  "max_cm": [
+   2250.0,
+   2250.0,
+   1871.58
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_For_Ground"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 1800
+ },
+ "SM_For_Yard_00": {
+  "file": "Meshes/Forest/SM_For_Yard_00.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   3100.0,
+   2266.67,
+   15.37
+  ],
+  "min_cm": [
+   -1550.0,
+   -1133.33,
+   -8.69
+  ],
+  "max_cm": [
+   1550.0,
+   1133.33,
+   6.68
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Ext_YardAsphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 22568
+ },
+ "SM_For_Yard_01": {
+  "file": "Meshes/Forest/SM_For_Yard_01.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   3100.0,
+   2266.67,
+   19.41
+  ],
+  "min_cm": [
+   -1550.0,
+   -1133.33,
+   -15.53
+  ],
+  "max_cm": [
+   1550.0,
+   1133.33,
+   3.87
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Ext_YardAsphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 22568
+ },
+ "SM_For_Yard_02": {
+  "file": "Meshes/Forest/SM_For_Yard_02.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   3100.0,
+   2266.67,
+   17.02
+  ],
+  "min_cm": [
+   -1550.0,
+   -1133.33,
+   -8.62
+  ],
+  "max_cm": [
+   1550.0,
+   1133.33,
+   8.4
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Ext_YardAsphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 22568
+ },
+ "SM_For_Yard_10": {
+  "file": "Meshes/Forest/SM_For_Yard_10.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   3100.0,
+   2266.67,
+   14.16
+  ],
+  "min_cm": [
+   -1550.0,
+   -1133.33,
+   -8.98
+  ],
+  "max_cm": [
+   1550.0,
+   1133.33,
+   5.18
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Ext_YardAsphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 16120
+ },
+ "SM_For_Yard_11": {
+  "file": "Meshes/Forest/SM_For_Yard_11.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   1550.0,
+   2266.67,
+   16.04
+  ],
+  "min_cm": [
+   -1550.0,
+   -1133.33,
+   -12.94
+  ],
+  "max_cm": [
+   0.0,
+   1133.33,
+   3.1
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Ext_YardAsphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 11284
+ },
+ "SM_For_Yard_12": {
+  "file": "Meshes/Forest/SM_For_Yard_12.fbx",
+  "category": "Forest",
+  "bounds_cm": [
+   3100.0,
+   2266.67,
+   11.15
+  ],
+  "min_cm": [
+   -1550.0,
+   -1133.33,
+   -5.09
+  ],
+  "max_cm": [
+   1550.0,
+   1133.33,
+   6.06
+  ],
+  "nanite": true,
+  "collision": "complex",
+  "slots": [
+   "MI_Ext_YardAsphalt"
+  ],
+  "physics": false,
+  "mass_kg": 0.0,
+  "status": "final",
+  "triangles": 16120
+ }
+}
