@@ -4,10 +4,10 @@ import hashlib
 import re
 
 import bs_masters
-from bs_common import (P_INST, P_MASTER, P_MAT, P_PHYS, P_TEX_DEF, SURFACES, Progress, create_asset, enum, exists, get_prop, guard, load, mark,
+from bs_common import (HAS_CPP, P_INST, P_MASTER, P_MAT, P_PHYS, P_TEX_DEF, SURFACES, Progress, create_asset, enum, exists, get_prop, guard, load, mark,
                        save, set_prop, unreal, up_to_date)
 
-BUILDER = 5  # raise when the graph builder changes
+BUILDER = 6  # raise when the graph builder changes
 
 
 def mel():
@@ -59,7 +59,7 @@ def collection(name, data, rep):
 
 # ---------------------------------------------------------------- graph
 SAMPLER = {"Color": "SAMPLERTYPE_COLOR", "Normal": "SAMPLERTYPE_NORMAL", "Masks": "SAMPLERTYPE_MASKS"}
-SHADING = {"DEFAULT_LIT": "MSM_DEFAULT_LIT", "SUBSURFACE": "MSM_SUBSURFACE", "TWO_SIDED_FOLIAGE": "MSM_TWO_SIDED_FOLIAGE", "SINGLE_LAYER_WATER": "MSM_SINGLE_LAYER_WATER"}
+SHADING = {"UNLIT": "MSM_UNLIT", "DEFAULT_LIT": "MSM_DEFAULT_LIT", "SUBSURFACE": "MSM_SUBSURFACE", "TWO_SIDED_FOLIAGE": "MSM_TWO_SIDED_FOLIAGE", "SINGLE_LAYER_WATER": "MSM_SINGLE_LAYER_WATER"}
 
 
 class Graph:
@@ -123,6 +123,10 @@ class Graph:
             return self.make("Time"), ""
         if name == "CamV":
             return self.make("CameraVectorWS"), ""
+        if name == "PIR":
+            return self.make("PerInstanceRandom"), ""
+        if name == "EyeA":
+            return self.make("EyeAdaptation"), ""
         if name == "LP":
             return self.make("PreSkinnedPosition"), ""
         if name == "CamD":
@@ -159,7 +163,7 @@ class Graph:
                     self.nodes[var] = (n, "")
                 else:
                     a = self.make("AppendVector", x=-700)
-                    self.link(n, "RGB", a, "A")
+                    self.link(n, "", a, "A")
                     self.link(n, "A", a, "B")
                     self.nodes[var] = (a, "")
                 self.types[var] = "float4"
@@ -189,13 +193,28 @@ def group_of(name):
     return "Surface"
 
 
+def set_usage(mat, u):
+    """VERIFY-UE58: the library function has had two names; the flag itself is the fallback."""
+    e = enum("MaterialUsage", "MATUSAGE_" + u)
+    for f in ("set_material_usage", "set_base_material_usage"):
+        if hasattr(mel(), f):
+            getattr(mel(), f)(mat, e)
+            return
+    if not set_prop(mat, True, "used_with_" + u.lower()):
+        raise RuntimeError("usage flag cannot be set")
+
+
+def master_folder(spec):
+    return P_MASTER if spec.get("folder") is None else P_MAT
+
+
 def master(name, spec, mpc, rep):
     digest = hashlib.sha1(json.dumps([BUILDER, spec, bs_masters.WEATHER], sort_keys=True).encode()).hexdigest()
-    path = f"{P_MASTER}/{name}"
+    path = f"{master_folder(spec)}/{name}"
     if up_to_date(path, digest):
         rep.count("masters unchanged")
         return
-    mat = create_asset(name, P_MASTER, unreal.Material, unreal.MaterialFactoryNew())
+    mat = create_asset(name, master_folder(spec), unreal.Material, unreal.MaterialFactoryNew())
     mel().delete_all_material_expressions(mat)
     set_prop(mat, enum("MaterialDomain", "MD_" + spec.get("domain", "SURFACE")), "MaterialDomain", rep=rep)
     set_prop(mat, enum("BlendMode", "BLEND_" + spec["blend"]), "BlendMode", rep=rep)
@@ -206,13 +225,14 @@ def master(name, spec, mpc, rep):
         set_prop(mat, spec["clip"], "OpacityMaskClipValue", rep=rep)
     if spec.get("translucency"):
         set_prop(mat, enum("TranslucencyLightingMode", "TLM_" + spec["translucency"], "TLM_SURFACE_PER_PIXEL_LIGHTING"), "TranslucencyLightingMode", rep=rep)
+    if "REFRACTION" in spec["out"]:
         # VERIFY-UE58: refraction by index of refraction; the property was renamed in 5.x.
         set_prop(mat, enum("RefractionMode", "RM_INDEX_OF_REFRACTION"), "RefractionMethod", "RefractionMode", rep=rep)
     if spec.get("ssr"):
         set_prop(mat, True, "bScreenSpaceReflections", rep=rep)
     for u in spec["usage"]:
         with guard(rep, f"{name} usage {u}"):
-            mel().set_base_material_usage(mat, enum("MaterialUsage", "MATUSAGE_" + u))
+            set_usage(mat, u)
     Graph(mat, spec, mpc).build()
     mel().layout_material_expressions(mat)
     mel().recompile_material(mat)
@@ -236,7 +256,7 @@ def instance(name, info, src, rep):
     if up_to_date(path, digest):
         rep.count("instances unchanged")
         return
-    parent = load(f"{P_MASTER}/{info['master']}")
+    parent = load(f"{master_folder(spec)}/{info['master']}")
     if parent is None:
         raise RuntimeError(f"{info['master']} is missing")
     mi = create_asset(name, P_INST, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
@@ -285,6 +305,8 @@ def instance(name, info, src, rep):
 
 
 def run(src, rep):
+    if not HAS_CPP:  # the preview has no weather controller that drives the collection
+        bs_masters.WEATHER["scalars"].update(RainIntensity=0.85, WindStrength=0.7, WindGust=0.35, Wetness=0.8)
     physical(rep)
     mpc = None
     with guard(rep, "MPC_Weather"):

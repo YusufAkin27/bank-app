@@ -25,6 +25,8 @@ namespace BSVehicleTuning
 	constexpr float TrunkAngle = 72.f;
 	constexpr float DoorAngle = 66.f;
 	const FName WiperParameter(TEXT("WiperPhase"));
+	/** M_Glass: 1 keeps the swept arc free of drops. */
+	const FName ClearParameter(TEXT("WiperClear"));
 }
 
 ABSVehicleActor::ABSVehicleActor()
@@ -159,6 +161,8 @@ void ABSVehicleActor::BeginPlay()
 	TArray<float> Unused;
 	BSWorld::CollectScalarMaterials(BodyComponent, BSVehicleTuning::WiperParameter, WiperMaterials, Unused);
 	BSWorld::CollectScalarMaterials(WindshieldComponent, BSVehicleTuning::WiperParameter, WiperMaterials, Unused);
+	BSWorld::CollectScalarMaterials(BodyComponent, BSVehicleTuning::ClearParameter, ClearMaterials, Unused);
+	BSWorld::CollectScalarMaterials(WindshieldComponent, BSVehicleTuning::ClearParameter, ClearMaterials, Unused);
 	GatherTrunkContents();
 	UpdateInstruments(0.f);
 
@@ -434,6 +438,7 @@ void ABSVehicleActor::UpdateBody(float DeltaSeconds)
 void ABSVehicleActor::SetWipers(bool bOn)
 {
 	bWipersOn = bOn;
+	for (UMaterialInstanceDynamic* Material : ClearMaterials) { Material->SetScalarParameterValue(BSVehicleTuning::ClearParameter, bOn ? 1.f : 0.f); }
 	RefreshTick();
 }
 

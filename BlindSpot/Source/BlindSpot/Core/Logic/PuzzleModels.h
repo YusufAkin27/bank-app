@@ -384,9 +384,6 @@ namespace BSLogic
 		bool bSolved = false;
 	};
 
-	/** Mirror writing: reversed order; the renderer flips the glyphs as well. */
-	inline std::u32string Mirrored(std::u32string_view Text) { return std::u32string(Text.rbegin(), Text.rend()); }
-
 	// ---- Valves -----------------------------------------------------------------------------------------------
 
 	/**
@@ -510,6 +507,20 @@ namespace BSLogic
 	};
 
 	// ---- Circuit board ----------------------------------------------------------------------------------------
+
+	enum class WireShape : std::uint8_t { None, End, Straight, Corner, Tee, Cross };
+
+	/** Which mesh shows a tile and how many clockwise quarter turns it needs. Meshes are modelled as N, N+S, N+E, N+E+S, all. */
+	inline std::pair<WireShape, int> WireShapeOf(int Mask)
+	{
+		constexpr std::pair<int, WireShape> Shapes[] = { { 1, WireShape::End }, { 5, WireShape::Straight }, { 3, WireShape::Corner }, { 7, WireShape::Tee }, { 15, WireShape::Cross } };
+		for (const auto& [Base, Shape] : Shapes)
+		{
+			int M = Base;
+			for (int Turn = 0; Turn < 4; ++Turn, M = ((M << 1) | (M >> 3)) & 15) { if (M == Mask) { return { Shape, Turn }; } }
+		}
+		return { WireShape::None, 0 };
+	}
 
 	/** Rotating wire tiles. A tile is a mask of N=1 E=2 S=4 W=8 in its solved orientation; the start is the solution turned at random. */
 	class CircuitModel

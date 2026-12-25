@@ -7,12 +7,13 @@
 
 class ABSHidingSpot;
 class ABSPlayerCharacter;
+class UBoxComponent;
 class UStaticMeshComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBSHidingChanged, ABSHidingSpot*, Spot, bool, bOccupied);
 
 /**
- * Locker, bed or the space behind a door. Faces +Y. The spot supplies the places and the locker door; the player
+ * Locker, wardrobe with two doors, bed or the space behind a door. Faces +Y. The spot supplies the places and the locker door; the player
  * character moves its own body and camera between GetApproachTransform, GetHideViewTransform and GetExitTransform.
  */
 UCLASS()
@@ -26,6 +27,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot") EBSHidingType HidingType = EBSHidingType::Locker;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot") TSoftObjectPtr<UStaticMesh> Mesh;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot") TSoftObjectPtr<UStaticMesh> DoorMesh;
+
+	/** Wardrobe: second leaf, hinge at its origin, leaf along -X. Looks out through the gap between the leaves. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot") TSoftObjectPtr<UStaticMesh> DoorMeshRight;
+	/** Two doors with one mesh: the right leaf is DoorMesh mirrored. Implied by DoorMeshRight. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot") bool bDoubleDoor = false;
+	/** Hinge of the (left) door; the right one is mirrored about the middle. Zero = front corner of the mesh. */
+	UPROPERTY(EditAnywhere, Category = "BlindSpot|Hiding") FVector DoorHinge = FVector::ZeroVector;
+	/** How far two doors stay ajar while somebody hides behind them. The slit is 2 x leaf x (1 - cos): 16 degrees give 4-5 cm. */
+	UPROPERTY(EditAnywhere, Category = "BlindSpot|Hiding", meta = (Units = "deg")) float GapAngle = 16.f;
+	/** None = Locker_Open / Locker_Close, with two doors Door_Open / Door_Close. */
+	UPROPERTY(EditAnywhere, Category = "BlindSpot|Hiding") FName OpenCue;
+	UPROPERTY(EditAnywhere, Category = "BlindSpot|Hiding") FName CloseCue;
 
 	/** Eye position in the actor's frame; zero = from the type and the mesh size. */
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Hiding") FVector EyeOffset = FVector::ZeroVector;
@@ -76,6 +89,8 @@ protected:
 	virtual FName ResolvePromptKey(const APawn* InstigatorPawn) const override;
 
 private:
+	bool HasTwoDoors() const { return bDoubleDoor || !DoorMeshRight.IsNull(); }
+	FName ResolveCue(bool bOpening) const;
 	FBox GetLocalBounds() const;
 	FVector ResolveEye() const;
 	FVector ResolveExit() const;
@@ -88,10 +103,14 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<USceneComponent> SceneRoot;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UStaticMeshComponent> MeshComponent;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UStaticMeshComponent> DoorComponent;
+	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UStaticMeshComponent> RightDoorComponent;
+	/** Target for the interaction sweep when the furniture is a separate actor. */
+	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UBoxComponent> UseZone;
 
 	BSLogic::FDoorModel DoorModel;
 	TWeakObjectPtr<ABSPlayerCharacter> Occupant;
 	FTimerHandle DoorTimer;
 	float Peek = 0.f;
 	int32 TimesUsed = 0;
+	bool bClosing = false;
 };

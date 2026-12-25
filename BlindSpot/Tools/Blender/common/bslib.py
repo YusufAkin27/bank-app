@@ -434,7 +434,7 @@ def ue_matrix(loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
 def load_manifests():
     meshes, mats = {}, {}
     if os.path.isdir(MAN):
-        for f in sorted(os.listdir(MAN)):
+        for f in sorted(os.listdir(MAN), key=lambda f: ("hero" in f, f)):      # hero versions win
             if not f.endswith(".json"):
                 continue
             d = json.load(open(os.path.join(MAN, f), encoding="utf-8"))
@@ -538,6 +538,68 @@ def make_material(name, spec, mat=None):
     else:
         bsdf.inputs["Roughness"].default_value = sc.get("Roughness", .6)
         bsdf.inputs["Metallic"].default_value = sc.get("Metallic", 0)
+    film = pud = None
+    if master == "M_Surface" and (sc.get("Wetness") or sc.get("PuddleAmount") or sc.get("MacroStrength")):
+        # same recipe as the UE master: world-space macro noise drives tone, a thin film and standing water
+        geo = N.new("ShaderNodeNewGeometry")
+
+        def noise(period, off):
+            n = N.new("ShaderNodeTexNoise")
+            n.inputs["Scale"].default_value = 1 / period
+            n.inputs["Detail"].default_value = 4
+            v = N.new("ShaderNodeVectorMath")
+            v.inputs[1].default_value = (off, off * 1.7, off * .6)
+            L.new(geo.outputs["Position"], v.inputs[0])
+            L.new(v.outputs[0], n.inputs["Vector"])
+            return n.outputs[0]
+
+        def step(x, lo, hi):
+            n = N.new("ShaderNodeMapRange")
+            n.interpolation_type = 'SMOOTHSTEP'
+            n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = lo, hi
+            L.new(x, n.inputs[0])
+            return n.outputs[0]
+
+        def mixf(f, x, y):
+            n = N.new("ShaderNodeMix")
+            for i, q in ((0, f), (2, x), (3, y)):
+                if isinstance(q, (int, float)):
+                    n.inputs[i].default_value = q
+                else:
+                    L.new(q, n.inputs[i])
+            return n.outputs[0]
+
+        ps = sc.get("MacroScale", 3.0)
+        n1, n2 = noise(ps, 3.1), noise(ps / 5.3, 7.7)
+        if col and sc.get("MacroStrength"):
+            f = mixf(sc["MacroStrength"], 1.0, math_('ADD', .25, math_('MULTIPLY', n1, 1.5)))
+            cc = N.new("ShaderNodeCombineColor")
+            for i in range(3):
+                L.new(f, cc.inputs[i])
+            col = mul_col(col, 1, b_socket=cc.outputs[0])
+        if sc.get("Wetness"):
+            film = math_('MULTIPLY', mixf(sc.get("DryPatches", .6), 1.0, step(n2, .36, .56)), sc["Wetness"])
+        if sc.get("PuddleAmount"):
+            m = math_('SUBTRACT', 1.0, math_('ADD', math_('MULTIPLY', n1, .65), math_('MULTIPLY', n2, .35)))
+            e0 = .72 - .44 * sc["PuddleAmount"]
+            pud = step(m, e0, e0 + sc.get("PuddleSoftness", .12) * .5)
+        r = bsdf.inputs["Roughness"].links[0].from_socket if bsdf.inputs["Roughness"].links else sc.get("Roughness", .6)
+        if film:
+            wr = math_('ADD', sc.get("WetRoughness", .07), math_('MULTIPLY', n2, .10))
+            r = mixf(film, r, math_('MINIMUM', r, wr))
+            wetc = mixf(film, 1.0, sc.get("WetDarkening", .72))
+        else:
+            wetc = 1.0
+        if pud:
+            r = mixf(pud, r, .02)
+            wetc = mixf(pud, wetc, sc.get("WetDarkening", .72) * .92)
+        if not isinstance(r, float):
+            L.new(r, bsdf.inputs["Roughness"])
+        if col and not isinstance(wetc, float):
+            cc = N.new("ShaderNodeCombineColor")
+            for i in range(3):
+                L.new(wetc, cc.inputs[i])
+            col = mul_col(col, 1, b_socket=cc.outputs[0])
     if col:
         L.new(col, bsdf.inputs["Base Color"])
     else:
@@ -550,7 +612,13 @@ def make_material(name, spec, mat=None):
         L.new(math_('SUBTRACT', 1.0, sp.outputs[1]), cb.inputs[1])
         L.new(sp.outputs[2], cb.inputs[2])
         nn = N.new("ShaderNodeNormalMap")
-        nn.inputs["Strength"].default_value = sc.get("NormalStrength", 1)
+        ns = sc.get("NormalStrength", 1)
+        if film or pud:                     # water levels the surface
+            q = mixf(film, ns, ns * sc.get("WetFlatten", .35)) if film else ns
+            q = mixf(pud, q, .02) if pud else q
+            L.new(q, nn.inputs["Strength"])
+        else:
+            nn.inputs["Strength"].default_value = ns
         L.new(cb.outputs[0], nn.inputs["Color"])
         L.new(nn.outputs[0], bsdf.inputs["Normal"])
     em = _img(tex.get("E"), True)
@@ -559,7 +627,10 @@ def make_material(name, spec, mat=None):
             L.new(node(em).outputs[0], bsdf.inputs["Emission Color"])
         else:
             bsdf.inputs["Emission Color"].default_value = (*tint, 1)
-        bsdf.inputs["Emission Strength"].default_value = sc.get("EmissiveStrength", 1)
+        bsdf.inputs["Emission Strength"].default_value = _nits(sc.get("EmissiveStrength", 1))
+    elif master == "M_Decal" and sc.get("EmissiveStrength"):
+        bsdf.inputs["Emission Color"].default_value = (*tint, 1)
+        bsdf.inputs["Emission Strength"].default_value = _nits(sc["EmissiveStrength"])
     if master in ("M_Glass", "M_Water"):
         tr = N.new("ShaderNodeBsdfTransparent")
         g = sc.get("GlassTint", .92)
@@ -640,12 +711,29 @@ def kelvin(t):
 
 LM_TO_W = 1 / 60.0      # preview constant; overall exposure is set on the view transform
 SUN_SCALE = 0.6         # preview irradiance per UE lux
+# Physical mode (opt-in, set by the caller): W/m2 per lux. All light kinds and emissives (nits) then share one scale,
+# with factors measured against Cycles: E*r2 = P/4pi for point and spot, P/pi for an area light, E = energy for the sun.
+PHOTO = None
 
 
-def add_light(kind, M, lm, color, name="L", size=(.1, .1), inner=20, outer=45, radius=.03, shadows=True):
+def light_energy(kind, v, unit="lm"):
+    """Cycles energy for a UE intensity. UE: point cd = lm/4pi, rect and spot cd = lm/pi."""
+    if PHOTO is None:
+        return v * SUN_SCALE if kind == "directional" else v * (12.57 if unit == "cd" else 1) * LM_TO_W
+    if kind == "directional":
+        return v * PHOTO
+    cd = v if unit == "cd" else v / (4 * math.pi if kind == "point" else math.pi)
+    return cd * PHOTO * (math.pi if kind == "rect" else 4 * math.pi)
+
+
+def _nits(v):
+    return v * (PHOTO or 1)
+
+
+def add_light(kind, M, lm, color, name="L", size=(.1, .1), inner=20, outer=45, radius=.03, shadows=True, unit="lm"):
     d = bpy.data.lights.new(name, {'spot': 'SPOT', 'point': 'POINT', 'rect': 'AREA', 'directional': 'SUN'}[kind])
     d.color = color
-    d.energy = lm * LM_TO_W
+    d.energy = light_energy(kind, lm, unit)
     d.use_shadow = shadows
     if kind == 'rect':
         d.shape = 'RECTANGLE'
@@ -691,14 +779,12 @@ def load_layout(name_or_path, variants=(), door_angles=None, lights_off=(), flic
         if not on(e) or e["type"] == "sky" or e.get("id") in lights_off:
             continue
         c = [a * b for a, b in zip(e.get("color", (1, 1, 1)), kelvin(e.get("temperature", 6500)))]
-        k = {"lm": 1, "cd": 12.57, "lux": 1}[e.get("unit", "lm")]
         if e["type"] == "directional":
-            o = add_light("directional", mx(e), 0, c, e.get("id", "sun"))
-            o.data.energy = e["intensity"] * SUN_SCALE
+            o = add_light("directional", mx(e), e["intensity"], c, e.get("id", "sun"))
             o.data.angle = math.radians(e.get("source_angle", .6))
         else:
-            add_light(e["type"], mx(e), e["intensity"] * k, c, e.get("id", "L"), (e.get("width", 10) / 100, e.get("height", 10) / 100),
-                      e.get("inner", 20), e.get("outer", 45), e.get("source_radius", 3) / 100, e.get("shadows", True))
+            add_light(e["type"], mx(e), e["intensity"], c, e.get("id", "L"), (e.get("width", 10) / 100, e.get("height", 10) / 100),
+                      e.get("inner", 20), e.get("outer", 45), e.get("source_radius", 3) / 100, e.get("shadows", True), e.get("unit", "lm"))
     for e in d.get("decals", []):
         if on(e):
             place_decal(e)
@@ -757,13 +843,20 @@ def _place_actor(e, meshes, M, door_angles, fl, lights_off):
         return
     pair = {"BSDrawerActor": ("BodyMesh", "DrawerMesh"), "BSHidingSpot": ("Mesh", "DoorMesh")}.get(c, ("Mesh",))
     for k in pair:
-        if p.get(k):
-            place(p[k], M, meshes, nm if k == "Mesh" else nm + "_" + k)
+        if not p.get(k):
+            continue
+        D = M
+        if k == "DoorMesh":                 # hinge = lower left front corner of the body, as ABSHidingSpot does
+            body = import_mesh(p.get("Mesh"), meshes)
+            if body:
+                lo, hi = bounds_cm(body)
+                D = M @ ue_matrix((lo[0], hi[1], lo[2]), (0, (door_angles or {}).get(nm, 0), 0))
+        place(p[k], D, meshes, nm if k == "Mesh" else nm + "_" + k)
     off = nm in lights_off or p.get("Circuit") in lights_off
     if c == "BSFluorescentLight" and not off:
         k = fl.get(nm, fl.get(p.get("FlickerMode", "Steady"), 1))
         if k > 0:
-            add_light("rect", M @ ue_matrix((0, 0, -9), (-90, 90, 0)), p.get("Lumens", 1800) * k, kelvin(p.get("Temperature", 4000)), nm + "_L", (1.15, .10))
+            add_light("rect", M @ ue_matrix((0, 0, -13), (-90, 90, 0)), p.get("Lumens", 1800) * k, kelvin(p.get("Temperature", 4000)), nm + "_L", (1.15, .10))
     if c == "BSEmergencyLight" and not off:
         add_light("point", M @ ue_matrix((0, 14, 0)), p.get("Lumens", 120), (1, .03, .015), nm + "_L", radius=.05)
 
@@ -828,7 +921,7 @@ def fog_box(lo, hi, density=.02, color=(.8, .85, .9), aniso=.35):
 
 
 def render(path, res=(960, 540), samples=48, exposure=0.0, look="AgX - Medium High Contrast", bounces=4, threads=2, clamp=4.0,
-           time_limit=0, grade=True, vignette=.35, grain=.018, sat=.85):
+           time_limit=0, noise=.03, volume_bounces=0, grade=True, vignette=.35, grain=.018, sat=.85):
     """Cycles CPU render, OIDN denoised, optional light grade. Returns seconds."""
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
@@ -836,7 +929,7 @@ def render(path, res=(960, 540), samples=48, exposure=0.0, look="AgX - Medium Hi
     c.device = 'CPU'
     c.samples = samples
     c.use_adaptive_sampling = True
-    c.adaptive_threshold = .03
+    c.adaptive_threshold = noise
     c.use_denoising = True
     try:
         c.denoiser = 'OPENIMAGEDENOISE'
@@ -845,10 +938,10 @@ def render(path, res=(960, 540), samples=48, exposure=0.0, look="AgX - Medium Hi
     except Exception as ex:
         print("denoiser:", ex)
     c.max_bounces = bounces
-    c.diffuse_bounces = c.glossy_bounces = min(3, bounces)
+    c.diffuse_bounces = c.glossy_bounces = min(3, bounces) if bounces <= 4 else bounces - 2
     c.transparent_max_bounces = 12
     c.transmission_bounces = 2
-    c.volume_bounces = 0
+    c.volume_bounces = volume_bounces
     c.sample_clamp_indirect = clamp
     c.caustics_reflective = c.caustics_refractive = False
     c.time_limit = time_limit

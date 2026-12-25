@@ -61,7 +61,7 @@ electrical room door. The corridor's far end (red lamp) is at least 24 m from th
 | `CP_Lobby` | BSPlayerStart | 1.5 m inside the side entrance, facing the lobby |
 | `CP_Security` | BSPlayerStart | in the security room, facing the REF3 desk |
 | `CP_PowerBack` | BSPlayerStart | in the electrical room, facing the fuse panel |
-| `CP_AfterHide` | BSPlayerStart | in room 207 in front of the locker, facing the door |
+| `CP_AfterHide` | BSPlayerStart | in room 207 in front of the wardrobe, facing the corridor door |
 | `CPV_Security` | BSCheckpoint | `CheckpointId:"CP_Security"`, inside the security room door |
 | `Door_SideEntrance` | BSDoorActor | `bStartOpen:true`, behind `CP_Lobby`; slams and locks |
 | `Trig_LobbyIn` | BSStoryTrigger | 3.5 m in from that door, `SetFlag:"Demo.LobbyIn"` |
@@ -81,13 +81,17 @@ electrical room door. The corridor's far end (red lamp) is at least 24 m from th
 | `Mark_CorridorEnd_2` | marker | side room or bend near the far end, not visible from the electrical room door (used when the player is looking) |
 | `Mark_Retreat_1`, `Mark_Retreat_2` | marker | places the Witness leaves to: around a corner or in a closed-off side room, navigable |
 | `Door_207` | BSDoorActor | `DoorId:"207"`, `bStartOpen:true`, `MaxAngle:108`; closing it must fully hide the corridor from inside 207 |
-| `Hide_207_Locker` | BSHidingSpot | `HidingType:"Locker"`, in room 207, its slits see the room door; free nav space in front (inspect point) |
-| `Hide_207_Bed` | BSHidingSpot | `HidingType:"UnderBed"`, second choice in the same room |
+| `Hide_207_Wardrobe` | BSHidingSpot | `HidingType:"Locker"`; the dark two-door wooden **wardrobe** of REF11, corner at the foot of the bed near the corridor door. The gap between its doors must show bed, window light on the floor and the room door; 100 x 100 cm free nav space in front (inspect point). `DoorMesh` = the leaf that moves |
+| `Hide_207_Bed` | BSHidingSpot | `HidingType:"UnderBed"`, under the REF11 bed, second choice in the same room |
 | `Hide_*` | BSHidingSpot | at least one more hiding spot in another patient room |
-| `Mark_207_Search_1..3` | marker | points the Witness walks to while searching 207: beside the bed, at the window, in front of the locker (80 cm away) |
+| `Mark_207_Search_1..3` | marker | points the Witness walks to while searching 207: 1 beside the bed; 2 between the window and its light pool on the floor (**its shadow must fall into the pool**, so the window light casts dynamic shadows); 3 in front of the wardrobe (80 cm away) |
 | `Photo_Child` | BSInspectableActor | `variant:"Ward_After"`, `ItemId:"ChildPhoto"`, `SetFlag:"Demo.PhotoFound"`, on the corridor wall 8-14 m from door 207, lit by the only working lamp |
 | `Speaker_Ward` | mesh or BSAmbientEmitter | loudspeaker in the corridor near the photo (announcement comes from here) |
-| `Speaker_Lobby` | mesh | loudspeaker in the lobby |
+| `Speaker_Lobby` | mesh | loudspeaker in the lobby, below the gallery |
+| `HT_Phone_Lobby` | mesh | cream dial telephone on the reception desk (REF15) |
+| `HT_Clock_Lobby` | mesh | giant wall clock above the stair landing (REF15); plus one `BSAmbientEmitter` `CueId:"Clock_Tick"`, `Radius:1800` at the same place |
+| `HT_Elevator_Lobby` | BSElevatorActor or mesh | scissor-gate elevator, right side of the lobby |
+| `HT_GalleryFigure` | marker | on the gallery behind the railing, in a dark spot opposite the reception; faces the lobby; visible from the lobby floor; may also carry the tag `HT_Figure_Gallery` |
 | `Witness` | BSCreatureCharacter | `bStartHidden:true`, `Route:"Ward"`, at `Mark_Retreat_1` |
 | `PP_Ward_1..6` | BSPatrolPoint | `Route:"Ward"`, Order 1..6, along the corridor and into two rooms |
 
@@ -95,7 +99,7 @@ Areas: `Lobby`, `SecurityRoom`, `WardCorridor`, `PatientRoom` (one volume per pa
 Circuits: lights carry `Circuit` `Lobby`, `Security`, `Ward`. Emergency lights use the same circuit names and light up when it fails. The red lamp at the corridor end is an emergency light that is always on.
 Variants: `Ward_Before` / `Ward_After` are swapped while the player sits in 207 with the door shut. `Ward_After` needs: different door order or bricked doors,
 windows with bars or no windows, one single lit lamp, `Photo_Child`, a clearly shorter or longer end wall. **Do not put floors, 207 or anything the player can stand on into a variant.**
-Optional extra variants: `Ward_Stretch` (end wall 12 m further, used while the player walks away from it), `Ward_Repeat` (a second copy of a seen room).
+Optional extra variants: `Area_Changed` (small differences in the lobby: chairs turned, another poster, missing plant), `Ward_Stretch` (end wall 12 m further, used while the player walks away from it), `Ward_Repeat` (a second copy of a seen room).
 
 ## 4. Optional horror targets (both maps)
 | tag | what | used for |
@@ -109,6 +113,9 @@ Optional extra variants: `Ward_Stretch` (end wall 12 m further, used while the p
 | `HT_Window` | marker behind a window (outside or dark room) | silhouette on lightning |
 | `HT_FaceWindow` | marker right behind a door window or low window, 40-60 cm behind the glass | face at the glass |
 | `HT_Figure` | marker 12-30 m away in a dark spot | figure that is gone on the second look |
+| `HT_GalleryFigure` | marker on the lobby gallery | figure above him, gone on the second look |
+| `HT_ElifBack` | marker 8-20 m away, floor yaw = away from the player | Elif seen from behind (needs `SK_Elif` and `A_Elif_StandBack`) |
+| `HT_ArmShadow` | marker 150-250 cm from a wall lamp or window light, outside the light itself, **so that only the raised arm crosses the light** and falls on the wall or floor the player looks at. The body is never drawn. The lamp must cast dynamic shadows | arm shadow of the Witness (needs `SK_Witness`) |
 | `HT_Locker` | marker beside lockers | Witness stands at the lockers |
 | `HT_Vent` | vent grille | air rush, whisper |
 | `HT_Wall` | point on a wall between two rooms | wall taps |
@@ -119,7 +126,7 @@ Optional extra variants: `Ward_Stretch` (end wall 12 m further, used while the p
 | `HT_Chair` | BSPropAnimator, `Motion:"Nudge"` | scrapes |
 | `HT_Swing` | BSPropAnimator, `Motion:"Swing"` or `"Rock"` | hanging lamp, rocking bed, door flap |
 | `HT_Mirror` | BSMirrorActor | delayed reflection, figure in the mirror |
-Wanted minimum in L_Hospital: 1 phone, 1 TV, 1 clock, 1 typewriter, 2 `HT_Figure`, 1 `HT_FaceWindow`, 1 `HT_Window`, 2 `HT_Wall`, 1 writing pair, 1 photo pair, wheelchair, chair, mirror.
+Wanted minimum in L_Hospital: 1 phone, 1 TV, 1 clock, 1 typewriter, 2 `HT_Figure`, 1 `HT_FaceWindow`, 1 `HT_Window`, 2 `HT_Wall`, 1 `HT_ArmShadow` (room 207 or corridor), 1 `HT_ElifBack` (corridor), 1 writing pair, 1 photo pair, wheelchair, chair, mirror.
 Wanted minimum in L_Forest: 2 `HT_Figure` near the path, 1 `HT_Phone` in the guard booth, 1 `HT_Radio` in the booth.
 
 ## 5. Ambient emitters (`BSAmbientEmitter`, props `CueId`, `Radius`)

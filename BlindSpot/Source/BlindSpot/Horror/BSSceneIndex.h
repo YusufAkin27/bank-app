@@ -62,5 +62,5 @@ private:
 
 	TMap<FName, TArray<TWeakObjectPtr<AActor>>> ByTag;
 	TWeakObjectPtr<ABSCreatureCharacter> Creature;
-	double LastRebuild = -1.0;
+	double LastRebuild = -100.0;
 };

@@ -100,11 +100,10 @@ void UBSHorrorDirector::OnWorldBeginPlay(UWorld& InWorld)
 
 void UBSHorrorDirector::Deinitialize()
 {
-	if (ActiveEvent)
-	{
-		ActiveEvent->Finish();
-	}
+	// The world goes with everything the event had placed: nothing to undo.
+	ActiveEvent = nullptr;
 	Events.Reset();
+	bBegun = false;
 	Super::Deinitialize();
 }
 
@@ -225,9 +224,24 @@ void UBSHorrorDirector::UpdateArea(float Dt)
 	}
 	Area = Current;
 	AreaSince = Now();
+	UBSAudioSubsystem* Audio = GameSubsystem<UBSAudioSubsystem>(GetWorld());
+	if (Audio)
+	{
+		// The variant subsystem sets the bed of every new area itself; an override (sitting in the car) wins over it.
+		Audio->SetAmbience(AmbienceOverride.IsNone() ? Area : AmbienceOverride);
+	}
+}
+
+void UBSHorrorDirector::SetAmbienceOverride(FName AmbienceId)
+{
+	if (AmbienceOverride == AmbienceId)
+	{
+		return;
+	}
+	AmbienceOverride = AmbienceId;
 	if (UBSAudioSubsystem* Audio = GameSubsystem<UBSAudioSubsystem>(GetWorld()))
 	{
-		Audio->SetAmbience(Area);
+		Audio->SetAmbience(AmbienceId.IsNone() ? Area : AmbienceId);
 	}
 }
 

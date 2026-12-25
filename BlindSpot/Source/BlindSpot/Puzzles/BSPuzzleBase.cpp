@@ -252,19 +252,25 @@ void ABSPuzzleBase::RestoreState_Implementation(const FBSActorState& State)
 
 // ---- Presentation ---------------------------------------------------------------------------------------------
 
-UWidgetComponent* ABSPuzzleBase::AddScreen(const FVector& Offset, FVector2D SizeCm, FIntPoint Pixels)
+UWidgetComponent* ABSPuzzleBase::AddScreen(const FVector& Offset, FVector2D SizeCm, FIntPoint Pixels, bool bTransparent)
 {
 	UWidgetComponent* Screen = NewObject<UWidgetComponent>(this, NAME_None, RF_Transient);
 	Screen->SetupAttachment(Root);
-	Screen->SetRelativeLocation(Offset);
+	Screen->SetRelativeLocationAndRotation(Offset, FRotator(0.0, 90.0, 0.0)); // Widgets face +X, bodies +Y.
 	Screen->SetWidgetSpace(EWidgetSpace::World);
 	Screen->SetDrawSize(FVector2D(Pixels));
 	Screen->SetRelativeScale3D(FVector(1.0, SizeCm.X / Pixels.X, SizeCm.Y / Pixels.Y));
 	Screen->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Screen->SetWidgetClass(UBSPuzzleScreen::StaticClass());
 	Screen->SetTickMode(ETickMode::Automatic);
+	if (bTransparent)
+	{
+		Screen->SetBlendMode(EWidgetBlendMode::Transparent);
+		Screen->SetBackgroundColor(FLinearColor::Transparent);
+	}
 	Screen->RegisterComponent();
 	Screen->InitWidget();
+	if (UBSPuzzleScreen* Widget = Cast<UBSPuzzleScreen>(Screen->GetUserWidgetObject())) { Widget->SetTransparent(bTransparent); }
 	return Screen;
 }
 

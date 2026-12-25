@@ -17,7 +17,9 @@ def font(p, s):
         return ImageFont.truetype(BOLD, s)
 
 
-def text(d, xy, s, f, fill, anchor="mm", spacing=0):
+def text(d, xy, s, f, fill, anchor="mm", spacing=0, fit=0):
+    while fit and d.textlength(s, font=f) + spacing * (len(s) - 1) > fit:
+        f = font(f.path, f.size - 3)
     if not spacing:
         d.text(xy, s, font=f, fill=fill, anchor=anchor); return
     w = sum(d.textlength(c, font=f) + spacing for c in s) - spacing; x = xy[0] - w / 2
@@ -87,7 +89,7 @@ def cluster():
         x = 1562 + i * 57; b.rounded_rectangle([x, 218, x + 48, 262], 4, fill=(38, 36, 33, 255), outline=(70, 66, 58, 255), width=2); b.text((x + 24, 240), str(i + 1), font=font(BOLD, 20), fill=(170, 160, 140, 255), anchor="mm")
     b.text((1968, 70), "STEREO", font=font(BOLD, 20), fill=(150, 142, 124, 255), anchor="mm"); b.text((1480, 262), "VOL", font=font(BOLD, 18), fill=(150, 142, 124, 255), anchor="mm"); b.text((1968, 262), "AM/FM", font=font(BOLD, 18), fill=(150, 142, 124, 255), anchor="mm")
     # plate (letters Q/X are never issued in Turkey: cannot match a real vehicle)
-    b.rectangle([0, 512, 2048, 1024], fill=(0, 0, 0, 0)); b.rounded_rectangle([20, 540, 620, 676], 10, fill=(212, 208, 192, 255), outline=(18, 18, 18, 255), width=7); text(b, (330, 610), "61 XQ 207", font(BOLD, 112), (16, 16, 16, 255), spacing=4)
+    b.rectangle([0, 512, 2048, 1024], fill=(0, 0, 0, 0)); b.rounded_rectangle([20, 540, 620, 676], 10, fill=(212, 208, 192, 255), outline=(18, 18, 18, 255), width=7); text(b, (345, 610), "61 XQ 207", font(BOLD, 100), (16, 16, 16, 255), spacing=4)
     b.rectangle([28, 548, 70, 668], fill=(30, 52, 120, 255))
     red = (150, 26, 18, 255); text(b, (420, 800), "AMBULANS", font(BOLD, 130), red, spacing=10); m = Image.new("RGBA", (800, 170), (0, 0, 0, 0)); text(ImageDraw.Draw(m), (400, 85), "AMBULANS", font(BOLD, 130), red, spacing=10)
     B.paste(m.transpose(Image.FLIP_LEFT_RIGHT), (20, 860)); emblem(b, (1100, 770), 200, red, 26); text(b, (1650, 640), "KUZEYTEPE", font(BOLD, 100), (24, 40, 60, 255), spacing=4); text(b, (1650, 745), "HASTANESİ", font(BOLD, 100), (24, 40, 60, 255), spacing=4); text(b, (1650, 850), "TEL: 207", font(BOLD, 60), (24, 40, 60, 255))
@@ -130,21 +132,21 @@ def signs():
     """2048x2048 enamel / painted signs. Regions in SIGN_UV of make_exterior."""
     W = Image.new("RGBA", (2048, 2048), (90, 88, 82, 255)); d = ImageDraw.Draw(W); K = (24, 26, 28, 255); cream = (205, 198, 176, 255)
     d.rectangle([0, 0, 2047, 767], fill=cream); d.rectangle([24, 24, 2023, 743], outline=(30, 60, 70, 255), width=14); emblem(d, (260, 384), 170, (30, 60, 70, 255), 18)
-    text(d, (1220, 170), "KUZEYTEPE", font(BOLD, 210), K, spacing=18); text(d, (1220, 385), "NÖROLOJİK ARAŞTIRMA", font(BOLD, 116), K, spacing=4); text(d, (1220, 565), "HASTANESİ", font(BOLD, 190), K, spacing=18)
+    text(d, (1220, 170), "KUZEYTEPE", font(BOLD, 210), K, spacing=18); text(d, (1220, 385), "NÖROLOJİK ARAŞTIRMA", font(BOLD, 116), K, spacing=4, fit=1440); text(d, (1220, 565), "HASTANESİ", font(BOLD, 190), K, spacing=18)
     text(d, (1220, 690), "1961", font(BOLD, 60), (30, 60, 70, 255), spacing=30)
-    d.rectangle([0, 768, 1023, 1151], fill=(188, 180, 158, 255)); d.rectangle([14, 782, 1009, 1137], outline=K, width=9); text(d, (440, 890), "KUZEYTEPE", font(NARROW, 132), K); text(d, (440, 1035), "HASTANESİ  0,2 km", font(NARROW, 100), K)
+    d.rectangle([0, 768, 1023, 1151], fill=(188, 180, 158, 255)); d.rectangle([14, 782, 1009, 1137], outline=K, width=9); text(d, (440, 890), "KUZEYTEPE", font(NARROW, 132), K); text(d, (430, 1035), "HASTANESİ  0,2 km", font(NARROW, 100), K, fit=800)
     d.polygon([(860, 900), (985, 960), (860, 1020), (888, 960)], fill=K)
-    d.rectangle([1024, 768, 2047, 1151], fill=(24, 58, 104, 255)); d.rectangle([1038, 782, 2033, 1137], outline=(205, 205, 200, 255), width=9); text(d, (1535, 880), "SİSLİDERE  14", font(NARROW, 128), (214, 214, 206, 255)); text(d, (1535, 1035), "YAYLALAR  27", font(NARROW, 128), (214, 214, 206, 255))
+    d.rectangle([1024, 768, 2047, 1151], fill=(24, 58, 104, 255)); d.rectangle([1038, 782, 2033, 1137], outline=(205, 205, 200, 255), width=9); text(d, (1535, 880), "SİSLİDERE  14", font(NARROW, 118), (214, 214, 206, 255), fit=900); text(d, (1535, 1035), "YAYLALAR  27", font(NARROW, 118), (214, 214, 206, 255), fit=900)
     d.rectangle([0, 1152, 511, 1663], fill=(120, 116, 104, 255)); d.polygon([(256, 1170), (500, 1610), (12, 1610)], fill=(172, 28, 20, 255)); d.polygon([(256, 1262), (428, 1572), (84, 1572)], fill=(214, 206, 180, 255)); d.polygon([(150, 1550), (150, 1420), (225, 1380), (262, 1550)], fill=K)
     for x, y, r in ((292, 1440, 15), (330, 1480, 19), (300, 1520, 16), (352, 1535, 17)):
         d.ellipse([x - r, y - r, x + r, y + r], fill=K)
     d.rectangle([512, 1152, 1023, 1663], fill=(120, 116, 104, 255)); d.ellipse([530, 1170, 1006, 1646], fill=(172, 28, 20, 255)); d.ellipse([594, 1234, 942, 1582], fill=(214, 206, 180, 255)); text(d, (768, 1412), "30", font(BOLD, 250), K)
-    d.rectangle([1024, 1152, 2047, 1535], fill=(196, 170, 60, 255)); d.rectangle([1038, 1166, 2033, 1521], outline=K, width=10); text(d, (1535, 1240), "DİKKAT", font(BOLD, 120), (150, 24, 18, 255), spacing=20); text(d, (1535, 1360), "HEYELAN BÖLGESİ", font(NARROW, 100), K); text(d, (1535, 1465), "YOL KAPANABİLİR", font(NARROW, 84), K)
-    d.rectangle([1024, 1536, 2047, 1791], fill=(30, 74, 62, 255)); d.rectangle([1036, 1548, 2035, 1779], outline=(206, 202, 184, 255), width=7); text(d, (1535, 1664), "PERSONEL GİRİŞİ", font(NARROW, 128), (212, 208, 190, 255))
-    d.rectangle([1024, 1792, 1535, 2047], fill=(200, 194, 172, 255)); text(d, (1280, 1920), "GÜVENLİK", font(NARROW, 110), K)
-    d.rectangle([1536, 1792, 2047, 2047], fill=(198, 190, 168, 255)); text(d, (1792, 1850), "GİRMEK", font(NARROW, 84), (150, 24, 18, 255)); text(d, (1792, 1935), "YASAKTIR", font(NARROW, 84), (150, 24, 18, 255)); text(d, (1792, 2008), "17.10.1998", font(NARROW, 46), K)
+    d.rectangle([1024, 1152, 2047, 1535], fill=(196, 170, 60, 255)); d.rectangle([1038, 1166, 2033, 1521], outline=K, width=10); text(d, (1535, 1240), "DİKKAT", font(BOLD, 120), (150, 24, 18, 255), spacing=20); text(d, (1535, 1360), "HEYELAN BÖLGESİ", font(NARROW, 100), K, fit=900); text(d, (1535, 1465), "YOL KAPANABİLİR", font(NARROW, 84), K)
+    d.rectangle([1024, 1536, 2047, 1791], fill=(30, 74, 62, 255)); d.rectangle([1036, 1548, 2035, 1779], outline=(206, 202, 184, 255), width=7); text(d, (1535, 1664), "PERSONEL GİRİŞİ", font(NARROW, 128), (212, 208, 190, 255), fit=900)
+    d.rectangle([1024, 1792, 1535, 2047], fill=(200, 194, 172, 255)); text(d, (1280, 1920), "GÜVENLİK", font(NARROW, 110), K, fit=440)
+    d.rectangle([1536, 1792, 2047, 2047], fill=(198, 190, 168, 255)); text(d, (1792, 1850), "GİRMEK", font(NARROW, 84), (150, 24, 18, 255), fit=430); text(d, (1792, 1935), "YASAKTIR", font(NARROW, 84), (150, 24, 18, 255), fit=430); text(d, (1792, 2008), "17.10.1998", font(NARROW, 46), K)
     d.rectangle([0, 1664, 1023, 2047], fill=(186, 182, 164, 255)); text(d, (512, 1730), "ZİYARET SAATLERİ", font(NARROW, 84), K); text(d, (512, 1830), "SALI – PERŞEMBE", font(NARROW, 64), K); text(d, (512, 1910), "13.00 – 14.30", font(NARROW, 72), K); text(d, (512, 1995), "KİMLİK GÖSTERİLMESİ ZORUNLUDUR", font(NARROW, 40), (150, 24, 18, 255))
-    a = arr(W)[..., :3]; S = 2048; b = fbm(S, 401, 1.8, 4); f = fbm(S, 402, 1.1, 40); q = b + (f - .5) * .16; rust = ss(.655, .672, q); halo = ss(.57, .66, q); fade = fbm(S, 403, 2.2, 2); st = ss(.5, .8, fbm(S, 404, 1.7, 5, ax=1, ay=.08))
+    a = arr(W)[..., :3]; S = 2048; b = fbm(S, 401, 1.8, 4); f = fbm(S, 402, 1.1, 40); q = b + (f - .5) * .16; rust = ss(.72, .737, q); halo = ss(.61, .725, q); fade = fbm(S, 403, 2.2, 2); st = ss(.5, .8, fbm(S, 404, 1.7, 5, ax=1, ay=.08))
     a = a * .86 + .08 * fade[..., None]; a = mixc(a, (.36, .22, .12), halo * .5); a = mixc(a, (.21, .19, .14), st * .6); a = mixc(a, ramp(b * .5 + f * .5, [(.3, (.17, .085, .05)), (.7, (.40, .21, .11))]), rust)
     save("T_Ext_Signs", a, orm=(np.ones((S, S), np.float32), np.clip(.32 + .25 * st + .5 * rust, 0, 1), rust * .1), size=1536)
 

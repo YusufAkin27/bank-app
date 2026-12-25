@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.device = "CPU"
-    s.render.threads_mode = "FIXED"; s.render.threads = 2
+    s.render.threads_mode = "FIXED"; s.render.threads = 1
     s.cycles.samples = 24; s.cycles.use_denoising = True; s.cycles.max_bounces = 4
     s.view_settings.view_transform = "AgX"; s.render.use_persistent_data = True
     w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.02, .022, .026, 1)

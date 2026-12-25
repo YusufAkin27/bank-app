@@ -259,20 +259,20 @@ def SM_Prop_HospitalBed(b):
 
 @mesh("Furniture")
 def SM_Prop_Nightstand(b):
-    """Painted wooden bedside cabinet, drawer ajar, 42 x 38 x 66 cm."""
-    w, W, D, H = "MI_Hos_WoodDark", .42, .38, .66
+    """Painted wooden bedside cabinet, drawer ajar, 42 x 38 x 84 cm."""
+    w, W, D, H = "MI_Hos_WoodDark", .42, .38, .84
     b.box((W + .02, D + .02, .022), (0, 0, H - .011), w, bevel=.004, grain=0)
     for x in (-W / 2 + .009, W / 2 - .009):
         b.box((.018, D, H - .022), (x, 0, (H - .022) / 2), w, bevel=.002)
     b.box((W - .036, .010, H - .1), (0, D / 2 - .006, H / 2 + .02), w, bevel=0)
-    for z in (.08, .44):
+    for z in (.08, .60):
         b.box((W - .036, D - .02, .016), (0, 0, z), w, bevel=.001, grain=0)
-    b.box((W - .042, .016, .155), (0, -D / 2 - .028, .545), w, bevel=.004, grain=0)
+    b.box((W - .042, .016, .155), (0, -D / 2 - .028, .715), w, bevel=.004, grain=0)
     for x in (-.17, .17):
-        b.box((.010, .06, .12), (x, -D / 2 + .01, .54), w, bevel=0)
-    b.box((W - .042, .016, .345), (.012, -D / 2 + .012, .262), w, rot=(0, 0, -7), bevel=.004)
-    b.lathe([(.006, 0), (.006, .012), (.013, .018), (.010, .028), (0, .030)], (0, -D / 2 - .036, .545), "MI_Prop_Brass", (90, 0, 0), 14)
-    b.lathe([(.006, 0), (.006, .012), (.013, .018), (.010, .028), (0, .030)], (.14, -D / 2 - .012, .30), "MI_Prop_Brass", (90, 0, 0), 14)
+        b.box((.010, .06, .12), (x, -D / 2 + .01, .71), w, bevel=0)
+    b.box((W - .042, .016, .50), (.012, -D / 2 + .012, .34), w, rot=(0, 0, -7), bevel=.004)
+    b.lathe([(.006, 0), (.006, .012), (.013, .018), (.010, .028), (0, .030)], (0, -D / 2 - .036, .715), "MI_Prop_Brass", (90, 0, 0), 14)
+    b.lathe([(.006, 0), (.006, .012), (.013, .018), (.010, .028), (0, .030)], (.14, -D / 2 - .012, .42), "MI_Prop_Brass", (90, 0, 0), 14)
 
 
 @mesh("Props", collision="box")
@@ -394,7 +394,7 @@ def SM_Env_BranchWindow(b):
                 sd = (d + Vector((r.uniform(-.7, .7), r.uniform(-.5, .5), r.uniform(-.9, .9)))).normalized()
                 grow(p, sd, L * r.uniform(.35, .55), rad * .55, depth - 1)
             if depth < 2:
-                for _ in range(2):
+                for _ in range(2 if i % 2 else 1):
                     leafat(p, (d * .5 + Vector((r.uniform(-1, 1), r.uniform(-.7, .7), r.uniform(-1, .5)))), r.uniform(.055, .095))
         b.tube(pts, rad, "MI_Env_BarkDark", 6, rfun=lambda t: 1 - .7 * t)
     grow(Vector((0, 0, 0)), Vector((1, 0, .12)), 1.7, .013, 2)

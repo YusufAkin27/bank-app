@@ -13,10 +13,11 @@ try:
 except ImportError:
     unreal = None
 
+HAS_CPP = unreal is not None and hasattr(unreal, "BSGameMode")  # False in the content-only corridor preview
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "SourceArt"
 SAVED = ROOT / "Saved" / "BlindSpot"
-REPORT = SAVED / "setup_report.json"
+REPORT = SAVED / os.environ.get("BS_REPORT", "setup_report.json")
 SCREENS = SAVED / "Screenshots"
 
 GAME = "/Game/BlindSpot"
@@ -59,7 +60,8 @@ def char_folder(name, info):
 class Report:
     """Collects results step by step and is written after every step, so a crash still leaves a usable file."""
 
-    def __init__(self):
+    def __init__(self, path=None):
+        self.path = path or REPORT
         self.data = {"started": time.strftime("%Y-%m-%dT%H:%M:%S"), "engine": unreal.SystemLibrary.get_engine_version() if unreal else "",
                      "finished": False, "steps": {}, "errors": 0, "warnings": 0}
         self.step = None
@@ -108,9 +110,9 @@ class Report:
         self.data["errors"] = sum(len(s["errors"]) for s in self.data["steps"].values())
         self.data["warnings"] = sum(len(s["warnings"]) for s in self.data["steps"].values())
         SAVED.mkdir(parents=True, exist_ok=True)
-        tmp = REPORT.with_suffix(".tmp")
+        tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=1), "utf-8")
-        os.replace(tmp, REPORT)
+        os.replace(tmp, self.path)
 
 
 def log(msg):

@@ -58,6 +58,8 @@ namespace
 
 	const FBSAreaSound GAreas[] =
 	{
+		// Not a volume: used while the player sits in the car.
+		{ TEXT("CarInterior"),    { { TEXT("Amb_CarInterior"), 1.f },   { TEXT("Amb_Rain"), 0.18f },         { nullptr, 0.f } },                EBSRoom::SmallWood, 0.6f,  0.f,  true },
 		{ TEXT("Road"),           { { TEXT("Amb_Rain"), 1.f },          { TEXT("Amb_Wind"), 0.6f },          { nullptr, 0.f } },                EBSRoom::Outdoor,   0.85f, 0.f,  false },
 		{ TEXT("ForestPath"),     { { TEXT("Amb_Rain"), 0.7f },         { TEXT("Amb_Forest"), 1.f },         { TEXT("Amb_Wind"), 0.5f } },      EBSRoom::Forest,    0.7f,  0.f,  false },
 		{ TEXT("Yard"),           { { TEXT("Amb_Rain"), 0.95f },        { TEXT("Amb_Wind"), 0.9f },          { nullptr, 0.f } },                EBSRoom::Outdoor,   0.8f,  0.f,  false },

@@ -8,6 +8,7 @@ class ABSSecurityCamera;
 class UAudioComponent;
 class UBoxComponent;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UPointLightComponent;
 class UStaticMeshComponent;
 
@@ -21,7 +22,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FBSMonitorReveal);
  * watched. The figure exists only in the capture; it is gone when the player turns round.
  *
  * The screen material needs the texture parameter ScreenTexture; the scalars StaticAmount (0..1) and EmissiveStrength
- * are optional. Without such a slot on the mesh a plane with ScreenMaterial is put in front of it.
+ * are optional. Otherwise a slot named *Screen* gets the picture as its emission map E, and without that a plane with
+ * ScreenMaterial is put in front of the mesh.
  */
 UCLASS()
 class BLINDSPOT_API ABSSecurityMonitor : public ABSInteractableActor
@@ -92,7 +94,9 @@ protected:
 
 private:
 	UFUNCTION()
-	void HandleCircuitChanged(FName ChangedCircuit, bool bPowered);
+	void HandleCircuitChanged(FName ChangedCircuit, bool bNowPowered);
+	/** Uses the mesh's own "Screen" slot when its material only has the general emission map E. */
+	void UseEmissiveSlot();
 	void UpdatePower();
 	void Poll();
 	void NextInSequence();
@@ -126,7 +130,9 @@ private:
 	FTimerHandle SequenceTimer;
 	FTimerHandle PowerTimer;
 	FTimerHandle ButtonTimer;
+	FName ScreenTextureParameter;
 	float ScreenEmissive = 1.f;
+	float FailedReveal = 0.f;
 	float StaticAmount = 0.f;
 	float RevealTime = 0.f;
 	int32 CameraIndex = 0;

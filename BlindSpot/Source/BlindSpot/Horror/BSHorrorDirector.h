@@ -49,6 +49,8 @@ public:
 	bool IsInSafeZone() const { return bSafeZone; }
 	void SetSafeZone(bool bInside) { bSafeZone = bInside; }
 	FName GetArea() const { return Area; }
+	/** Sound of a place that is no volume (the car). None = back to the player's area. */
+	void SetAmbienceOverride(FName AmbienceId);
 	/** Circuit that lights the player's area. */
 	FName GetAreaCircuit() const;
 	bool ReduceFlashes() const;
@@ -78,6 +80,7 @@ private:
 	BSLogic::EventScheduler Scheduler;
 	TSet<FName> Suspensions;
 	FName Area;
+	FName AmbienceOverride;
 	double AreaSince = 0.0;
 	double LastEncounter = -1000.0;
 	double ChaseEnded = -1000.0;

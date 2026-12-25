@@ -189,7 +189,8 @@ void ABSWeatherController::UpdateFlash(float DeltaSeconds)
 {
 	const float Level = Flash.Advance(DeltaSeconds);
 	const bool bActive = Flash.IsActive();
-	LightningLight->SetVisibility(bActive);
+	// Off between the strokes: a light registered at zero intensity gets no render proxy.
+	LightningLight->SetVisibility(bActive && Level > 0.001f);
 	LightningLight->SetIntensity(LightningLux * Level);
 	if (UBSRippleSubsystem* Shared = BSWorld::WorldSubsystem<UBSRippleSubsystem>(this))
 	{

@@ -16,10 +16,14 @@ ENGINE_PROPS = {"PlayerStart": {"PlayerStartTag": "FName"}}
 PROP_ALIASES = {("PlayerStart", "StartTag"): "PlayerStartTag"}
 EXTRA_SCALARS = {"Roughness", "Metallic"}  # harmless on masters that take them from a texture
 
+SECTIONS = ("meshes", "lights", "decals", "actors", "volumes", "cameras")
+FRAGMENT_TARGETS = {"corridor": ("L_Hospital", "L_Test_Corridor"), "hospital": ("L_Hospital",), "forest": ("L_Forest",)}
+BUILTIN_MATERIALS = {"MI_FX_Dust": {"master": "M_Dust", "surface": "Default", "status": "final"}}  # used by bs_maps
+
 
 class Source:
     def __init__(self):
-        self.errors, self.warnings = [], []
+        self.errors, self.warnings, self._textures, self._full = [], [], None, True
 
     def err(self, m):
         self.errors.append(m)
@@ -38,17 +42,24 @@ class Source:
     @cached_property
     def _manifests(self):
         d = ART / "Manifests"
-        return {p.stem: self._json(p) for p in sorted(d.glob("*.json"))} if d.exists() else {}
+        # *_hero files come last and replace entries of the same name.
+        return {p.stem: self._json(p) for p in sorted(d.glob("*.json"), key=lambda p: (p.stem.endswith("_hero"), p.name))} if d.exists() else {}
 
     @cached_property
     def materials(self):
-        out = {}
+        out = {k: dict(v) for k, v in BUILTIN_MATERIALS.items()}
         for stem, m in self._manifests.items():
             if stem.startswith("materials"):
                 for k, v in m.items():
-                    if k in out and out[k] != v:
+                    if k in out and out[k] != v and not stem.endswith("_hero") and k not in BUILTIN_MATERIALS:
                         self.warn(f"{k}: defined twice, {stem} wins")
                     out[k] = v
+        # Decal materials do not render on free-standing geometry: rain cards get the rain shader.
+        on_mesh = {s for i in self.meshes.values() for s in i.get("slots", [])}
+        for k in on_mesh & set(out):
+            if out[k].get("master") == "M_Decal" and "Rain" in k:
+                keep = {x: v for x, v in out[k].get("scalars", {}).items() if x == "EmissiveStrength"}
+                out[k] = {**out[k], "master": "M_Rain", "textures": {}, "scalars": keep}
         return out
 
     @cached_property
@@ -62,7 +73,7 @@ class Source:
                 if not isinstance(v, dict) or "file" not in v:
                     continue
                 kind = v.get("type") or v.get("kind") or ("skeletal" if k.startswith("SK_") else "animation" if k.startswith(("AS_", "A_", "AN_")) else "static")
-                if k in out:
+                if k in out and not stem.endswith("_hero"):
                     self.warn(f"{k}: defined twice, {stem} wins")
                 out[k] = {**v, "kind": kind, "manifest": stem}
                 anims = v.get("animations") or {}
@@ -80,7 +91,53 @@ class Source:
     @cached_property
     def layouts(self):
         d = ART / "Layouts"
-        return {p.stem: self._json(p) for p in sorted(d.glob("*.json"))} if d.exists() else {}
+        out = {p.stem: self._json(p) for p in sorted(d.glob("*.json"))} if d.exists() else {}
+        for p in sorted((d / "fragments").glob("*.json")):
+            self._merge(p.stem, self._json(p), out)
+        return out
+
+    def _merge(self, stem, frag, layouts):
+        """Adds SourceArt/Layouts/fragments/<stem>.json to its layouts: `layouts` in the file, else by the name prefix.
+        `replaces` lists mesh assets the fragment supersedes. Entries whose id is already there are left out."""
+        if not any(isinstance(frag.get(s), list) for s in SECTIONS):
+            return  # a data file, not a fragment
+        targets = frag.get("layouts") or [t for k, v in FRAGMENT_TARGETS.items() if stem.startswith(k) for t in v]
+        if not targets:
+            self.warn(f"fragment {stem}: no `layouts` list, not used")
+        for t in targets:
+            L = layouts.get(t)
+            if not L:
+                continue
+            gone, own = set(frag.get("replaces", [])), {x.get("id") for x in frag.get("meshes", [])}
+            L["meshes"] = [m for m in L.get("meshes", []) if m.get("asset") not in gone or m.get("id") in own]
+            have = {e.get("id") for s in SECTIONS for e in L.get(s, [])}
+            for s in SECTIONS:
+                if isinstance(frag.get(s), list):
+                    L[s] = L.get(s, []) + [e for e in frag[s] if e.get("id") not in have]
+            for k in ("fog", "post", "dust"):
+                if k in frag:
+                    L.setdefault(k, frag[k])
+
+    def restrict(self, names):
+        """Keep only these layouts and the assets they use (corridor preview)."""
+        self._full = False
+        for n in [n for n in self.layouts if n not in names]:
+            del self.layouts[n]
+        words = set()
+
+        def walk(v):
+            if isinstance(v, str):
+                words.add(v)
+            elif isinstance(v, (list, dict)):
+                for x in v.values() if isinstance(v, dict) else v:
+                    walk(x)
+
+        walk(self.layouts)
+        meshes = {k: v for k, v in self.meshes.items() if k in words and v["kind"] == "static"}
+        mats = {k: v for k, v in self.materials.items() if k in words or k in BUILTIN_MATERIALS or any(k in m.get("slots", []) for m in meshes.values())}
+        tex = {t for m in mats.values() for t in m.get("textures", {}).values()}
+        self._textures = {k: v for k, v in self.texture_files().items() if k in tex}
+        self.__dict__.update(meshes=meshes, materials=mats, audio={}, tables={})
 
     @cached_property
     def tables(self):
@@ -127,7 +184,9 @@ class Source:
 
     # ------------------------------------------------------------ checks
     def texture_files(self):
-        return {p.stem: p for p in sorted((ART / "Textures").rglob("T_*.png"))} if (ART / "Textures").exists() else {}
+        if self._textures is None:
+            self._textures = {p.stem: p for p in sorted((ART / "Textures").rglob("T_*.png"))} if (ART / "Textures").exists() else {}
+        return self._textures
 
     def asset_path(self, name):
         """/Game path of a mesh, material, texture or character by its short name; None when unknown."""
@@ -150,7 +209,24 @@ class Source:
         for n in self.layouts:
             self.check_layout(n)
         self.check_ini()
+        if self._full:
+            self.check_code_paths()
         return self
+
+    def check_code_paths(self):
+        """Every /Game/BlindSpot path in Source/ and Config/ must be something this pipeline creates."""
+        made = {self.asset_path(n) for n in [*self.meshes, *self.materials, *self.texture_files()]}
+        made |= {f"/Game/BlindSpot/Materials/{'' if 'folder' in m else 'Master/'}{n}" for n, m in MASTERS.items()}
+        made |= {"/Game/BlindSpot/Materials/MPC_Weather", "/Game/BlindSpot/Materials/MPC_BlindSpot", "/Game/BlindSpot/Data/IES_Flashlight"}
+        made |= {f"/Game/BlindSpot/Data/{t}" for t in self.tables} | {map_path(m) for m in self.layouts}
+        made |= {f"/Game/BlindSpot/{f[:-4]}" for a in self.audio.values() for f in a["files"]}
+        lost = {}
+        for p in [*(ROOT / "Source").rglob("*.cpp"), *(ROOT / "Source").rglob("*.h"), *(ROOT / "Config").glob("*.ini")]:
+            for ref in re.findall(r"(/Game/BlindSpot/[\w/]+)(?=[.\"'),])", p.read_text("utf-8", errors="replace")):
+                if ref not in made and not ref.endswith("/") and "_" in ref.rsplit("/", 1)[-1]:
+                    lost.setdefault(ref, p.name)
+        for ref, f in sorted(lost.items()):
+            self.warn(f"{f} expects {ref}, which is not produced (yet)")
 
     def check_materials(self):
         tex = self.texture_files()
@@ -335,6 +411,11 @@ class Source:
             self.warn("Config/DefaultEngine.ini does not exist yet")
             return
         have = dict(re.findall(r"^\s*([\w.]+)\s*=\s*(\S+)", p.read_text("utf-8", errors="replace"), re.M))
+        sc = ROOT / "Config" / "DefaultScalability.ini"
+        for k, v in re.findall(r"^\s*(r\.[\w.]+)\s*=\s*(\S+)", sc.read_text("utf-8", errors="replace") if sc.exists() else "", re.M):
+            have.setdefault(k, v)
+            if WANTED_CVARS.get(k, (None,))[0] == v:
+                have[k] = v  # set by the higher quality levels
         for k, (v, why) in WANTED_CVARS.items():
             if k not in have:
                 self.warn(f"DefaultEngine.ini: {k}={v} missing ({why})")

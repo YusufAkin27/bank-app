@@ -98,6 +98,7 @@ bool UBSHorrorEvent::ReadBool(const TCHAR* Key, bool bDefault) const
 	return ReadInt(Key, bDefault ? 1 : 0) != 0;
 }
 
+// The action runs from a copy: it may call Finish(), which clears the timer that owns it.
 void UBSHorrorEvent::After(float Seconds, TFunction<void()> Action)
 {
 	UWorld* World = GetWorld();
@@ -106,7 +107,7 @@ void UBSHorrorEvent::After(float Seconds, TFunction<void()> Action)
 		return;
 	}
 	FTimerHandle& Handle = Timers.AddDefaulted_GetRef();
-	World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [Action = MoveTemp(Action)]() { Action(); }), FMath::Max(0.01f, Seconds), false);
+	World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [Action = MoveTemp(Action)]() { const TFunction<void()> Copy = Action; Copy(); }), FMath::Max(0.01f, Seconds), false);
 }
 
 void UBSHorrorEvent::Every(float Interval, TFunction<void()> Action)
@@ -117,7 +118,7 @@ void UBSHorrorEvent::Every(float Interval, TFunction<void()> Action)
 		return;
 	}
 	FTimerHandle& Handle = Timers.AddDefaulted_GetRef();
-	World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [Action = MoveTemp(Action)]() { Action(); }), FMath::Max(0.01f, Interval), true);
+	World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateWeakLambda(this, [Action = MoveTemp(Action)]() { const TFunction<void()> Copy = Action; Copy(); }), FMath::Max(0.01f, Interval), true);
 }
 
 UBSHorrorDirector* UBSHorrorEvent::GetDirector() const

@@ -9,7 +9,7 @@ TSharedRef<SWidget> UBSPuzzleScreen::RebuildWidget()
 {
 	if (WidgetTree && !WidgetTree->RootWidget)
 	{
-		UBorder* Back = BSUI::Fill(WidgetTree, FLinearColor(0.004f, 0.006f, 0.005f));
+		Back = BSUI::Fill(WidgetTree, FLinearColor(0.004f, 0.006f, 0.005f));
 		Back->SetHorizontalAlignment(HAlign_Center);
 		Back->SetVerticalAlignment(VAlign_Center);
 		WidgetTree->RootWidget = Back;
@@ -29,9 +29,16 @@ void UBSPuzzleScreen::SetContent(const FText& InText, const FLinearColor& InColo
 	Refresh();
 }
 
+void UBSPuzzleScreen::SetTransparent(bool bInTransparent)
+{
+	bTransparent = bInTransparent;
+	Refresh();
+}
+
 void UBSPuzzleScreen::Refresh()
 {
-	if (!Block) { return; }
+	if (!Block || !Back) { return; }
+	Back->SetBrushColor(FLinearColor(0.004f, 0.006f, 0.005f, bTransparent ? 0.f : 1.f));
 	Block->SetText(Text);
 	Block->SetFont(BSUI::Font(EBSFont::Typewriter, FontSize, 60));
 	Block->SetColorAndOpacity(FSlateColor(Color));

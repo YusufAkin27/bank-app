@@ -148,6 +148,20 @@ def SM_Hos_WindowBars_260(b):
         b.tube([(x, .06, SILL + .005), (x + bow, .06, 1.9), (x, .06, HEAD - .005)], .0085, m, 8)
 
 
+@mesh("Hospital")
+def SM_Hos_WindowBoards_260(b):
+    """Planks and a ply sheet nailed over the opening from the room side; gaps leak light."""
+    r = b.rng
+    z = SILL + .03
+    while z < HEAD - .05:
+        h = r.uniform(.14, .23)
+        if r.random() > .10:
+            b.box((WX1 - WX0 + r.uniform(-.02, .12), .022, h - .012), ((WX0 + WX1) / 2 + r.uniform(-.02, .02), -.014 - .02 * (r.random() < .3), z + h / 2), "MI_Hos_Plank", rot=(0, r.uniform(-1.6, 1.6), 0), bevel=.003, grain=0)
+        z += h
+    for x in (WX0 + .35, WX1 - .42):
+        b.box((.09, .022, HEAD - SILL - .1), (x, -.040, (HEAD + SILL) / 2), "MI_Hos_Plank", rot=(0, r.uniform(-2, 2), 0), bevel=.003, grain=2)
+
+
 # ------------------------------------------------------------------ floors and ceilings (4 x 4 m, pivot corner, +X +Y)
 def plane4(mat, up, lx=4.0, ly=4.0):
     def f(b):

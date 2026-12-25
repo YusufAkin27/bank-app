@@ -5,7 +5,8 @@ expression whose inputs are all previously known names that occur in the code, a
 tests: python3 Tools/Editor/check_shaders.py /path/to/dxc
 
 Names available everywhere: UV (TexCoord 0), WP (world position, cm), VN (vertex normal, world), VC (vertex colour, float4),
-T (game time, s), CamD (distance to the camera, cm), LP (position in the mesh, cm; world position offset only).
+T (game time, s), CamD (distance to the camera, cm), LP (position in the mesh, cm; world position offset only),
+PIR (random number per instance), EyeA (exposure of the view).
 Parameters written by C++ through MPC_Weather: see WEATHER.
 """
 WEATHER = {  # BSWeatherController / BSRippleSubsystem -> /Game/BlindSpot/Materials/MPC_Weather
@@ -134,7 +135,11 @@ RAIN_GLASS = """float amount = saturate(RainAmount * lerp(1, RainIntensity, Rain
 float2 ruv = uv - (Wiper.xy);
 float rad = length(ruv);
 float inside = step(Wiper.z, rad) * step(rad, Wiper.w);
-amount *= 1 - inside * WiperClear;
+float swing = (atan2(-ruv.y, ruv.x) - WiperArc.x) / max(WiperArc.y - WiperArc.x, 0.01);
+inside *= step(0, swing) * step(swing, 1);
+float hit = acos(clamp(1 - 2 * swing, -1, 1)) / 6.2832;
+float since = min(frac(WiperPhase - hit), frac(WiperPhase + hit));
+amount *= 1 - inside * WiperClear * lerp(1, 0.25, smoothstep(0.1, 0.9, since));
 float life = frac(T * 0.045 + Dr.a);
 float dropOn = step(frac(Dr.a * 7.13), amount) * smoothstep(0.0, 0.03, life) * smoothstep(1.0, 0.7, life);
 float d = saturate(Dr.b * dropOn * 2);
@@ -240,11 +245,12 @@ return clamp(lerp(r, w, film), 0.05, 1);"""),
                    out={"BASE_COLOR": "color", "ROUGHNESS": "rough", "SPECULAR": "spec", "AMBIENT_OCCLUSION": "ao", "NORMAL": "nrm", "SUBSURFACE_COLOR": "sss", "OPACITY": "dens"},
                    usage=("SKELETAL_MESH", "CLOTHING")),
     # BC.a = dirt cover. RainAmount > 0 turns on animated drops and streaks (UV V must point down the pane).
-    # Wiper = (pivot u, pivot v, inner radius, outer radius) in UV; WiperClear 1 keeps the swept arc dry.
+    # Wiper = (pivot u, pivot v, inner radius, outer radius) in UV; WiperClear 1 wipes the arc between the angles
+    # WiperArc.xy (radians, 0 = +U, up = towards -V) in step with WiperPhase 0..1 (there and back); 0 leaves the rain alone.
     "M_Glass": dict(shading="DEFAULT_LIT", blend="TRANSLUCENT", two_sided=True, translucency="SURFACE_PER_PIXEL", ssr=True,
                     scalars={**UV_PARAMS, "UseORM": 0.0, "UseBC": 0.0, "RoughnessScale": 1.0, "Roughness": 0.04, "NormalStrength": 1.0, "Opacity": 0.05, "GlassTint": 0.92,
-                             "RainAmount": 0.0, "RainFromWeather": 1.0, "DropTiling": 2.0, "StreakSpeed": 0.35, "DropRefraction": 0.05, "WiperClear": 0.0, "EmissiveStrength": 0.0},
-                    vectors={"Tint": (1, 1, 1), "Wiper": (0, 0, 0, 0)},
+                             "RainAmount": 0.0, "RainFromWeather": 1.0, "DropTiling": 2.0, "StreakSpeed": 0.35, "DropRefraction": 0.05, "WiperClear": 0.0, "WiperPhase": 0.0, "EmissiveStrength": 0.0},
+                    vectors={"Tint": (1, 1, 1), "Wiper": (0, 0, 0, 0), "WiperArc": (0.1, 2.7, 0, 0)},
                     textures={"BC": (W, COLOR), "N": (N0, NORMAL), "ORM": (ORM0, MASKS), "E": (W, COLOR), "Drops": ("T_BS_Drops", MASKS), "Streaks": ("T_BS_Streaks", MASKS)},
                     nodes=[UV_NODE, ("sample", "BCs", "BC", "uv"), ("sample", "Nm", "N", "uv"), ("sample", "Os", "ORM", "uv"),
                            ("dropuv", "float2", "return uv * DropTiling;"), ("sample", "Dr", "Drops", "dropuv"), ("sample", "St", "Streaks", "dropuv"),
@@ -287,7 +293,71 @@ return normalize(float3(-s, 1));"""),
                     usage=("INSTANCED_STATIC_MESHES",)),
 }
 
-BUILTINS = {"UV": "float2", "WP": "float3", "VN": "float3", "VC": "float4", "T": "float", "CamD": "float", "CamV": "float3", "LP": "float3"}
+# Rain curtain on a card, procedural in world space, so card size and UVs do not matter. Streaks widen and fade with distance to stay stable.
+FALLING = """float amount = Density * lerp(1, RainIntensity, RainFromWeather);
+float h = (abs(VN.x) > abs(VN.y) ? WP.y : WP.x) + WP.z * Slant;
+float sum = 0;
+[loop] for (int i = 0; i < 3; i++)
+{
+    float w = 3.1 + i * 2.3;
+    float len = 85.0 + i * 45.0;
+    float col = floor(h / w + i * 5.37);
+    float fx = frac(h / w + i * 5.37);
+    float r = frac(sin(col * 127.1 + i * 17.3) * 43758.5453);
+    float y = (WP.z + T * FallSpeed * (0.85 + 0.3 * r)) / len + r * 37.0;
+    float r2 = frac(sin(col * 12.9898 + floor(y) * 78.233) * 43758.5453);
+    float on = step(r2, amount);
+    float px = CamD * 0.0011;
+    float half_w = max(0.07, px) / w;
+    float fy = frac(y);
+    float cut = 0.18 + 0.3 * frac(r2 * 7.7);
+    sum += on * smoothstep(half_w, 0, abs(fx - 0.2 - 0.6 * frac(r2 * 13.1))) * smoothstep(0, 0.03, fy) * smoothstep(cut, cut * 0.5, fy) * saturate(0.35 + 0.1 / max(px, 0.05));
+}
+return saturate(sum) * smoothstep(40, 160, CamD);"""
+
+MASTERS["M_Rain"] = dict(shading="UNLIT", blend="TRANSLUCENT", two_sided=True,
+                         scalars={"Density": 0.55, "FallSpeed": 780.0, "Slant": 0.10, "RainFromWeather": 1.0, "Opacity": 0.35, "EmissiveStrength": 0.25},
+                         vectors={"Tint": (0.62, 0.76, 1.0)}, textures={},
+                         nodes=[("streak", "float", FALLING), ("emit", "float3", "return Tint.rgb * EmissiveStrength * (1 + LightningFlash * 6);"),
+                                ("alpha", "float", "return streak * Opacity;")],
+                         out={"EMISSIVE_COLOR": "emit", "OPACITY": "alpha"}, usage=("INSTANCED_STATIC_MESHES",))
+# Dust motes: thousands of tiny instanced quads, lit through the translucency volume, so they show inside light beams.
+MASTERS["M_Dust"] = dict(shading="DEFAULT_LIT", blend="TRANSLUCENT", two_sided=True, translucency="VOLUMETRIC_NON_DIRECTIONAL",
+                         scalars={"Opacity": 0.5, "Drift": 14.0, "DriftSpeed": 0.6}, vectors={"Tint": (0.9, 0.86, 0.78)}, textures={},
+                         nodes=[("color", "float3", "return Tint.rgb;"), ("rough", "float", "return 1;"),
+                                ("alpha", "float", """float d = length(UV - 0.5) * 2;
+return smoothstep(1, 0.1, d) * Opacity * (0.35 + 0.65 * frac(PIR * 7.3)) * smoothstep(15, 60, CamD) * smoothstep(900, 500, CamD);"""),
+                                ("wpo", "float3", """float a = PIR * 6.2832;
+float s = T * DriftSpeed;
+return float3(sin(s * 0.31 + a) * 0.6 + sin(s * 0.83 + a * 3) * 0.4, sin(s * 0.27 + a * 2) * 0.6 + sin(s * 0.71 + a * 5) * 0.4, sin(s * 0.19 + a * 7) * 0.8) * Drift;""")],
+                         out={"BASE_COLOR": "color", "ROUGHNESS": "rough", "OPACITY": "alpha", "WORLD_POSITION_OFFSET": "wpo"}, usage=("INSTANCED_STATIC_MESHES",))
+# Shows a finished scene capture, so the exposure of the view is divided out (EyeA). Loaded by C++ from Materials/, not Materials/Master.
+MASTERS["M_Mirror"] = dict(shading="UNLIT", blend="OPAQUE", folder="", scalars={"Brightness": 0.86, "Stains": 0.5}, vectors={"Tint": (0.94, 1.0, 0.97)},
+                           textures={"ReflectionTexture": (B, COLOR), "Noise": ("T_BS_Noise", MASKS)},
+                           nodes=[("uv", "float2", "return UV;"), ("sample", "Rf", "ReflectionTexture", "uv"), ("nuv", "float2", "return UV * 1.7;"), ("sample", "Nz", "Noise", "nuv"),
+                                  ("emit", "float3", """float2 e = min(UV, 1 - UV);
+float worn = saturate(smoothstep(0.5, 0.75, Nz.r + 0.35 * smoothstep(0.12, 0.0, min(e.x, e.y))) * Stains);
+return Rf.rgb * Tint.rgb * Brightness * lerp(1, 0.18, worn) / max(EyeA, 0.0001);""")],
+                           out={"EMISSIVE_COLOR": "emit"}, usage=())
+MASTERS["M_Screen"] = dict(shading="DEFAULT_LIT", blend="OPAQUE", folder="",
+                           scalars={"StaticAmount": 0.05, "EmissiveStrength": 6.0, "EmissiveScale": 1.0, "Scanlines": 240.0, "ScanlineStrength": 0.35, "Barrel": 0.06, "Roughness": 0.18},
+                           vectors={"Tint": (0.86, 1.0, 0.93)}, textures={"ScreenTexture": (B, COLOR)},
+                           nodes=[("crt", "float2", """float2 c = UV * 2 - 1;
+c *= 1 + Barrel * dot(c.yx, c.yx);
+float tear = step(0.985, frac(sin(floor(c.y * 24 + T * 13) * 91.7 + floor(T * 9)) * 4375.85)) * StaticAmount * 0.12;
+return c * 0.5 + 0.5 + float2(tear, 0);"""), ("sample", "Sc", "ScreenTexture", "crt"),
+                                  ("emit", "float3", """float2 q = floor(crt * float2(320, Scanlines));
+float n = frac(sin(dot(q + floor(T * 24) * 1.37, float2(12.9898, 78.233))) * 43758.5453);
+float3 v = lerp(Sc.rgb, n * 0.55, saturate(StaticAmount));
+v *= 1 - ScanlineStrength * (0.5 + 0.5 * cos(crt.y * Scanlines * 6.2832));
+v *= 1 + 0.12 * smoothstep(0.06, 0, abs(frac(crt.y + T * 0.11) - 0.5));
+float2 e = min(crt, 1 - crt);
+v *= smoothstep(0, 0.02, min(e.x, e.y)) * (1 - 0.35 * dot(UV * 2 - 1, UV * 2 - 1) * 0.5);
+return v * Tint.rgb * EmissiveStrength * EmissiveScale;"""),
+                                  ("color", "float3", "return float3(0.012, 0.014, 0.013);"), ("rough", "float", "return Roughness;")],
+                           out={"BASE_COLOR": "color", "ROUGHNESS": "rough", "EMISSIVE_COLOR": "emit"}, usage=())
+
+BUILTINS = {"UV": "float2", "WP": "float3", "VN": "float3", "VC": "float4", "T": "float", "CamD": "float", "CamV": "float3", "LP": "float3", "PIR": "float", "EyeA": "float"}
 SIZE = {"float": 1, "float2": 2, "float3": 3, "float4": 4}
 # Handled by the instance builder instead of a graph parameter.
 SPECIAL_SCALARS = {"Masked": "blend mode override", "OpacityMaskClip": "mask clip override", "TwoSided": "two-sided override"}

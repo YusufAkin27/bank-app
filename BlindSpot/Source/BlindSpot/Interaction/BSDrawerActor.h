@@ -7,7 +7,11 @@
 
 class UStaticMeshComponent;
 
-/** Sliding drawer. Interactables lying in it at level start travel along. */
+/**
+ * Sliding drawer. Interactables lying in it at level start travel along.
+ * With FrontDoorMesh it is a morgue compartment: the first press opens the hinged door, then the tray can be pulled.
+ * Pushing the tray home closes the door again.
+ */
 UCLASS()
 class BLINDSPOT_API ABSDrawerActor : public ABSInteractableActor
 {
@@ -25,6 +29,17 @@ public:
 	/** Centimetres per second added for one unit of look input. */
 	UPROPERTY(EditAnywhere, Category = "BlindSpot|Drawer") float DragGain = 7.f;
 
+	/** Hinge at its origin, leaf along +X. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot|Tray") TSoftObjectPtr<UStaticMesh> FrontDoorMesh;
+	/** Hinge in the actor's frame; zero = front lower corner of the body mesh. */
+	UPROPERTY(EditAnywhere, Category = "BlindSpot|Tray") FVector FrontDoorHinge = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, Category = "BlindSpot|Tray", meta = (Units = "deg")) float FrontDoorAngle = 115.f;
+	/** 0 = closed, 1 = pulled out completely; the front door is open when above zero. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "BlindSpot|Drawer", meta = (ClampMin = "0", ClampMax = "1")) float StartOpen01 = 0.f;
+	UPROPERTY(EditAnywhere, Category = "BlindSpot|Drawer") FName SlideCue = TEXT("Drawer");
+	/** Sound of the end stops. */
+	UPROPERTY(EditAnywhere, Category = "BlindSpot|Drawer") EBSSurface Surface = EBSSurface::Wood;
+
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void BeginInteract_Implementation(APawn* InstigatorPawn, const FHitResult& Hit) override;
@@ -40,17 +55,28 @@ protected:
 	virtual FName ResolvePromptKey(const APawn* InstigatorPawn) const override;
 
 private:
+	bool HasFrontDoor() const { return !FrontDoorMesh.IsNull(); }
+	bool IsFrontDoorOpen() const;
+	void DriveFrontDoor(bool bOpen);
+	void CloseFrontDoor();
+	/** Only long trays are stopped by people; a short drawer slides past. */
+	bool IsPawnInTheWay() const;
 	void ConfigureModel();
+	void PlaceAtStart();
 	void ApplyTravel();
 	void AttachContents();
 
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<USceneComponent> SceneRoot;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UStaticMeshComponent> BodyComponent;
 	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UStaticMeshComponent> DrawerComponent;
+	UPROPERTY(VisibleAnywhere, Category = "Components") TObjectPtr<UStaticMeshComponent> FrontDoorComponent;
 
 	BSLogic::FDoorModel Model;
+	BSLogic::FDoorModel FrontDoor;
+	FTimerHandle FrontDoorTimer;
 	float DragAmount = 0.f;
 	double DragStartTime = 0.0;
 	double NextSoundTime = 0.0;
 	bool bDragging = false;
+	bool bAimedAtFrontDoor = false;
 };
