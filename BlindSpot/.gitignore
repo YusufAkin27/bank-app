@@ -1,0 +1,17 @@
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.opensdf
+*.sdf
+*.suo
+__pycache__/
+*.pyc
+*.blend1
+/Tools/Tests/out/

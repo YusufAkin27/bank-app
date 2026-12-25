@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "Horror",
+	"Description": "KÖR NOKTA / BLIND SPOT - first person psychological horror",
+	"Modules": [ { "Name": "BlindSpot", "Type": "Runtime", "LoadingPhase": "Default", "AdditionalDependencies": [ "Engine", "AIModule", "UMG" ] } ],
+	"Plugins": [
+		{ "Name": "EnhancedInput", "Enabled": true },
+		{ "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "Metasound", "Enabled": true },
+		{ "Name": "AudioModulation", "Enabled": true },
+		{ "Name": "Niagara", "Enabled": true }
+	],
+	"TargetPlatforms": [ "Windows" ]
+}
