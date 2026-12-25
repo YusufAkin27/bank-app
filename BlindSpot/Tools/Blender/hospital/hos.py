@@ -21,7 +21,7 @@ def mesh(cat, collision="complex", **kw):
 
 
 def add(name, f, cat, **kw):
-    REG[name] = (f, cat, dict(collision="complex", **kw))
+    REG[name] = (f, cat, {"collision": "complex", **kw})
 
 
 def drop_replaced():

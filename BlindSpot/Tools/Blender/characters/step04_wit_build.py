@@ -79,7 +79,13 @@ N, F = outward(P, F, np.stack([0 * P[:, 2], 0 * P[:, 2], P[:, 2]], 1)); zz = P[:
 az = Cc / nc * 2 * np.pi
 azd = np.degrees(az); fq = np.stack([az * .19, zz * .10, 0 * zz], 1); u_ = az * .19 / .046 + .9 * fbm(fq, 9, 2, 91) + .10 * np.sin(zz * 5); fp = u_ - np.floor(u_); fold = np.where(fp < .62, np.maximum(np.sin(np.pi * fp / .62), 0) ** 1.4, -.55 * np.sin(np.pi * (fp - .62) / .38))
 fold *= smooth(-.35, .35, fr) * (1 - smooth(1.36, 1.56, zz)) * (.55 + .45 * smooth(-.5, .5, vnoise(fq, 14, 92))) * (.0085 + .0060 * (1 - smooth(.80, 1.20, zz)))      # long hanging folds that end under the cowl
-P = P + N * (.0022 * fbm(P, 22, 3, 19) + .0011 * fbm(P, 55, 2, 20) + .003 + fold)[:, None]
+fold *= .45; tens = np.zeros(len(P))          # pulled folds: they radiate from the points that carry the cloth
+for (x_, z_), k_, A_, d0, d1, sd_ in (((.088, 1.885), 5.2, .0062, .05, .40, 1), ((-.094, 1.870), 4.8, .0070, .05, .46, 2), ((.150, 1.130), 4.4, .0060, .05, .30, 3), ((-.155, 1.150), 4.6, .0070, .05, .34, 4), ((.125, 1.52), 5.0, .0040, .03, .20, 5), ((-.130, 1.50), 5.0, .0044, .03, .22, 6)):
+    dx, dz = P[:, 0] - x_, zz - z_; d_ = np.hypot(dx, dz); th_ = np.arctan2(dz, dx); q3 = np.stack([th_ * .15, d_ * .25, 0 * d_ + sd_], 1); u3 = th_ * k_ + .55 * fbm(q3, 9, 2, 120 + sd_); f3_ = u3 - np.floor(u3); w3 = np.where(f3_ < .42, np.sin(np.pi * f3_ / .42) ** 1.6, -.35 * np.sin(np.pi * (f3_ - .42) / .58))
+    tens += A_ * w3 * smooth(d0, d0 + .07, d_) * (1 - smooth(d1 * .55, d1, d_)) * smooth(-.6, .5, vnoise(q3, 7, 130 + sd_)) * np.where(sd_ < 3, smooth(-.1, .5, fr), smooth(-.75, -.2, fr))
+gz_ = zz + .30 * P[:, 0] + .020 * fbm(P, 6, 2, 140); g_ = gz_ / .052 + .5 * fbm(P * [1, 1, .4], 7, 2, 141); g_ = g_ - np.floor(g_)           # cloth gathered above the hips
+gath = .0062 * np.where(g_ < .5, np.sin(np.pi * g_ / .5) ** 1.4, -.3 * np.sin(np.pi * (g_ - .5) / .5)) * np.exp(-((zz - 1.235) / .080) ** 2) * smooth(-.15, .55, vnoise(P, 6, 142) + .25 * np.abs(P[:, 0]) / .15)
+P = P + N * (.0018 * fbm(P, 22, 3, 19) + .0008 * fbm(P, 55, 2, 20) + .003 + fold + tens + gath)[:, None]
 hem = ragged(az, 31, .752, .835) - .055 * np.exp(-((azd - 262) / 24) ** 2) + .06 * np.exp(-((((azd + 180) % 360) - 172) / 9) ** 2) + .05 * np.exp(-((azd - 188) / 8) ** 2)
 wq = np.stack([az * .19, zz, 0 * zz], 1); wq = wq + .006 * np.stack([fbm(wq, 40, 2, 5), fbm(wq, 40, 2, 6), 0 * zz], 1); f1, _ = worley(wq, 30, 5); f3, _ = worley(wq, 62, 6); nh = 1 - smooth(.03, .17, zz - hem)
 kill = (zz < hem) | ((f1 < .46 * nh) & (vnoise(P, 11, 33) > -.35)) | ((f3 < .36 * (1 - smooth(.02, .10, zz - hem)))) | ((f1 < .20) & (vnoise(P, 5, 36) > .75) & (zz < 1.45))
@@ -118,7 +124,7 @@ hV, hF, hU, hW = map(np.concatenate, A)
 # ---------------------------------------------------------------- game resolution cloth: decimate, protect torn borders
 me = bpy.data.meshes.new("c"); me.from_pydata(hV.tolist(), [], hF.tolist()); l = me.uv_layers.new(name="UVMap"); l.data.foreach_set("uv", hU.ravel())
 ob = bpy.data.objects.new("c", me); bpy.context.collection.objects.link(ob)
-md = ob.modifiers.new("d", "DECIMATE"); md.ratio = .21; md.use_collapse_triangulate = True
+md = ob.modifiers.new("d", "DECIMATE"); md.ratio = 12400 / (2 * len(hF)); md.use_collapse_triangulate = True
 m2 = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); lV = np.zeros(len(m2.vertices) * 3); m2.vertices.foreach_get("co", lV); lV = lV.reshape(-1, 3)
 lT = np.array([list(p.vertices) for p in m2.polygons]); lU = np.zeros(len(m2.loops) * 2); m2.uv_layers[0].data.foreach_get("uv", lU); lU = lU.reshape(-1, 3, 2)
 dd, i = cKDTree(hV).query(lV, k=3); w = 1 / (dd + 1e-4); w /= w.sum(1, keepdims=True); lW = (hW[i] * w[..., None]).sum(1); print("cloth tris", len(lT), "from", 2 * len(hF))
@@ -129,7 +135,13 @@ for a, b in np.concatenate([be[(rng.rand(len(be)) < .38) & ~tb_], be[tb_]]):
     r_ = rng.rand(); p = lV[a] * r_ + lV[b] * (1 - r_); ed = norm(lV[b] - lV[a]); up_t = lV[a, 2] > 1.42; L = rng.gamma(1.8, .0042) + .005 if up_t else rng.gamma(1.4, .0095) + .003
     dn = norm(np.array([0, 0, -1.]) * (.25 if up_t else 1) + rng.normal(0, .60 if up_t else .45, 3) + (.8 if up_t else .35) * hN[a]); wd = ed * (rng.uniform(.00030, .00065) if up_t else rng.uniform(.00018, .00045)); q1 = p + dn * L * .55; q2 = q1 + norm(dn + rng.normal(0, .35, 3) + [0, 0, -.4]) * L * .45
     tV += [p - wd - dn * .002, p + wd - dn * .002, q1 - wd * .8, q1 + wd * .8, q2]; tT += [[o, o + 1, o + 3], [o, o + 3, o + 2], [o + 2, o + 3, o + 4]]; tU += [[uvof[int(a)]] * 3] * 3; tW += [lW[a]] * 5; o += 5
-nthr = len(tT); lE = boundary_loops(lT)[1]; adj = {}
+# real thickness: an inner lining strip behind every free edge, joined to it by a rim
+bE = boundary_loops(lT)[1]; bV = np.unique(bE); db_ = cKDTree(lV[bV]).query(lV)[0]; st_ = lT[(db_[lT] < .016).any(1)]; iu, inv = np.unique(st_, return_inverse=True); inv = inv.reshape(-1, 3); mp = {int(v): o + k for k, v in enumerate(iu)}
+tV += list(lV[iu] - hN[iu] * (.0026 * smooth(.030, .004, db_[iu]) + .0004)[:, None]); tW += list(lW[iu]); o += len(iu); uf = {(int(t[k]), int(t[(k + 1) % 3])): (u[k], u[(k + 1) % 3]) for t, u in zip(lT, lU) for k in range(3)}
+sel_ = (db_[lT] < .016).any(1)
+for t, u in zip(lT[sel_], lU[sel_]): tT.append([mp[int(t[0])], mp[int(t[2])], mp[int(t[1])]]); tU.append([u[0], u[2], u[1]])
+for a, b in bE: ua_, ub_ = uf[(int(a), int(b))]; a_, b_ = int(a), int(b); tT += [[a_, mp[int(a)], mp[int(b)]], [a_, mp[int(b)], b_]]; tU += [[ua_, ua_, ub_], [ua_, ub_, ub_]]
+print("lining tris", int(sel_.sum()) + 2 * len(bE)); nthr = len(tT); lE = boundary_loops(lT)[1]; adj = {}
 for a, b in lE: adj.setdefault(int(a), []).append(int(b)); adj.setdefault(int(b), []).append(int(a))
 seen = set()
 for v0 in adj:
@@ -144,7 +156,7 @@ for v0 in adj:
     s_ = np.r_[0, np.cumsum(np.linalg.norm(np.roll(Pp, -1, 0) - Pp, axis=1))]; n_ = int(ln / .021); q_ = np.linspace(0, ln, n_, endpoint=False); C_ = np.stack([np.interp(q_, s_, np.r_[Pp[:, k_], Pp[:1, k_]]) for k_ in range(3)], 1)
     for _ in range(3): C_ = .5 * C_ + .25 * (np.roll(C_, 1, 0) + np.roll(C_, -1, 0))
     iv = np.array([ring_[k_] for k_ in cKDTree(Pp).query(C_)[1]]); tg = norm(np.roll(C_, -1, 0) - np.roll(C_, 1, 0)); nn = norm(hN[iv] - tg * (hN[iv] * tg).sum(1)[:, None]); bb = np.cross(tg, nn); rr = .0026 * (1 + .18 * np.sin(np.arange(n_) * 1.9) + .12 * rng.rand(n_))
-    for k_ in range(5): an_ = 2 * np.pi * k_ / 5; tV += list(C_ + nn * (np.cos(an_) * rr * .55 + .0008)[:, None] + bb * (np.sin(an_) * rr * 1.9)[:, None]); tW += list(lW[iv])
+    for k_ in range(5): an_ = 2 * np.pi * k_ / 5; tV += list(C_ + nn * (np.cos(an_) * rr * .40 + .0006)[:, None] + bb * (np.sin(an_) * rr * 2.6)[:, None]); tW += list(lW[iv])
     fl = np.linalg.det(np.stack([tg[0], nn[0], bb[0]])) > 0
     for i_ in range(n_):
         for k_ in range(5):
@@ -179,7 +191,7 @@ def uv_near(p):
     i = int(cKDTree(Vs).query(p)[1]); r_ = np.nonzero((Ts == i).any(1))[0][0]; return U[r_][list(Ts[r_]).index(i)]
 for c in "lr":
     v1 = norm(JT["middle_01_" + c] - JH["middle_01_" + c]); v3 = norm(JT["middle_03_" + c] - JH["middle_03_" + c]); dor = -norm((v3 - v1) - v1 * ((v3 - v1) @ v1)); th = JT["thumb_03_" + c] - JH["thumb_03_" + c]
-    for f, w_ in (("thumb", .0082), ("index", .0066), ("middle", .0068), ("ring", .0064), ("pinky", .0054)):
+    for f, w_ in (("thumb", .0096), ("index", .0083), ("middle", .0085), ("ring", .0080), ("pinky", .0068)):
         a, b_ = JH["%s_03_%s" % (f, c)], JT["%s_03_%s" % (f, c)]; ax_ = norm(b_ - a); dn = norm(dor - ax_ * (dor @ ax_))
         if f == "thumb": side_ = np.cross(ax_, dor); dn = norm(dn * .55 + norm(side_) * (.8 if side_[1] < 0 else -.8)); dn = norm(dn - ax_ * (dn @ ax_))
         plate(b_ - ax_ * .017, b_ - ax_ * .001, dn, w_ * 1.08, .0115, "%s_03_%s" % (f, c), uv_near(b_))

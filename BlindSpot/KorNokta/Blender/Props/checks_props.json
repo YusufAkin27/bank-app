@@ -1,0 +1,363 @@
+{
+ "SM_Hos_DoorHandle": {
+  "tris": 3176,
+  "materials": 1,
+  "degenerate": 0,
+  "duplicate": 0,
+  "nonmanifold": 0,
+  "open_edges": 96,
+  "open_share": 0.02,
+  "inward_shells": 0,
+  "zfight": 0,
+  "zfight_at_cm": [],
+  "collision": "none",
+  "nanite": true,
+  "uv": {
+   "MI_Hero_DoorHandle": {
+    "px_per_cm": [
+     38.6,
+     56.0,
+     85.7
+    ],
+    "stretch_area": 0.3566,
+    "outside": 0
+   }
+  },
+  "stretch_area": 0.3566,
+  "problems": [
+   "UV stretch"
+  ]
+ },
+ "SM_Hos_Fluoro": {
+  "tris": 5328,
+  "materials": 2,
+  "degenerate": 0,
+  "duplicate": 0,
+  "nonmanifold": 0,
+  "open_edges": 866,
+  "open_share": 0.1028,
+  "inward_shells": 0,
+  "zfight": 5,
+  "zfight_at_cm": [
+   [
+    49.8,
+    3.6,
+    -5.5
+   ],
+   [
+    49.9,
+    3.6,
+    -5.5
+   ],
+   [
+    50.1,
+    3.7,
+    -5.5
+   ],
+   [
+    49.5,
+    3.7,
+    -5.5
+   ],
+   [
+    49.8,
+    3.6,
+    -5.5
+   ]
+  ],
+  "collision": "none",
+  "nanite": true,
+  "uv": {
+   "MI_Hero_Fixture": {
+    "px_per_cm": [
+     8.8,
+     9.1,
+     9.1
+    ],
+    "stretch_area": 0.0,
+    "outside": 0
+   },
+   "MI_Hero_Tube": {
+    "px_per_cm": [
+     4.4,
+     4.4,
+     4.4
+    ],
+    "stretch_area": 0.0,
+    "outside": 0
+   }
+  },
+  "stretch_area": 0.0,
+  "problems": [
+   "z-fighting"
+  ]
+ },
+ "SM_Hos_Radiator": {
+  "tris": 33236,
+  "materials": 1,
+  "degenerate": 0,
+  "duplicate": 0,
+  "nonmanifold": 0,
+  "open_edges": 2388,
+  "open_share": 0.0468,
+  "inward_shells": 0,
+  "zfight": 65,
+  "zfight_at_cm": [
+   [
+    -61.0,
+    5.4,
+    15.0
+   ],
+   [
+    -69.1,
+    5.6,
+    74.0
+   ],
+   [
+    -70.9,
+    5.1,
+    77.1
+   ],
+   [
+    -70.9,
+    5.1,
+    74.0
+   ],
+   [
+    -69.1,
+    5.8,
+    77.2
+   ],
+   [
+    -70.9,
+    5.4,
+    77.2
+   ],
+   [
+    -70.9,
+    5.9,
+    74.1
+   ],
+   [
+    -97.6,
+    5.8,
+    77.1
+   ],
+   [
+    -97.6,
+    5.2,
+    74.0
+   ],
+   [
+    -99.4,
+    5.6,
+    74.0
+   ],
+   [
+    -97.6,
+    5.2,
+    77.2
+   ],
+   [
+    -97.6,
+    5.2,
+    74.1
+   ],
+   [
+    -99.4,
+    5.7,
+    77.2
+   ]
+  ],
+  "collision": "box",
+  "nanite": true,
+  "uv": {
+   "MI_Hero_Radiator": {
+    "px_per_cm": [
+     4.6,
+     5.7,
+     13.1
+    ],
+    "stretch_area": 0.0009,
+    "outside": 0
+   }
+  },
+  "stretch_area": 0.0009,
+  "problems": [
+   "z-fighting"
+  ]
+ },
+ "SM_Hos_WindowSteel_260": {
+  "tris": 20940,
+  "materials": 1,
+  "degenerate": 0,
+  "duplicate": 0,
+  "nonmanifold": 0,
+  "open_edges": 212,
+  "open_share": 0.0067,
+  "inward_shells": 0,
+  "zfight": 10,
+  "zfight_at_cm": [
+   [
+    53.3,
+    16.0,
+    95.0
+   ],
+   [
+    55.8,
+    20.3,
+    286.0
+   ],
+   [
+    55.5,
+    20.2,
+    286.0
+   ],
+   [
+    55.2,
+    20.1,
+    286.0
+   ],
+   [
+    304.2,
+    20.3,
+    95.0
+   ],
+   [
+    304.5,
+    20.2,
+    95.0
+   ]
+  ],
+  "collision": "complex",
+  "nanite": true,
+  "uv": {
+   "MI_Hero_WindowSteel": {
+    "px_per_cm": [
+     6.4,
+     8.0,
+     8.0
+    ],
+    "stretch_area": 0.0007,
+    "outside": 0
+   }
+  },
+  "stretch_area": 0.0007,
+  "problems": [
+   "z-fighting"
+  ]
+ },
+ "SM_Hos_DoorFrame": {
+  "tris": 5252,
+  "materials": 1,
+  "degenerate": 0,
+  "duplicate": 0,
+  "nonmanifold": 0,
+  "open_edges": 966,
+  "open_share": 0.1155,
+  "inward_shells": 0,
+  "zfight": 0,
+  "zfight_at_cm": [],
+  "collision": "complex",
+  "nanite": true,
+  "uv": {
+   "MI_Hero_DoorFrame": {
+    "px_per_cm": [
+     9.0,
+     9.7,
+     9.7
+    ],
+    "stretch_area": 0.0853,
+    "outside": 0
+   }
+  },
+  "stretch_area": 0.0853,
+  "problems": [
+   "UV stretch"
+  ]
+ },
+ "SM_Hos_DoorLeaf_207": {
+  "tris": 14868,
+  "materials": 4,
+  "degenerate": 8,
+  "duplicate": 0,
+  "nonmanifold": 0,
+  "open_edges": 2258,
+  "open_share": 0.0964,
+  "inward_shells": 0,
+  "zfight": 0,
+  "zfight_at_cm": [],
+  "collision": "complex",
+  "nanite": true,
+  "uv": {
+   "MI_Hero_Door207A": {
+    "px_per_cm": [
+     9.8,
+     9.8,
+     9.8
+    ],
+    "stretch_area": 0.0,
+    "outside": 0
+   },
+   "MI_Hero_DoorHardware": {
+    "px_per_cm": [
+     5.6,
+     22.6,
+     33.7
+    ],
+    "stretch_area": 0.0,
+    "outside": 1170
+   },
+   "MI_Hero_Door207B": {
+    "px_per_cm": [
+     9.8,
+     9.8,
+     9.8
+    ],
+    "stretch_area": 0.0,
+    "outside": 0
+   },
+   "MI_Hero_GlassWired": {
+    "px_per_cm": [
+     17.1,
+     17.1,
+     17.1
+    ],
+    "stretch_area": 0.0,
+    "outside": 0
+   }
+  },
+  "stretch_area": 0.0,
+  "problems": [
+   "degenerate faces",
+   "UV outside the atlas"
+  ]
+ },
+ "SM_Hos_Sill_260": {
+  "tris": 8702,
+  "materials": 1,
+  "degenerate": 0,
+  "duplicate": 0,
+  "nonmanifold": 0,
+  "open_edges": 272,
+  "open_share": 0.0206,
+  "inward_shells": 0,
+  "zfight": 0,
+  "zfight_at_cm": [],
+  "collision": "complex",
+  "nanite": true,
+  "uv": {
+   "MI_Hero_Sill": {
+    "px_per_cm": [
+     15.0,
+     15.0,
+     15.0
+    ],
+    "stretch_area": 0.0001,
+    "outside": 0
+   }
+  },
+  "stretch_area": 0.0001,
+  "problems": []
+ }
+}

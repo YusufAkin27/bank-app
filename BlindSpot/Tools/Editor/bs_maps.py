@@ -6,6 +6,7 @@ from collections import defaultdict
 
 from bs_common import (GAME, HAS_CPP, P_AUDIO, P_INST, Progress, console, create_asset, eal, enum, exists, get_prop, guard, has_prop, load, map_path, save, set_prop, snake, subsystem, unreal)
 from bs_source import LAYOUT_CLASS_ALIASES, PROP_ALIASES
+import bs_states
 
 GEN = "BS.Generated"
 ISM_MIN, ISM_CELL = 6, 3000.0
@@ -153,11 +154,20 @@ class Builder:
                 self.mesh_component(c, e["asset"])
                 if e.get("cast_shadow") is False:
                     c.set_cast_shadow(False)
+                self.glow_tag(a, e["asset"], e)
                 if e.get("movable") or e.get("physics") or e.get("variant") or self.is_target(e):
                     c.set_mobility(enum("ComponentMobility", "MOVABLE"))
                 if e.get("physics"):
                     c.set_collision_profile_name("PhysicsActor")
                     c.set_simulate_physics(True)
+
+    def glow_tag(self, a, asset, e):
+        """Lamp housings go dark with the light next to them (preview)."""
+        if HAS_CPP or not bs_states.glows(asset) or "Emergency" in str(e.get("props", {}).get("Circuit")):
+            return
+        near = [x for x in self.L.get("lights", []) if x.get("loc") and math.dist(x["loc"], e["loc"]) < 60]
+        if not near or any(bs_states.on_mains(x) for x in near):
+            a.set_editor_property("tags", [*a.get_editor_property("tags"), bs_states.GLOW])
 
     def mesh_component(self, c, asset):
         info = self.src.meshes[asset]
@@ -218,6 +228,8 @@ class Builder:
 
     def light(self, e, outdoor):
         t = e["type"]
+        if not HAS_CPP and bs_states.on_mains(e):  # switched off by the PowerCut state of the preview
+            e = {**e, "tags": [*e.get("tags", []), bs_states.MAINS, f"{bs_states.BASE}{e.get('intensity', 0)}"]}
         a = self.spawn(getattr(unreal, self.LIGHTS[t]), e, "Lights")
         c = get_prop(a, "LightComponent")
         c.set_mobility(enum("ComponentMobility", "MOVABLE"))
@@ -311,8 +323,10 @@ class Builder:
                 a = self.spawn(m, {**e, **at, "id": e["id"] + suffix}, f"Actors/{c}")
                 a.set_actor_scale3d(vec(e.get("scale"), (1, 1, 1)))
                 self.mesh_component(a.static_mesh_component, asset)
+                self.glow_tag(a, asset, e)
                 if not shadow:
                     a.static_mesh_component.set_cast_shadow(False)
+                return a
 
         here = {"loc": e["loc"], "rot": e.get("rot") or [0, 0, 0]}
         lamp = c in ("BSFluorescentLight", "BSEmergencyLight")
@@ -324,14 +338,18 @@ class Builder:
                     used += 1
         else:
             for key, v in p.items():
-                if key.endswith("Mesh") and isinstance(v, str) and v in self.src.meshes:
+                parts = self.src.meshes.get(v, {}).get("assembly") if key == "Mesh" and isinstance(v, str) else None
+                if parts:
+                    self.assembly(e, parts, mesh)
+                    used += 1
+                elif key.endswith("Mesh") and isinstance(v, str) and v in self.src.meshes:
                     mesh(v, here, "" if key == "Mesh" else f"_{key[:-4]}", shadow=not lamp)
                     used += 1
         if lamp:
             info = self.src.meshes.get(p.get("Mesh"), {})
             lo, hi = info.get("min_cm", [-60, -8, -8]), info.get("max_cm", [60, 8, 0])
             mid = [(a + b) / 2 for a, b in zip(lo, hi)]
-            light = {"id": e["id"] + "_Light", "tags": e.get("tags", []), "shadows": p.get("bCastShadows", True), "variant": e.get("variant"),
+            light = {"id": e["id"] + "_Light", "tags": [*e.get("tags", []), f"Circuit.{p.get('Circuit', 'Main')}"], "shadows": p.get("bCastShadows", True), "variant": e.get("variant"),
                      "volumetric": p.get("VolumetricScattering", 1.0 if c == "BSFluorescentLight" else 1.5), "color": [1, 1, 1]}
             if c == "BSFluorescentLight" and not p.get("bCaged"):
                 light.update(attach(e, (mid[0], mid[1], lo[2] - 1), (-90, 0, 0)), type="rect", intensity=p.get("Lumens", 1800), temperature=p.get("Temperature", 4300),
@@ -345,6 +363,21 @@ class Builder:
             if p.get("FlickerMode", "Steady") != "Steady":
                 k.info("lamps burn steadily in the preview, flicker needs the C++ module")
         k.count("stand-ins" if used else "actors without a visible part")
+
+    def assembly(self, e, parts, mesh):
+        """Body and moving parts as separate actors, each part attached to its parent, so that the pivots can be tried in the editor."""
+        made = {}
+        for n, q in enumerate(parts):
+            at = attach({"loc": e["loc"], "rot": e.get("rot") or [0, 0, 0]}, [v * s for v, s in zip(q.get("loc", (0, 0, 0)), e.get("scale") or (1, 1, 1))], q.get("rot", (0, 0, 0)))
+            a = mesh(q["asset"], at, f"_{q.get('name', n)}" if n else "")
+            if a is None:
+                continue
+            a.static_mesh_component.set_mobility(enum("ComponentMobility", "MOVABLE"))
+            made[q.get("name", q["asset"])] = a
+            if n:
+                keep = enum("AttachmentRule", "KEEP_WORLD")
+                a.attach_to_actor(made.get(q.get("parent")) or next(iter(made.values())), "", keep, keep, keep, False)
+        self.rep.count("assembly parts", len(made))
 
     def touch(self, a):
         t = a.get_actor_transform()
@@ -523,9 +556,13 @@ class Builder:
             self.rep.error(f"{self.name}: game mode not set")
         set_prop(ws, True, "bForceNoPrecomputedLighting", rep=self.rep)
 
+    def states(self):
+        if not HAS_CPP:
+            bs_states.build(self)
+
     def build(self):
         self.open()
-        for part in (self.world, self.look, self.meshes, self.lights, self.decals, self.actors, self.volumes, self.cameras, self.dust):
+        for part in (self.world, self.look, self.meshes, self.lights, self.decals, self.actors, self.volumes, self.cameras, self.dust, self.states):
             with guard(self.rep, f"{self.name} {part.__name__}"):
                 part()
         les = subsystem("LevelEditorSubsystem")

@@ -26,7 +26,8 @@ def surf(tex, surface="Metal", master="M_Surface", tint=(1, 1, 1), **sc):
 
 class Prop:
     def __init__(self, name, build, paint=None, mats=None, res=None, collision="complex", nanite=True, physics=False, mass=0.0, note=None,
-                 source=None, edge_r=.003, short=.012, long=.10, ground=None, angle=38.0, pad=5, hide=(), variants=None, post=None):
+                 source=None, edge_r=.003, short=.012, long=.10, ground=None, angle=38.0, pad=5, hide=(), variants=None, post=None, over=None):
+        self.over = over or {}                                   # {asset: dict(physics=, mass=, collision=, note=, extra={manifest keys})}
         self.hide, self.variants, self.post = hide, variants or {}, post
         self.name, self.build, self.paint, self.mats, self.res = name, build, paint, mats or {}, res or {}
         self.collision, self.nanite, self.physics, self.mass, self.note, self.source = collision, nanite, physics, mass, note, source
@@ -122,7 +123,11 @@ class Prop:
             o.name = o.data.name = name
             if self.post:
                 self.post(name, o)
-            e = bs.export_mesh(o, "Hero", "meshes_hero", self.collision, self.nanite, self.physics, self.mass, note=self.note)
+            v = self.over.get(name, {})
+            v = v() if callable(v) else v
+            e = bs.export_mesh(o, "Hero", "meshes_hero", v.get("collision", self.collision), self.nanite, v.get("physics", self.physics), v.get("mass", self.mass), note=v.get("note", self.note))
+            if v.get("extra"):
+                bs._update_json(MESHMAN, lambda d: d[name].update(v["extra"]))
             if self.source:
                 bs._update_json(MESHMAN, lambda d: d[name].__setitem__("source", self.source))
             print("##", name, e["bounds_cm"], e["min_cm"], e["max_cm"], e["triangles"])

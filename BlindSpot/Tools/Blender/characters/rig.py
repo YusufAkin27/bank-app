@@ -9,6 +9,8 @@ from mathutils import Matrix, Quaternion, Vector
 from chlib import *
 
 
+EXTRA_PARENT = {}      # helper bones of the V05 Witness rig, filled by Tools/Blender/anim/wrig.py
+
 def parent_map(bones):
     p = {}
     ch = ["root", "pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "neck_01", "neck_02", "head"]
@@ -21,6 +23,7 @@ def parent_map(bones):
             p["%s_01%s" % (f, c)] = "hand" + c; p["%s_02%s" % (f, c)] = "%s_01%s" % (f, c); p["%s_03%s" % (f, c)] = "%s_02%s" % (f, c)
     for b in bones:
         if b.startswith("tunic_"): p[b] = "pelvis" if b.endswith("_01") else b[:-1] + "1"
+        elif b in EXTRA_PARENT: p[b] = EXTRA_PARENT[b]
         elif b not in p: raise KeyError(b)
     return {b: p[b] for b in p if b in bones}
 

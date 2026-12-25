@@ -354,7 +354,7 @@ class Hero:
         b = min(bevel, r * .4, h * .4)
         self.lathe([(0, 0), (r - b, 0), (r, b), (r2, h - b), (r2 - b, h), (0, h)], M, seg)
 
-    def sheet(self, fn, nu, nv, w, h, thick=0.0, M=None, mask=None, edge=True):
+    def sheet(self, fn, nu, nv, w, h, thick=0.0, M=None, mask=None, edge=True, back=1.0):
         """Grid surface fn(u,v)->Vector, u,v in 0..1; front = du x dv. thick > 0 closes it into a thin solid.
         mask(u,v) False removes cells (tears)."""
         P = [[fn(i / nu, j / nv) for i in range(nu + 1)] for j in range(nv + 1)]
@@ -379,7 +379,7 @@ class Hero:
                     nrm.append(c.normalized() if c.length > 1e-12 else Vector((0, 0, 1)))
             o = len(verts)
             verts += [p - n * thick for p, n in zip(verts[:o], nrm)]
-            ch = self.chart()
+            ch = self.chart(back)
             for f, u in list(zip(F, U)):
                 F.append(tuple(i + o for i in f[::-1]))
                 U.append([(-a, b) for a, b in u[::-1]])

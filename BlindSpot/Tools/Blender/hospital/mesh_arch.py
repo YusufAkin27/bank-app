@@ -1,6 +1,7 @@
 """Modular architecture. Local axes are the contract's: wall along +X, room side +Y (UE), pivot lower left corner.
 Usage: mesh_arch.py [name filter ...] [--force]"""
 from hos import *
+import numpy as np
 from flakes import add_flakes
 
 T = .20          # wall thickness, y -0.20 .. 0, both faces painted
@@ -8,9 +9,27 @@ BAY, WX0, WX1, SILL, HEAD = 3.60, .50, 3.10, .95, 2.86
 
 
 # ------------------------------------------------------------------ walls
+def uneven(b, L, seed, amp=.0045, holes=()):
+    """Hand-trowelled plaster is never flat: soft bumps of a few millimetres on the room face. Zero at the module edges, at the floor and
+    around openings, so neighbours and frames still meet."""
+    r = np.random.default_rng(seed)
+    P = [(r.uniform(1.2, 5.5), r.uniform(1.0, 4.5), r.uniform(0, 6.28), r.uniform(.4, 1)) for _ in range(7)]
+    k0 = sum(p[3] for p in P) * .45
+    for v in b.bm.verts:
+        x, y, z = v.co
+        if abs(y) > 1e-5 or not (.01 < x < L - .01) or not (.13 < z < HW - .01):
+            continue
+        e = min(x, L - x, z - .12, HW - z, *(max(a - x, x - c, z - h) for a, c, h in holes))
+        if e <= 0:
+            continue
+        f = sum(q * math.sin(kx * x + ph) * math.cos(kz * z + ph * 1.7) for kx, kz, ph, q in P) / k0
+        v.co.y -= amp * max(-1, min(1, f)) * min(1, e / .35)
+
+
 def wall_plain(L, uo, mat):
     def f(b):
-        slab(b, 0, L, 0, HW, -T, 0, mat, uo, "FB")
+        slab(b, 0, L, 0, HW, -T, 0, mat, uo, "FB", step=.2)
+        uneven(b, L, int(L * 100 + uo * 37))
         add_flakes(b, mat, uo, 0, L)
         skirting(b, 0, L)
         skirting(b, 0, L, y=-T - .016)
@@ -29,9 +48,10 @@ add("SM_Hos_Wall_040_A", wall_plain(.4, .15, WALLB), "Hospital")
 
 def wall_door(uo, mat, L=2.0, a=.40, w=1.20, h=2.19):
     def f(b):
-        slab(b, 0, a, 0, HW, -T, 0, mat, uo, "FBR")
-        slab(b, a + w, L, 0, HW, -T, 0, mat, uo, "FBL")
-        slab(b, a, a + w, h, HW, -T, 0, mat, uo, "FBU")
+        slab(b, 0, a, 0, HW, -T, 0, mat, uo, "FBR", step=.2)
+        slab(b, a + w, L, 0, HW, -T, 0, mat, uo, "FBL", step=.2)
+        slab(b, a, a + w, h, HW, -T, 0, mat, uo, "FBU", step=.2)
+        uneven(b, L, int(L * 100 + uo * 37), holes=((a - .02, a + w + .02, h + .02),))
         add_flakes(b, mat, uo, 0, a - .07)
         add_flakes(b, mat, uo, a + w + .07, L)
         for x0, x1 in ((0, a - .065), (a + w + .065, L)):

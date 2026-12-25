@@ -2,13 +2,15 @@
 
 Lumen, streaming and shader compilation need rendered frames, so this is a state machine on the editor tick. It must run in a normal
 editor (UnrealEditor.exe -ExecCmds="py ..."), not in a commandlet; it closes the editor when it is done.
+In the preview the first camera is repeated in the states of bs_states: <Map>_<Camera>_FlashlightOn.png, _PowerCut, _Lightning.
 BS_SETTLE = seconds per camera (default 12), BS_FIRST = seconds after opening a map (default 60);
 after that it waits until no shader compiler is running."""
 import os
 import subprocess
 import time
 
-from bs_common import SCREENS, exists, log, map_path, set_prop, subsystem, unreal
+import bs_states
+from bs_common import HAS_CPP, SCREENS, exists, log, map_path, set_prop, subsystem, unreal
 
 W, H = 1920, 1080
 MAX_COMPILE = 45 * 60
@@ -29,7 +31,12 @@ def compiling():
 class Shooter:
     def __init__(self, src, rep, quit_when_done=True):
         self.rep, self.quit = rep, quit_when_done
-        self.jobs = [(m, c) for m, L in src.layouts.items() if exists(map_path(m)) for c in L.get("cameras", [])]
+        self.jobs = [(m, c, "") for m, L in src.layouts.items() if exists(map_path(m)) for c in L.get("cameras", [])]
+        if not HAS_CPP:
+            for m, L in src.layouts.items():
+                self.jobs += [(m, c, s) for c in L.get("cameras", [])[:1] for s in ("FlashlightOn", "PowerCut", "PowerCutFlashlight", "Lightning") if exists(map_path(m))]
+            self.jobs.sort(key=lambda j: list(src.layouts).index(j[0]))
+        self.switch = None
         self.map, self.task, self.until, self.i, self.deadline = None, None, 0, 0, 0
         self.next_check, self.compile_end, self.was_busy = 0, time.time() + MAX_COMPILE, False
         self.settle, self.first = float(os.environ.get("BS_SETTLE", 12)), float(os.environ.get("BS_FIRST", 60))
@@ -40,7 +47,7 @@ class Shooter:
         self.handle = unreal.register_slate_post_tick_callback(self.tick)
         log(f"{len(self.jobs)} screenshots queued")
 
-    def aim(self, cam):
+    def aim(self, cam, state):
         world = subsystem("UnrealEditorSubsystem").get_editor_world()
         a = next((x for x in subsystem("EditorActorSubsystem").get_all_level_actors() if x.get_actor_label() == cam["id"]), None)
         if a is None:
@@ -52,14 +59,19 @@ class Shooter:
             les.editor_set_viewport_realtime(True)
         for c in ("r.ScreenPercentage 100", "sg.ShadowQuality 3", "sg.GlobalIlluminationQuality 3", "sg.ReflectionQuality 3", "sg.TextureQuality 3", "r.MotionBlurQuality 0"):
             unreal.SystemLibrary.execute_console_command(world, c)
+        if state or self.switch:
+            if self.switch is None or self.switch.world != world:
+                self.switch = bs_states.Switch(world)
+            self.switch.aim(cam["loc"], cam["rot"])
+            self.switch.set(**bs_states.NAMES.get(state, {}))
         return a
 
     def tick(self, _dt):
         try:
             self.step()
         except Exception as e:
-            m, c = self.jobs[self.i] if self.i < len(self.jobs) else ("", {"id": "end"})
-            self.rep.error(f"{m}.{c['id']}: {type(e).__name__}: {e}")
+            m, c, s = self.jobs[self.i] if self.i < len(self.jobs) else ("", {"id": "end"}, "")
+            self.rep.error(f"{m}.{c['id']} {s}: {type(e).__name__}: {e}")
             self.next()
 
     def next(self):
@@ -70,15 +82,15 @@ class Shooter:
         if self.i >= len(self.jobs):
             self.finish()
             return
-        m, cam = self.jobs[self.i]
+        m, cam, state = self.jobs[self.i]
         if m != self.map:
             subsystem("LevelEditorSubsystem").load_level(map_path(m))
-            self.map, self.until = m, 0
-            self.actor = self.aim(cam)
+            self.map, self.until, self.switch = m, 0, None
+            self.actor = self.aim(cam, state)
             self.until = now + self.first
             return
         if self.until == 0:
-            self.actor = self.aim(cam)
+            self.actor = self.aim(cam, state)
             self.until = now + self.settle
             return
         if now < self.until:
@@ -93,7 +105,7 @@ class Shooter:
             if self.was_busy:  # let Lumen and temporal accumulation catch up with the final materials
                 self.was_busy, self.until = False, now + self.settle
                 return
-        out = SCREENS / f"{m}_{cam['id']}.png"
+        out = SCREENS / f"{m}_{cam['id']}{'_' + state if state else ''}.png"
         if self.task is None:
             out.unlink(missing_ok=True)
             self.task = unreal.AutomationLibrary.take_high_res_screenshot(W, H, str(out), camera=self.actor)
@@ -108,6 +120,8 @@ class Shooter:
             raise RuntimeError("no screenshot after 60 s")
 
     def finish(self):
+        if self.switch:
+            self.switch.set()
         unreal.unregister_slate_post_tick_callback(self.handle)
         self.rep.end()
         self.rep.data["finished"] = True

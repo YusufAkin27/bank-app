@@ -36,8 +36,8 @@ class Layout:
         self.d["lights"].append(e)
         return e
 
-    def decal(self, mat, x, y, z, rot, w, h, depth=12, id=None, variant="", tags=()):
-        self.d["decals"].append({"id": id or self._id(mat), "material": mat, "loc": [round(v, 2) for v in (x, y, z)], "rot": list(rot), "size": [depth, w, h], "variant": variant, "tags": list(tags)})
+    def decal(self, mat, x, y, z, rot, w, h, depth=12, id=None, variant="", tags=(), **kw):
+        self.d["decals"].append({"id": id or self._id(mat), "material": mat, "loc": [round(v, 2) for v in (x, y, z)], "rot": list(rot), "size": [depth, w, h], "variant": variant, "tags": list(tags), **kw})
 
     def volume(self, type, lo, hi, id=None, **props):
         c, e = [(a + b) / 2 for a, b in zip(lo, hi)], [(b - a) / 2 for a, b in zip(lo, hi)]
