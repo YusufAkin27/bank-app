@@ -20,7 +20,7 @@ if (-not $SkipCompile) {
     $ErrorActionPreference = 'Continue'
     & $build -projectfiles "-project=$project" -game -progress *> (Join-Path $BsSaved 'projectfiles.log')
     if ($LASTEXITCODE) { Write-Problem 'Proje dosyaları oluşturulamadı; derlemeyi etkilemez.' } else { Write-Ok 'BlindSpot.sln hazır' }
-    Write-Step 'C++ derleniyor (ilk seferde 5-20 dakika)'
+    Write-Step 'C++ derleniyor (ilk seferde uzun sürer)'
     & $build BlindSpotEditor Win64 Development "-Project=$project" -WaitMutex 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log | ForEach-Object {
         if ($_ -match '^\[\d+/\d+\]') { Write-Host "`r    $($_.Substring(0, [math]::Min(100, $_.Length)).PadRight(100))" -NoNewline }
     }
@@ -35,7 +35,7 @@ if (-not $SkipCompile) {
     Write-Ok 'C++ derlendi'
 }
 
-Write-Step 'Unreal içinde varlıklar ve haritalar oluşturuluyor (ilk seferde 20-60 dakika, pencereye dokunmayın)'
+Write-Step 'Unreal içinde varlıklar ve haritalar oluşturuluyor (ilk seferde uzun sürer, pencereye dokunmayın)'
 $env:BS_FORCE = if ($Force) { '1' } else { '0' }
 $report = Invoke-EditorBuild -Engine $engine -Project $project -Steps "$Steps,screenshots" -Maps $Maps -Report 'setup_report.json'
 Show-SetupReport $report

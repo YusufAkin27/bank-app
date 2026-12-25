@@ -61,6 +61,11 @@ class Builder:
         self.rep.count(folder.split("/")[0])
         return a
 
+    @staticmethod
+    def is_target(e):
+        """Horror events move or hide everything whose id or tag starts with HT_."""
+        return any(str(t).startswith("HT_") for t in (e["id"], *e.get("tags", [])))
+
     def asset(self, name, who):
         p = self.src.asset_path(name)
         a = load(p) if p else None
@@ -127,8 +132,9 @@ class Builder:
 
     def meshes(self):
         groups, single = defaultdict(list), []
+        self.needed = set(self.src.required.get(self.name, {}).get("ids", {}))
         for e in self.L.get("meshes", []):
-            fixed = not (e.get("movable") or e.get("physics") or e.get("cast_shadow") is False or e.get("variant") or e.get("tags")) and not e["id"].startswith(KEEP_SINGLE)
+            fixed = e["id"] not in self.needed and not (e.get("movable") or e.get("physics") or e.get("cast_shadow") is False or e.get("variant") or e.get("tags")) and not e["id"].startswith(KEEP_SINGLE)
             if fixed:
                 groups[e["asset"], math.floor(e["loc"][0] / ISM_CELL), math.floor(e["loc"][1] / ISM_CELL)].append(e)
             else:
@@ -147,7 +153,7 @@ class Builder:
                 self.mesh_component(c, e["asset"])
                 if e.get("cast_shadow") is False:
                     c.set_cast_shadow(False)
-                if e.get("movable") or e.get("physics"):
+                if e.get("movable") or e.get("physics") or e.get("variant") or self.is_target(e):
                     c.set_mobility(enum("ComponentMobility", "MOVABLE"))
                 if e.get("physics"):
                     c.set_collision_profile_name("PhysicsActor")
@@ -179,7 +185,8 @@ class Builder:
 
     def instances(self, label, mesh, items):
         """VERIFY-UE58: component creation on a placed actor from Python."""
-        a = self.spawn(unreal.Actor, {"id": label, "loc": [0, 0, 0]}, "Instanced")
+        # The group carries the ids of its members, so a lookup by id never comes back empty.
+        a = self.spawn(unreal.Actor, {"id": label, "loc": [0, 0, 0], "tags": [e["id"] for e in items if "id" in e]}, "Instanced")
         try:
             sds = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
             lib = unreal.SubobjectDataBlueprintFunctionLibrary
@@ -262,7 +269,7 @@ class Builder:
                 c.set_decal_material(mi)
                 set_prop(c, vec(e.get("size"), (10, 100, 100)), "DecalSize", rep=self.rep)
                 set_prop(c, int(e.get("sort", i % 50)), "SortOrder", rep=self.rep)
-                if "HT_Writing" in e["id"] or e.get("movable"):
+                if e.get("movable") or e.get("variant") or self.is_target(e):
                     c.set_mobility(enum("ComponentMobility", "MOVABLE"))
 
     def actors(self):

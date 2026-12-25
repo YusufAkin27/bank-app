@@ -77,7 +77,7 @@ class Hero:
         self.v, self.f, self.fuv, self.fc, self.fk, self.fs, self.fp = [], [], [], [], [], [], []
         self.charts = []            # [slot, scale, dupkey or None]
         self.slots, self.part, self._dup, self._dn = [], 0, None, 0
-        self.fixed = set()          # slots whose UVs come from a scanned model and stay as they are
+        self.src = {}               # face -> corner UVs in the scanned model's own layout
         self.kind, self.slot, self.scale, self.M = 0, None, 1.0, I4
 
     # ---- state
@@ -407,26 +407,51 @@ class Hero:
                         U[k] = [(x[0] + r * thick * 1.6, x[1] - r * rows) for x in U[k]]
         self.add(verts, F, U, C, M)
 
-    def take(self, me, faces, kinds, M=None):
-        """Faces of an existing mesh with their own 0..1 UV layout; the current slot becomes a fixed atlas."""
-        ch = self.chart()
-        self.fixed.add(self.slots.index(self.slot))
-        uv = me.uv_layers[0].data
-        ids, verts, remap = {}, [], {}
-        F, U = [], []
-        for f in faces:
-            p = me.polygons[f]
-            q = []
+    def take(self, me, faces, kinds, M=None, metres=1.0):
+        """Faces of a scanned mesh. Its UV islands become charts (uv * metres = size) and are repacked with ours; the original
+        UV is kept per corner in `src`, so the painter can still read the scan's own normal / colour maps."""
+        uv = np.empty(len(me.loops) * 2, "f4")
+        me.uv_layers[0].data.foreach_get("uv", uv)
+        uv = uv.reshape(-1, 2)
+        P = [me.polygons[f] for f in faces]
+        q = np.round(uv * 16384).astype(int)
+        edge, par = {}, list(range(len(P)))
+
+        def find(i):
+            while par[i] != i:
+                par[i] = par[par[i]]
+                i = par[i]
+            return i
+        for i, p in enumerate(P):
+            L, W = list(p.loop_indices), list(p.vertices)
+            for j in range(len(L)):
+                a, b = (W[j], *q[L[j]]), (W[j - 1], *q[L[j - 1]])
+                k = (a, b) if a < b else (b, a)
+                if k in edge:
+                    par[find(i)] = find(edge[k])
+                else:
+                    edge[k] = i
+        ch, verts, remap, F, U, C, S = {}, [], {}, [], [], [], []
+        for i, p in enumerate(P):
+            r = find(i)
+            if r not in ch:
+                ch[r] = self.chart()
+            f = []
             for v in p.vertices:
                 if v not in remap:
                     remap[v] = len(verts)
                     verts.append(me.vertices[v].co.copy())
-                q.append(remap[v])
-            F.append(tuple(q))
-            U.append([tuple(uv[l].uv) for l in p.loop_indices])
-        n0 = len(self.fk)
-        self.add(verts, F, U, [ch] * len(F), M)
+                f.append(remap[v])
+            s = [tuple(uv[l]) for l in p.loop_indices]
+            F.append(tuple(f))
+            S.append(s)
+            U.append([(a * metres, b * metres) for a, b in s])
+            C.append(ch[r])
+        n0 = len(self.f)
+        self.add(verts, F, U, C, M)
         self.fk[n0:] = list(kinds)
+        for i, s in enumerate(S):
+            self.src[n0 + i] = s
 
     # ---- hardware
     def screw(self, p, d, r=.004, h=None, style="slot", seg=14, ang=None):
@@ -482,8 +507,6 @@ class Hero:
         out, place = {}, {}
         self.px = {i: resd[s] for i, s in enumerate(self.slots)}
         for s, slot in enumerate(self.slots):
-            if s in self.fixed:
-                continue
             res = resd[slot]
             ids = [i for k, i in reps.items() if k[0] == s]
             size = {}
@@ -508,11 +531,8 @@ class Hero:
                 place[i] = (p[0], p[1], size[i][2], a)
             out[slot] = a
             print(f"  pack {slot}: {len(ids)} charts, {a:.0f} px/m, fill {area * a * a / res / res:.2f}")
-        self.duv = []
+        self.duv, self.rot = [], []
         for u, k in zip(self.fuv, self.fc):
-            if self.charts[k][0] in self.fixed:
-                self.duv.append(u)
-                continue
             res = self.px[self.charts[k][0]]
             x, y, rot, d = place[rep_of[k]]
             sc = self.charts[k][1] * d
@@ -523,6 +543,7 @@ class Hero:
                     a, b = (hi[k][1] - lo[k][1]) * sc - b, a
                 q.append(((x + a) / res, (y + b) / res))
             self.duv.append(q)
+            self.rot.append(int(rot))
         return out
 
     @staticmethod
@@ -578,6 +599,10 @@ class Hero:
         me.polygons.foreach_set("material_index", np.array(self.fs, "i4"))
         for n, d in (("kind", self.fk), ("part", self.fp)):
             me.attributes.new(n, 'INT', 'FACE').data.foreach_set("value", np.array(d, "i4"))
+        me.attributes.new("rot", 'INT', 'FACE').data.foreach_set("value", np.array(self.rot, "i4"))
+        if self.src:
+            z = [c for i, f in enumerate(self.f) for c in (self.src.get(i) or [(-1, -1)] * len(f))]
+            me.attributes.new("src", 'FLOAT2', 'CORNER').data.foreach_set("vector", np.array(z, "f4").ravel())
         me.update()
         if me.validate(verbose=False):
             print("  WARNING: mesh had invalid geometry, repaired")

@@ -83,7 +83,9 @@ TArray<UObject*> BSUI::LoadFonts()
 		if (const UFontFace* Face = Cast<UFontFace>(Asset))
 		{
 			const TSharedRef<FStandaloneCompositeFont> Composite = MakeShared<FStandaloneCompositeFont>();
-			Composite->DefaultTypeface.Fonts.Add(FTypefaceEntry(TEXT("Regular"), FFontData(Face)));
+			FTypefaceEntry& Entry = Composite->DefaultTypeface.Fonts.AddDefaulted_GetRef();
+			Entry.Name = TEXT("Regular");
+			Entry.Font = FFontData(Face);
 			Slot.Composite = Composite;
 		}
 		if (Asset) { Out.Add(Asset); }

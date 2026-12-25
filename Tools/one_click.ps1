@@ -3,7 +3,7 @@ if (-not (Get-Command Write-Step -ErrorAction SilentlyContinue)) { . (Join-Path 
 [IO.File]::WriteAllText((Join-Path $BsSaved 'run.log'), '')
 Write-Host ''
 Write-Host '  KÖR NOKTA / BLIND SPOT - kurulum' -ForegroundColor White
-Write-Host '  Toplam süre ilk seferde 1-2 saat olabilir. Pencereyi kapatmayın; yarıda kalırsa bu dosyayı yeniden çalıştırmanız yeterlidir.'
+Write-Host '  İlk kurulum uzun sürer; bilgisayarı uyku moduna almayın. Pencereyi kapatmayın; yarıda kalırsa bu dosyayı yeniden çalıştırmanız yeterlidir.'
 # Betik ayrı bir işlemde çalışır; böylece içindeki "exit" bu pencereyi bitirmez ve rapor her durumda yazılır.
 $env:BS_SCRIPT = 'setup.ps1'
 $load = '$u=[Text.Encoding]::UTF8; $d=Join-Path $env:BS_ROOT ''Tools''; . ([ScriptBlock]::Create([IO.File]::ReadAllText((Join-Path $d ''bs_lib.ps1''),$u))); & ([ScriptBlock]::Create([IO.File]::ReadAllText((Join-Path $d $env:BS_SCRIPT),$u)))'

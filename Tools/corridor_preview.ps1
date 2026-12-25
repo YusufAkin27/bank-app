@@ -4,7 +4,7 @@ if (-not (Get-Command Write-Step -ErrorAction SilentlyContinue)) { . (Join-Path 
 
 Write-Host ''
 Write-Host '  KÖR NOKTA - koridor ön izlemesi' -ForegroundColor White
-Write-Host '  İlk çalıştırma 15-45 dakika sürebilir (gölgelendiriciler derlenir). Açılan Unreal penceresine dokunmayın.'
+Write-Host '  İlk çalıştırma uzun sürer (gölgelendiriciler derlenir), sonrakiler kısadır. Açılan Unreal penceresine dokunmayın.'
 $code = 1
 try {
     Write-Step '1/5  Unreal Engine aranıyor'

@@ -1,0 +1,8 @@
+// Hand-written mock, not engine code. See Tools/UEStubs/README.md.
+#pragma once
+#include "Components/MeshComponent.h"
+#include "Animation/AnimTypes.h"
+class USkeletalMesh; class USkinnedAsset;
+enum class EVisibilityBasedAnimTickOption : uint8 { AlwaysTickPoseAndRefreshBones, AlwaysTickPose, OnlyTickMontagesWhenNotRendered, OnlyTickPoseWhenRendered };
+enum EPhysBodyOp : int { PBO_None, PBO_Term, PBO_MAX };
+class USkinnedMeshComponent : public UMeshComponent { UE_STUB_CLASS(USkinnedMeshComponent, UMeshComponent) EVisibilityBasedAnimTickOption VisibilityBasedAnimTickOption; uint8 bEnableUpdateRateOptimizations : 1; uint8 bComponentUseFixedSkelBounds : 1; uint8 bUseAttachParentBound : 1; uint8 bPerBoneMotionBlur : 1; void SetLeaderPoseComponent(USkinnedMeshComponent*, bool bForceUpdate = false, bool bInFollowerShouldTickPose = false); int32 GetBoneIndex(FName) const; FName GetBoneName(int32) const; int32 GetNumBones() const; FTransform GetBoneTransform(int32) const; FTransform GetBoneTransform(FName, ERelativeTransformSpace = RTS_World) const; FVector GetBoneLocation(FName, EBoneSpaces::Type = EBoneSpaces::WorldSpace) const; FName GetParentBone(FName) const; virtual void HideBoneByName(FName BoneName, EPhysBodyOp PhysBodyOption); virtual void UnHideBoneByName(FName); void ShowMaterialSection(int32 MaterialID, int32 SectionIndex, bool bShow, int32 LODIndex); void ShowAllMaterialSections(int32); void SetForcedLOD(int32); int32 GetNumLODs() const; void SetSkinnedAssetAndUpdate(USkinnedAsset*, bool = true); USkinnedAsset* GetSkinnedAsset() const; void SetCapsuleIndirectShadow(bool); };

@@ -146,11 +146,16 @@ def raster(obj, res):
     mi = get(me.polygons, "material_index", len(me.polygons), "i4")
     kd = get(me.attributes["kind"].data, "value", len(me.polygons), "i4")
     pt = get(me.attributes["part"].data, "value", len(me.polygons), "i4")
+    rt = get(me.attributes["rot"].data, "value", len(me.polygons), "i4")
+    src = get(me.attributes["src"].data, "vector", len(me.loops) * 2, "f4").reshape(-1, 2) if "src" in me.attributes else None
     out = {}
     for s, mat in enumerate(me.materials):
         r = res[mat.name]
         o = {k: np.zeros((r, r) + sh, t) for k, sh, t in (("P", (3,), "f4"), ("N", (3,), "f4"), ("kind", (), "i4"), ("part", (), "i4"), ("lu", (), "f4"), ("lv", (), "f4"))}
         o["mask"] = np.zeros((r, r), bool)
+        o["rot"] = np.zeros((r, r), bool)
+        if src is not None:
+            o["src"] = np.full((r, r, 2), -1, "f4")
         for t in np.nonzero(mi[tp] == s)[0]:
             q = uv[tl[t]] * r
             q[:, 1] = r - q[:, 1]
@@ -180,6 +185,10 @@ def raster(obj, res):
             o["lv"][iy, ix] = max(1e-6, np.linalg.norm(e2 * u1 - e1 * u2) / abs(d))
             o["kind"][iy, ix], o["part"][iy, ix] = kd[tp[t]], pt[tp[t]]
             o["mask"][iy, ix] = True
+            o["rot"][iy, ix] = rt[tp[t]]
+            if src is not None:
+                q = src[tl[t]]
+                o["src"][iy, ix] = q[0] + (q[1] - q[0]) * w1 + (q[2] - q[0]) * w2
         out[mat.name] = o
     return out
 
@@ -201,6 +210,7 @@ class Canvas:
         self.N /= np.linalg.norm(self.N, axis=1, keepdims=True) + 1e-9
         self.lu, self.lv = g("lu"), g("lv")
         self.x, self.y, self.z = self.P.T
+        self.rot, self.src = g("rot"), g("src") if "src" in ras else None
         n = len(self.iy)
         cov = bk[..., 3] > .5                       # the bake may miss border texels: take the nearest baked one
         idx = ndi.distance_transform_edt(~cov, return_distances=False, return_indices=True)
@@ -319,17 +329,22 @@ class Canvas:
         return o
 
     def own(self, id, tag):
-        """A map that belongs to the mesh's own UV layout (scanned models)."""
-        p = scan_file(id, tag)
-        a = np.asarray(Image.open(p).convert("RGB").resize(self.shape[::-1], Image.LANCZOS), "f4") / 255
-        a = a[self.iy, self.ix]
-        return lin(a) if tag == "diff" else a
+        """Colour / arm map of a scanned model read through its original UVs (0 where the part is ours)."""
+        a = scan_img(id, tag)
+        c = np.stack([(1 - self.src[:, 1]) * a.shape[0] - .5, self.src[:, 0] * a.shape[1] - .5])
+        o = np.stack([ndi.map_coordinates(a[..., k], c, order=1, mode="nearest") for k in range(3)], 1)
+        o[self.src[:, 0] < 0] = 0
+        return o
 
-    def base_normal(self, n, amt=1.0, gl=False):
-        n = n * 2 - 1
-        z = np.maximum(n[:, 2], .15)
-        self.nx += n[:, 0] / z * amt
-        self.ny += n[:, 1] / z * amt * (-1 if gl else 1)
+    def own_normal(self, id, amt=1.0):
+        """Adds the scan's OpenGL normal map as slope, rotated with the repacked charts and converted to DirectX."""
+        n = self.own(id, "nor_gl") * 2 - 1
+        ok = self.src[:, 0] >= 0
+        z = np.maximum(n[:, 2], .2)
+        x, y = n[:, 0] / z, n[:, 1] / z
+        x, y = np.where(self.rot, -y, x), np.where(self.rot, x, y)
+        self.nx += np.where(ok, x, 0) * amt
+        self.ny += np.where(ok, -y, 0) * amt
 
     # ---- layers
     def lay(self, mask, col=None, rough=None, metal=None, dh=0.0):

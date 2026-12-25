@@ -74,7 +74,7 @@ class Prop:
     def export(self):
         o = self.load()
         write_mats(self.mats)
-        for a in ("kind", "part"):
+        for a in ("kind", "part", "rot", "src"):
             if a in o.data.attributes:
                 o.data.attributes.remove(o.data.attributes[a])
         e = bs.export_mesh(o, "Hero", "meshes_hero", self.collision, self.nanite, self.physics, self.mass, note=self.note)

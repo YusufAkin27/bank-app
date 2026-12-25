@@ -30,7 +30,7 @@ def export_small(o, coll="none", **kw):
 
 
 def sky(R=1500.):
-    bs.reset(); g = Geo(); n, m = 97, 25; yaw = np.radians(np.linspace(-180, 0, n)); el = np.radians(np.linspace(-8, 52, m)); Y, E = np.meshgrid(yaw, el, indexing="ij")
+    bs.reset(); g = Geo(); n, m = 97, 37; yaw = np.radians(np.linspace(-180, 0, n)); el = np.radians(np.linspace(-8, 82, m)); Y, E = np.meshgrid(yaw, el, indexing="ij")
     P = np.stack([R * np.cos(Y) * np.cos(E), -R * np.sin(Y) * np.cos(E), R * np.sin(E)], -1); U = np.stack(np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing="ij"), -1); g.grid(P, U, "MI_Ext_NightSky"); export_small(g.finish("SM_Ext_NightSky"))
 
 
@@ -62,7 +62,7 @@ def ridges():
 
         def surf(a, t):
             top = c["crest"](a); s = np.clip(t, 0, 1); d = c["d0"] + (c["d1"] - c["d0"]) * t; x, y = d * np.cos(a), d * np.sin(a); rise = s ** .85 * (3 - 2 * s) * .5 + .5 * s ** 1.6; z = c["foot"] + (top - c["foot"]) * rise - np.clip(t - 1, 0, 1) ** 1.3 * 160; z = z + nz(np.stack([x, y], -1), 7 + c["col"], c["d0"] * .22) * (top - c["foot"]) * .055 * np.minimum(1, t * 3); return np.stack([x, y, z], -1)
-        zmax = c["crest"](A).max() + c["h"][1]; vv = lambda z: np.clip((z - c["foot"]) / (zmax - c["foot"]), .002, .998); uc = lambda u: (c["col"] + .04 + .92 * u) / 3
+        zmax = c["crest"](A).max() + c["h"][1]; vv = lambda z: np.clip((z - c["foot"]) / (zmax - c["foot"]), .002, .998); uc = lambda u: (c["col"] + .04 + .92 * u) / 4
         a, t = np.meshgrid(A, T, indexing="ij"); P = surf(a, t); g.grid(P, np.stack([uc((np.sin(a * 23) * .5 + .5) * .9 + .05), vv(P[..., 2] - 2.5)], -1), "MI_Ext_RidgeMist", flip=True)
         # trees: 30 % on the crest line, the rest on the slope that faces the hospital
         n = c["n"]; a = r.uniform(A[0], A[-1], n); cr = r.random(n) < .30; t = np.where(cr, r.uniform(.93, 1.03, n), r.random(n) ** .8); B = surf(a, t); clump = nz(B[:, :2], 90 + c["col"], c["d0"] * .10, 3); keep = clump > -.85; pr = [profile(r, 1., c["teeth"]) for _ in range(24)]; V, Q, U, k0 = [], [], [], 0

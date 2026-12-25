@@ -9,7 +9,7 @@ if (-not (Test-Path -LiteralPath $map)) { Write-Failure 'Haritalar henüz oluşt
 Set-EngineAssociation $project $engine
 $out = Join-Path $BsRoot "Builds/$Config"
 $log = Join-Path $BsSaved 'package.log'
-Write-Step "$Config paketi hazırlanıyor (ilk seferde 30-90 dakika)"
+Write-Step "$Config paketi hazırlanıyor (ilk seferde uzun sürer)"
 $uat = Join-Path $engine.Dir 'Engine/Build/BatchFiles/RunUAT.bat'
 $a = @('BuildCookRun', "-project=$project", '-noP4', '-platform=Win64', "-clientconfig=$Config", '-build', '-cook', '-stage', '-pak', '-iostore', '-compressed', '-prereqs',
     '-archive', "-archivedirectory=$out", '-utf8output', '-unattended')

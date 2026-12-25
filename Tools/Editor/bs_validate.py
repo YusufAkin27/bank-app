@@ -101,9 +101,13 @@ def run(src, rep):
             world = subsystem("UnrealEditorSubsystem").get_editor_world()
             actors = [a for a in subsystem("EditorActorSubsystem").get_all_level_actors() if a and a.actor_has_tag(GEN)]
             labels = {str(t) for a in actors for t in a.tags}
-            want = {e["id"] for s in ("lights", "decals", "cameras") + (("actors", "volumes") if HAS_CPP else ()) for e in L.get(s, [])}
+            want = {e["id"] for s in ("meshes", "lights", "decals", "cameras") + (("actors", "volumes") if HAS_CPP else ()) for e in L.get(s, [])}
             if want - labels:
                 rep.error(f"{name}: {len(want - labels)} entries were not placed: {', '.join(sorted(want - labels)[:15])}")
+            if HAS_CPP:
+                lost = src.missing(name, labels)
+                if lost:
+                    rep.warn(f"{name}: {len(lost)} entries of REQUIREMENTS.md are missing: {', '.join(lost)}")
             for a in actors:
                 if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.get_editor_property("static_mesh") is None:
                     rep.error(f"{name}.{a.get_actor_label()}: mesh is empty")

@@ -32,14 +32,13 @@
 
 namespace
 {
-	const FName MenuMap(TEXT("L_MainMenu"));
 	const FName GraceReason(TEXT("LoadGrace"));
 	const TCHAR* const ProfileSlot = TEXT("BlindSpot_Profile");
 	constexpr int32 ThumbWidth = 320;
 	constexpr int32 ThumbHeight = 180;
 
-	const FName Circuits[] = { TEXT("Lobby"), TEXT("Ward"), TEXT("Security"), TEXT("Exterior") };
-	const FName Variants[] = { TEXT("Ward_Before"), TEXT("Ward_After") };
+	const FName SavedCircuits[] = { TEXT("Lobby"), TEXT("Ward"), TEXT("Security"), TEXT("Exterior") };
+	const FName SavedVariants[] = { TEXT("Ward_Before"), TEXT("Ward_After") };
 
 	const FBSChapterDef Chapters[] = {
 		{ 1, TEXT("Chapter_1"), TEXT("L_Forest"), TEXT("CP_Road"), true },
@@ -205,11 +204,11 @@ void UBSSaveSubsystem::CaptureWorld(UBSSaveGame* Data, UWorld* World) const
 	}
 	if (const UBSPowerSubsystem* Power = World->GetSubsystem<UBSPowerSubsystem>())
 	{
-		for (const FName& Circuit : Circuits) { State.Circuits.Add(Circuit, Power->IsCircuitPowered(Circuit)); }
+		for (const FName& Circuit : SavedCircuits) { State.Circuits.Add(Circuit, Power->IsCircuitPowered(Circuit)); }
 	}
 	if (const UBSVariantSubsystem* VariantSystem = World->GetSubsystem<UBSVariantSubsystem>())
 	{
-		for (const FName& Variant : Variants) { State.Variants.Add(Variant, VariantSystem->IsVariantActive(Variant)); }
+		for (const FName& Variant : SavedVariants) { State.Variants.Add(Variant, VariantSystem->IsVariantActive(Variant)); }
 	}
 	if (UBSHorrorDirector* Director = World->GetSubsystem<UBSHorrorDirector>()) { Director->CaptureHistory(Data->HorrorHistory); }
 }
@@ -498,7 +497,7 @@ void UBSSaveSubsystem::RequestThumbnail(int32 Slot)
 	ThumbnailSlot = Slot;
 	if (!ScreenshotHandle.IsValid())
 	{
-		ScreenshotHandle = UGameViewportClient::OnScreenshotCaptured().AddUObject(this, &UBSSaveSubsystem::HandleScreenshot);
+		ScreenshotHandle = UGameViewportClient::OnScreenshotCaptured().AddUObject(this, &UBSSaveSubsystem::HandleScreenshot); // VERIFY-UE58
 	}
 	FScreenshotRequest::RequestScreenshot(false); // Without UI: the pause menu does not show up in the picture.
 }

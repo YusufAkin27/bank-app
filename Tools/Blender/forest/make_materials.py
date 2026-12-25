@@ -27,6 +27,22 @@ m("MI_For_WoodCut", "T_For_WoodCut", 1, "Wood")
 m("MI_For_Rock", "T_For_Rock", .5, "Concrete", tint=[.72, .72, .74], NormalStrength=1.2, RoughnessScale=.8)
 for n in ("Spruce", "Beech", "Plants"):
     m(f"MI_For_{n}", f"T_For_{n}", 1, "Default", "M_Foliage", OpacityMaskClip=.4)
+# corridor windows and the view outside (Tools/Blender/forest/window_*.py)
+G = dict(UseBC=1.0, UseORM=1.0)
+m("MI_Hos_WindowGlass", "T_Ext_RainGlass", 1, "Glass", "M_Glass", maps=("BC", "N", "ORM", "E"), Opacity=.02, GlassTint=.95, EmissiveStrength=1.0, RainAmount=.45, RainFromWeather=1.0, DropTiling=1.0, StreakSpeed=.22, DropRefraction=.05, **G)
+M["MI_Hos_WindowGlass"]["textures"]["Streaks"] = "T_Ext_RainGlass_M"
+m("MI_Hos_GlassHaze", "T_Ext_GlassHaze", 1, "Glass", "M_Glass", maps=("BC", "N", "ORM", "E"), Opacity=.0, GlassTint=1.0, EmissiveStrength=.5, RainAmount=0.0, **G)
+
+
+def glow(name, tex, strength):
+    """Emission only: Tint darkens the base colour, EmissiveColor cancels it in the Unreal master (the Blender preview ignores both for emission)."""
+    m(name, tex, 1, "Default", "M_Emissive", tint=[.01, .01, .01], maps=("E",), EmissiveStrength=strength, Roughness=1.0); M[name]["vectors"]["EmissiveColor"] = [100, 100, 100]
+
+
+glow("MI_Ext_NightSky", "T_Ext_NightSky", 1.0)
+glow("MI_Ext_RidgeMist", "T_Ext_RidgeMist", 1.0)
+m("MI_Ext_LeafWet", "T_Ext_LeafWet", 1, "Default", "M_Foliage", tint=[.55, .62, .55], Transmission=.5, RainWet=1.0, WindSway=.05, WindFlutter=.6)
+m("MI_Ext_RainStreak", None, 1, "Default", "M_Glass", tint=[.7, .85, 1.0], Opacity=.25, GlassTint=1.0, Roughness=.1, EmissiveStrength=.0)
 # buildings
 m("MI_Ext_PlasterCream", "T_Ext_PlasterCream", 1 / 3, "Concrete")
 m("MI_Ext_PlasterGreen", "T_Ext_PlasterGreen", 1 / 3, "Concrete")

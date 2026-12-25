@@ -55,7 +55,7 @@ public:
 				const float Angle = UE_TWO_PI * Part * static_cast<float>(I) / static_cast<float>(Count) - UE_HALF_PI;
 				Points.Add(Centre + FVector2f(FMath::Cos(Angle), FMath::Sin(Angle)) * Radius);
 			}
-			FSlateDrawElement::MakeLines(Out, AtLayer, Geometry.ToPaintGeometry(), Points, ESlateDrawEffect::None, Color * Style.GetColorAndOpacityTint(), true, 1.5f);
+			FSlateDrawElement::MakeLines(Out, AtLayer, Geometry.ToPaintGeometry(), Points, ESlateDrawEffect::None, Color * Style.GetColorAndOpacityTint(), true, 1.5f); // VERIFY-UE58: FVector2f overload
 		};
 		Arc(1.f, BSUI::Faint, Layer + 1);
 		Arc(FMath::Clamp(Progress, 0.f, 1.f), BSUI::Cream, Layer + 2);

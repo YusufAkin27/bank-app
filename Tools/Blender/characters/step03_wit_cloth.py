@@ -24,10 +24,12 @@ for sd, c in ((1, "l"), (-1, "r")):
     P = R.reshape(-1, 3); P += .002 * fbm(P, 9, 2, 3)[:, None] * norm(P - np.repeat(ctr, NC, 0))
     F = grid_faces(NR, NC)[:, ::-1] if True else 0
     pin = np.zeros((NR, NC)); pin[:4] = 1; pin[4:14] = np.linspace(.6, 0, 10)[:, None]
-    gz = np.repeat(z[:, None], NC, 1); grow = .05 + .14 * np.exp(-((gz - .60) / .12) ** 2) + .17 * np.exp(-((gz - .27) / .10) ** 2) + .05 * np.exp(-((gz - .98) / .08) ** 2)
+    gz = np.repeat(z[:, None], NC, 1); grow = .02 + .03 * np.exp(-((gz - .24) / .07) ** 2)
+    ang_ = np.tile(a, NR); rad = norm((P - np.repeat(ctr, NC, 0)) * [1, 1, 0]); prf = lambda x: .5 - .5 * np.cos(2 * np.pi * x)
+    P = P + rad * ((.004 + .009 * (1 - smooth(.35, .95, P[:, 2]))) * prf(ang_ * 5 / (2 * np.pi) + .5 * fbm(P * [1, 1, .14], 6, 2, 60 + sd) + .15 * sd) * (.5 + .6 * smooth(-.5, .6, vnoise(P * [1, 1, .3], 6, 61 + sd))))[:, None]
     m = (BV[BF].mean(1)[:, 0] * sd > -.02) & (BV[BF].mean(1)[:, 2] < 1.3) & (BW[BF].mean(1)[:, [bi[b] for b in bones if b[-2:] in ("_l", "_r") and b[:-2] in ("pelvis", "thigh", "calf", "foot", "ball")] + [0, 1]].sum(1) > .5)
     cv, cf, _ = compact(BV, BF[m]); t = time.time()
-    S = simulate(P, F, [(cv, cf)], 60, pin.ravel(), grow.ravel(), mass=.4, tension=14, bending=.12); print("leg", c, round(time.time() - t, 1), "s", S.min(0).round(3), S.max(0).round(3)); legs.append((S, F))
+    S = simulate(P, F, [(cv, cf)], 60, pin.ravel(), grow.ravel(), mass=.5, tension=18, bending=.10); print("leg", c, round(time.time() - t, 1), "s", S.min(0).round(3), S.max(0).round(3)); legs.append((S, F))
 
 # --- tunic: cylinder below the chest, spherical fan above it with the pole at the neck -------
 TC, TRl, TRu = 176, 92, 36; tor = [bi[b] for b in ("pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05", "neck_01", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r")]
@@ -56,19 +58,26 @@ for _ in range(10):
 ang = np.degrees(a); ri = np.arange(nr); E = np.where(ri < TRl, (ri - TRl) * 1.6, np.degrees(np.r_[np.zeros(TRl), el])[ri] if True else 0)
 AA, EE = np.meshgrid(ang, E); dl = np.abs((AA + 180) % 360 - 180); drr = np.abs(AA - 180); sidea = np.minimum(dl, drr)      # angle from the side
 # armholes: deep ellipse on each side; neckline: wide low scoop in front, shallow behind
-arm = ((sidea) / 27.) ** 2 + ((EE - 24.) / np.where(EE > 24., 27., 25.)) ** 2 < 1
+isb = np.sin(np.radians(AA)) > 0; arm = ((sidea) / np.where(isb, 17., 30.)) ** 2 + ((EE - 24.) / np.where(EE > 24., 28., 25.)) ** 2 < 1
 front = np.cos(np.radians(AA - 270)); front = np.clip(front, -1, 1)
-neckE = np.interp(front, [-1, -.3, .15, .6, 1], [76, 76, 68, 60, 53])
+neckE = np.interp(front, [-1, -.5, 0., .5, .8, 1], [74, 72, 63.5, 58, 50, 44])
 cut = arm | (EE > neckE)
 F = grid_faces(nr, TC); keep = cut.ravel()[F].sum(1) < 2
-P = G.reshape(-1, 3); Pc, Fc, used = compact(P, F[keep]); R_, C_ = used // TC, used % TC
+def prof(x): x = x - np.floor(x); return np.where(x < .60, .5 - .5 * np.cos(np.pi * x / .60), .5 + .5 * np.cos(np.pi * (x - .60) / .40))
+Q = G.reshape(-1, 3); Ng = vnormals(Q, F); Ng *= np.sign((Ng * (Q - [0, 0, 1.4]) * [1, 1, 0]).sum(1).mean()); fv = front.ravel(); zq = Q[:, 2]; xq = Q[:, 0] - .02; aq = np.radians(AA.ravel())
+# oversized pattern: hanging U folds between the straps (steeper toward the shoulders), long pleats from chest to hem
+arc = 1.96 - zq + 7.5 * xq ** 2 + .35 * np.abs(xq); cowl = smooth(.15, .75, fv) * smooth(1.32, 1.62, zq) * (.028 + .020 * smooth(1.5, 1.75, zq)) * prof(arc / .068 + .45 * fbm(Q, 5, 2, 8) + 1.6 * xq)
+ple = (1 - .65 * smooth(1.40, 1.68, zq)) * (.010 + .022 * (1 - smooth(.85, 1.45, zq))) * prof(aq * 9.5 / (2 * np.pi) + .55 * fbm(Q * [1, 1, .16], 6, 2, 15) + .10 * np.sin(aq * 3)) * (.55 + .55 * smooth(-.6, .6, vnoise(Q * [1, 1, .15], 6, 16)))
+pull = .008 * prof((np.abs(Q[:, 0]) * 1.5 + zq * .75) / .055 + .4 * fbm(Q, 7, 2, 18)) * np.exp(-((zq - 1.60) / .12) ** 2) * (1 - smooth(.2, .8, np.abs(fv)))
+Q = Q + Ng * (cowl + ple + pull + .004)[:, None]
+P = Q; Pc, Fc, used = compact(P, F[keep]); R_, C_ = used // TC, used % TC
 e_ = EE.ravel()[used]; s_ = sidea.ravel()[used]; f_ = front.ravel()[used]; z = Pc[:, 2]
-strap = smooth(50, 58, e_) * (1 - smooth(52, 66, s_)); pin = strap * .9
-grow = .05 + .07 * smooth(.25, .9, f_) * smooth(1.30, 1.56, z) + .07 * (1 - smooth(.85, 1.25, z)) + .06 * smooth(.4, .9, -f_) * smooth(1.3, 1.6, z)
+strap = smooth(47, 55, e_) * (1 - smooth(44, 62, s_)); pin = strap * .97
+grow = .025 + .05 * smooth(.25, .9, f_) * smooth(1.40, 1.60, z)
 mA = BW[BF].mean(1); legs_ = sum(mA[:, bi[b]] for b in bones if b[:-2] in ("calf", "foot", "ball") or "_0" in b and b[-2:] in ("_l", "_r") or b[:-2] in ("hand", "lowerarm"))
 cv, cf, _ = compact(BV, BF[(legs_ < .5) & (mA[:, bi["head"]] < .5)])
 LC = []
 for lv, lf in legs: q = compact(lv, lf[lv[lf].mean(1)[:, 2] < 1.02]); LC.append((q[0], q[1]))
-t = time.time(); S = simulate(Pc, Fc, [(cv, cf)] + LC, 70, pin, grow, mass=.45, tension=13, bending=.10, air=1.2, friction=20)
+t = time.time(); S = simulate(Pc, Fc, [(cv, cf)] + LC, 70, pin, grow, mass=.55, tension=16, bending=.045, air=1.2, friction=25)
 print("tunic", len(Pc), round(time.time() - t, 1), "s", S.min(0).round(3), S.max(0).round(3))
 np.savez(cache("wit_cloth.npz"), tV=S, tF=Fc, tR=R_, tC=C_, tNR=nr, tNC=TC, lV=legs[0][0], lF=legs[0][1], rV=legs[1][0], rF=legs[1][1], lNC=NC, lNR=NR, tE=e_, tS=s_, tFr=f_)

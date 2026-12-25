@@ -4,6 +4,7 @@ C++ headers are parsed (UPROPERTY names and types) so that a layout prop that no
 import csv
 import json
 import re
+from fnmatch import fnmatch
 from functools import cached_property
 
 from bs_common import ART, ROOT, SURFACES, char_folder, is_lfs_pointer, map_path, mesh_folder
@@ -17,6 +18,12 @@ PROP_ALIASES = {("PlayerStart", "StartTag"): "PlayerStartTag"}
 EXTRA_SCALARS = {"Roughness", "Metallic"}  # harmless on masters that take them from a texture
 
 SECTIONS = ("meshes", "lights", "decals", "actors", "volumes", "cameras")
+# "Wanted minimum" of section 4 in REQUIREMENTS.md
+HORROR_MINIMUM = {
+    "L_Hospital": {"HT_Phone": 1, "HT_TV": 1, "HT_Clock": 1, "HT_Typewriter": 1, "HT_Figure": 2, "HT_FaceWindow": 1, "HT_Window": 1, "HT_Wall": 2, "HT_ArmShadow": 1, "HT_ElifBack": 1,
+                   "HT_WritingOld": 1, "HT_WritingNew": 1, "HT_PhotoOld": 1, "HT_PhotoNew": 1, "HT_Wheelchair": 1, "HT_Chair": 1, "HT_Mirror": 1},
+    "L_Forest": {"HT_Figure": 2, "HT_Phone": 1, "HT_Radio": 1},
+}
 FRAGMENT_TARGETS = {"corridor": ("L_Hospital", "L_Test_Corridor"), "hospital": ("L_Hospital",), "forest": ("L_Forest",)}
 BUILTIN_MATERIALS = {"MI_FX_Dust": {"master": "M_Dust", "surface": "Default", "status": "final"}}  # used by bs_maps
 
@@ -200,6 +207,44 @@ class Source:
         if name in self.texture_files():
             return f"/Game/BlindSpot/Textures/{name}"
         return None
+
+    @cached_property
+    def required(self):
+        """map -> {"ids": {pattern: class or marker}, "areas": [...]} from the tables of SourceArt/Layouts/REQUIREMENTS.md."""
+        p = ART / "Layouts" / "REQUIREMENTS.md"
+        out = {}
+        for part in re.split(r"^## ", p.read_text("utf-8"), flags=re.M) if p.exists() else []:
+            m = re.match(r"[\d.]+\s*(L_\w+)", part)
+            if not m:
+                continue
+            ids = {}
+            for cell, cls in re.findall(r"^\|\s*(`[^|]*)\|([^|]*)\|", part, re.M):
+                span = re.fullmatch(r"\s*`(\w+?)(\d+)`\.\.`\1(\d+)`\s*", cell)
+                names = [f"{span[1]}{i}" for i in range(int(span[2]), int(span[3]) + 1)] if span else []
+                for t in [] if span else re.findall(r"`([^`]+)`", cell):
+                    q = re.fullmatch(r"(\w+?)(\d+)\.\.(\d+)", t)
+                    names += [f"{q[1]}{i}" for i in range(int(q[2]), int(q[3]) + 1)] if q else [t]
+                ids.update({n: cls.strip() for n in names})
+            a = re.search(r"^Areas[^:\n]*: ([^\n]*?)(?:\. |\.$)", part, re.M)
+            out[m[1]] = {"ids": ids, "areas": re.findall(r"`(\w+)`", a[1]) if a else []}
+        return out
+
+    def missing(self, name, have=None):
+        """Required ids and areas a layout (or the tags found in the built map) does not have."""
+        want = self.required.get(name)
+        if not want:
+            return []
+        L = self.layouts[name]
+        entries = [e for s in SECTIONS for e in L.get(s, [])]
+        have = have if have is not None else {t for e in entries for t in (e.get("id"), *e.get("tags", []))}
+        lost = [f"{i} ({c.split(' or ')[0]})" for i, c in want["ids"].items() if not any(fnmatch(str(h), i) for h in have)]
+        areas = {v.get("props", {}).get("AreaId") for v in L.get("volumes", []) if v.get("type") == "area"}
+        lost += [f"area {a}" for a in want["areas"] if a not in areas]
+        for tag, n in HORROR_MINIMUM.get(name, {}).items():
+            got = sum(str(h).startswith(tag) for h in have)
+            if got < n:
+                lost.append(f"{tag} x{n - got}")
+        return lost
 
     def check(self):
         self.check_materials()
@@ -397,6 +442,15 @@ class Source:
                 self.err(f"{name}.{v.get('id')}: volume type {v.get('type')}")
             if len(v.get("extent", [])) != 3 or min(v.get("extent") or [0]) <= 0:
                 self.err(f"{name}.{v.get('id')}: extent needs three positive half sizes")
+        for lost in [self.missing(name)] if self._full else []:
+            if lost:
+                self.warn(f"{name}: {len(lost)} entries of REQUIREMENTS.md are missing: {', '.join(lost)}")
+        by_id = {e.get("id"): e for s in SECTIONS for e in L.get(s, [])}
+        for i, c in self.required.get(name, {}).get("ids", {}).items():
+            e = by_id.get(i)
+            c = "BSPatrolPoint" if c.startswith("marker") else c
+            if e and c.startswith("BS") and " or " not in c and e.get("class") != c:
+                self.err(f"{name}.{i}: must be a {c}, is {e.get('class') or 'a mesh or light'}")
         if not any(a.get("class") == "BSPlayerStart" for a in L.get("actors", [])) and name != "L_MainMenu":
             self.warn(f"{name}: no BSPlayerStart")
         if not any(v.get("type") == "nav" for v in L.get("volumes", [])) and name != "L_MainMenu":

@@ -52,7 +52,7 @@ ABSInspectStage::ABSInspectStage()
 	Camera->bCaptureEveryFrame = false;
 	Camera->bCaptureOnMovement = false;
 	Camera->bAlwaysPersistRenderingState = true;
-	Camera->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+	Camera->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR; // VERIFY-UE58: tone and gamma with RTF_RGBA8
 	Camera->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
 	Camera->ShowFlags.SetFog(false);
 	Camera->ShowFlags.SetVolumetricFog(false);
@@ -137,7 +137,7 @@ bool ABSInspectStage::IsShowingBack() const { return Pivot->GetComponentQuat().R
 void ABSInspectStage::Advance(float DeltaTime)
 {
 	const float Step = FMath::Min(DeltaTime, 0.05f);
-	Pivot->SetRelativeRotation(FMath::QInterpTo(Pivot->GetRelativeRotation().Quaternion(), Wanted, Step, 10.f));
+	Pivot->SetRelativeRotation(FMath::QInterpTo(Pivot->GetRelativeRotation().Quaternion(), Wanted, Step, 10.f)); // VERIFY-UE58: FQuat overload
 	ZoomFactor = FMath::FInterpTo(ZoomFactor, WantedZoom, Step, 8.f);
 	Camera->SetRelativeLocation(FVector(-BaseDistance * ZoomFactor, 0.0, 0.0));
 	Camera->CaptureSceneDeferred();

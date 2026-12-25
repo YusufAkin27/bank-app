@@ -71,12 +71,8 @@ for sd, c in ((1, "l"), (-1, "r")):
     ridge(CP, .0180, .0098, (.04, .28)); knob(CP[0], .009, .012); knob(near(q1), .006, .015)
     ridge([p for p in (cl(t_, .030, .75) for t_ in np.linspace(.10, .80, 7)) if p is not None], -.0200, .0150, (.25, .25))       # supraclavicular pit
     ridge([p for p in (cl(t_, -.030, .1) for t_ in np.linspace(.15, .95, 7)) if p is not None], -.0100, .0125, (.25, .15))       # below the clavicle
-    # tendons fanning from the neck down to the sternum and clavicle
-    for t_, a_, w_ in ((.02, .0085, .0062), (.16, .0070, .0055), (.36, .0055, .0055)):
-        e = cl(t_, .010, .5); k_ = JH["neck_02"] + [.034 * sd, -.02, -.022]; m_ = (e * .55 + k_ * .45) + [.012 * sd, .0, -.012]
-        ridge([e, near(m_), near(k_)], a_, w_, (.05, .4))
     # shoulder head, acromion, coracoid shadow
-    sh = b; knob(near(sh + [.05 * sd, -.02, .02]), .010, .030); knob(near(sh + [.03 * sd, .03, .04]), .008, .013); knob(near(sh + [-.035 * sd, -.06, -.045]), -.009, .020)
+    sh = b; knob(near(sh + [.05 * sd, -.02, .01]), .013, .030); knob(near(sh + [.03 * sd, .03, .04]), .011, .012); knob(near(sh + [.05 * sd, .0, .035]), -.0050, .010); ridge([near(sh + [.055 * sd, -.02, -.03]), near(sh + [.050 * sd, -.005, -.08]), near(sh + [.045 * sd, .015, -.130])], .0060, .012); knob(near(sh + [-.035 * sd, -.06, -.045]), -.009, .020)
     # trapezius edge: neck to acromion
     nb = JH["neck_02"]; ridge([near(nb + [.045 * sd, .055, .02]), near(JH["neck_01"] + [.070 * sd, .035, .035]), near(JH["neck_01"] + [.115 * sd, .040, .012]), near(q1 + [-.02 * sd, .03, .01])], .020, .026, (.15, .2))
     ridge([near(nb + [.040 * sd, .0, -.010]), near(JH["neck_01"] + [.075 * sd, -.005, -.010]), near(JH["neck_01"] + [.120 * sd, .005, -.030])], .013, .020, (.15, .3))
@@ -87,45 +83,60 @@ for sd, c in ((1, "l"), (-1, "r")):
     ridge(m, .011, .011, (.1, .05)); knob(m[-1], .010, .016); ridge([m[1], bk(Lsp["spine_05"] + .010, .110), near(sh + [.0, .06, .04])], .010, .010, (.15, .1))
     ridge([p + [.035 * sd, 0, -.005] for p in m], -.007, .018, (.2, .2)); ridge([p - [.024 * sd, 0, 0] for p in m], -.006, .013, (.2, .2))
 knob(ray(JH["neck_01"] + [0, .0, -.03], [0, -1., -.35]), -.016, .017)      # suprasternal notch
-# neck tendons: from clavicle/notch and trapezius up into the skull base
+# neck tendons: strands leave the skull base close together, taper and fan out to the collarbones and shoulders
 def neckpt(s, a, d_=.0):
     c, t, x, y = sframe(min(s, s_[-1])); r = np.radians(a); return ray(c + t * d_, np.cos(r) * y + np.sin(r) * x)
 S0, S1 = Lsp["neck_01"], Lsp["head"]
-for sd in (1, -1):
-    for a0, a1, A_, w_ in ((168, 118, .0072, .0062), (140, 96, .0060, .0052), (118, 78, .0052, .0050), (92, 60, .0048, .0050), (66, 44, .0050, .0060), (40, 28, .0042, .0055)):
-        a0 += rng.uniform(-4, 4) + (4 if sd < 0 else 0); P = [neckpt(S0 - .012 + (S1 + .018 - S0) * t_, sd * (a0 + (a1 - a0) * t_)) for t_ in np.linspace(0, 1, 9)]
-        P = [p for p in P if p is not None]; ridge(P, A_, w_, (.12, .3), spl=False)
-        Q = [neckpt(S0 - .0 + (S1 - S0) * t_, sd * (a0 + (a1 - a0) * t_ - 12)) for t_ in np.linspace(0, 1, 7)]; ridge([p for p in Q if p is not None], -.0032, .0055, (.2, .3), spl=False)
+def strand(P, A_, w0, w1):
+    P = np.array([near(p) for p in resample(spline(P), .006)[0]]); P = laplace_line(P, 6); P, t = resample(P)
+    k = 1 + .5 * fbm(P, 14, 2, int(1000 * A_)); w = w0 + (w1 - w0) * t ** 1.3; e = smooth(0, .10, t) * (1 - smooth(.72, 1, t) * .75) * np.clip(k, .35, 1.6)
+    CURVES.append((P, A_ * e, w)); off = np.array([.0, .0, -1.]); CURVES.append((P + off * (w * 1.9)[:, None], -.55 * A_ * e, w * 1.05))
+def laplace_line(P, n):
+    P = P.copy()
+    for _ in range(n): P[1:-1] = .5 * P[1:-1] + .25 * (P[:-2] + P[2:])
+    return P
+for sd, c in ((1, "l"), (-1, "r")):
+    b = JH["upperarm_" + c]; CLP = lambda t_: near(ray([(.017 + .150 * t_) * sd, -.045 - .012 * t_, 1.842 + .046 * t_ ** .8 + (b[2] - 1.888) * t_ + .012], [0, -1, .45]))
+    base = [(CLP(.03), 152, .0125, .0042, .0095), (CLP(.17), 132, .0085, .0036, .0085), (CLP(.42), 110, .0075, .0034, .0090), (near(JH["neck_01"] + [.105 * sd, -.030, -.045]), 88, .0065, .0034, .0100),
+            (near(JH["neck_01"] + [.120 * sd, .035, -.040]), 64, .0070, .0036, .0120), (near(JH["neck_01"] + [.080 * sd, .085, -.045]), 38, .0060, .0036, .0110)]
+    for e_, a1, A_, w0, w1 in base:
+        a1 += rng.uniform(-5, 5); q = neckpt(S1 + .010, sd * a1); m1 = neckpt(S0 + (S1 - S0) * .62, sd * (a1 + 2)); m2 = neckpt(S0 + (S1 - S0) * .26, sd * (a1 + 5)) if a1 > 60 else neckpt(S0 + (S1 - S0) * .26, sd * a1)
+        if q is None or m1 is None or m2 is None: continue
+        strand([q, m1, m2, m2 * .45 + e_ * .55, e_], A_, w0, w1)
 ridge([neckpt(S0 + .01 + .02 * k, 180) for k in range(6)], .0035, .010, (.2, .3), spl=False)     # windpipe
 # arms: stringy muscles, elbow, ulna, wrist, hand
 for sd, c in ((1, "l"), (-1, "r")):
     sh, el, wr = JH["upperarm_" + c], JH["lowerarm_" + c], JH["hand_" + c]
     ua, fa = norm(el - sh), norm(wr - el); back = norm(np.array([0, 1., 0]) - ua * ua[1]); out = np.cross(ua, back) ; out *= np.sign(out[0] * sd)
     pt = lambda o, e, t_, a: ray(o + (e - o) * t_, np.cos(np.radians(a)) * back + np.sin(np.radians(a)) * out)
-    for a0, a1, A_, w_ in ((150, 172, .0045, .0075), (100, 60, .0040, .007), (20, 5, .0050, .008), (200, 214, .0035, .006), (62, 78, -.0035, .006), (128, 128, -.0035, .006), (182, 190, -.0032, .006)):
+    for a0, a1, A_, w_ in ((150, 172, .0068, .0085), (100, 60, .0055, .008), (20, 5, .0070, .009), (200, 214, .0048, .007), (62, 78, -.0050, .007), (128, 128, -.0050, .007), (182, 190, -.0045, .007)):
         ridge([p for p in (pt(sh, el, t_, a0 + (a1 - a0) * t_) for t_ in np.linspace(.16, .97, 9)) if p is not None], A_, w_, (.2, .15), spl=False)
-    knob(pt(sh, el, 1.0, 0), .0105, .0125); knob(pt(sh, el, .97, 85), .0065, .010); knob(pt(sh, el, .97, 268), .0070, .010); knob(pt(sh, el, .955, 178), -.0045, .010)
-    for a0, a1, A_, w_ in ((10, 30, .0050, .0065), (120, 95, .0038, .006), (178, 170, .0030, .0036), (200, 192, .0030, .0036), (60, 62, -.0032, .0065), (150, 140, -.0030, .006), (235, 240, -.0030, .006)):
+    knob(pt(sh, el, 1.0, 0), .0150, .0125); knob(pt(sh, el, .97, 85), .0095, .0105); knob(pt(sh, el, .97, 268), .0100, .0105); knob(pt(el, wr, .035, 30), .0060, .011); knob(pt(sh, el, .90, 60), -.0060, .012); knob(pt(sh, el, .90, 300), -.0060, .012); knob(pt(sh, el, .955, 178), -.0045, .010)
+    for a0, a1, A_, w_ in ((10, 30, .0068, .0065), (120, 95, .0058, .0062), (172, 166, .0048, .0036), (190, 180, .0050, .0034), (208, 196, .0044, .0036), (60, 62, -.0048, .0068), (148, 138, -.0044, .006), (235, 240, -.0044, .006)):
         ridge([p for p in (pt(el, wr, t_, a0 + (a1 - a0) * t_) for t_ in np.linspace(.06, .97, 10)) if p is not None], A_, w_, (.12, .10), spl=False)
     # dorsal side of the hand = away from the curl of the fingers
     v1 = norm(JT["middle_01_" + c] - JH["middle_01_" + c]); v3 = norm(JT["middle_03_" + c] - JH["middle_03_" + c]); dor = -norm((v3 - v1) - v1 * ((v3 - v1) @ v1))
-    lat = norm(JH["pinky_01_" + c] - JH["index_01_" + c]); knob(ray(wr, dor + .9 * lat), .0068, .0085); knob(ray(wr, dor - 1.2 * lat), .0035, .008)
+    mid_h = JH["middle_01_" + c]; lat = norm(JH["pinky_01_" + c] - JH["index_01_" + c]); knob(ray(wr, dor + .9 * lat), .0100, .0088); knob(ray(wr, dor - 1.2 * lat), .0060, .0085); knob(ray(wr + norm(mid_h - wr) * .018, dor), -.0032, .010)
     for f in ("index", "middle", "ring", "pinky"):
         j = [JH["%s_0%d_%s" % (f, k, c)] for k in (1, 2, 3)] + [JT["%s_03_%s" % (f, c)]]
-        knob(ray(j[0], dor), .0052, .0100); w0 = wr + (j[0] - wr) * .12 + lat * .004
-        ridge([p for p in (ray(w0 + (j[0] - w0) * t_, dor) for t_ in np.linspace(.05, .95, 8)) if p is not None], .0030, .0038, (.25, .10), spl=False)
-        for k, A_ in ((1, .0024), (2, .0017)):
-            for dr in (dor, lat, -lat): knob(ray(j[k], dr), A_ * (1.1 if dr is dor else .8), .0095)
+        knob(ray(j[0], dor), .0085, .0098); w0 = wr + (j[0] - wr) * .12 + lat * .004
+        ridge([p for p in (ray(w0 + (j[0] - w0) * t_, dor) for t_ in np.linspace(.05, .95, 8)) if p is not None], .0052, .0036, (.25, .10), spl=False)
+        for k, A_ in ((1, .0046), (2, .0034)):
+            for dr in (dor, lat, -lat): knob(ray(j[k], dr), A_ * (1. if dr is dor else .62), .0078)
         for a, b in ((0, 1), (1, 2)):
-            for dr in (dor, -dor, lat, -lat): knob(ray((j[a] + j[b]) / 2, dr), -.0010, .011)
+            for dr in (dor, -dor, lat, -lat): knob(ray((j[a] + j[b]) / 2, dr), -.0017, .012)
     for f in ("index", "middle", "ring"):
         g = {"index": "middle", "middle": "ring", "ring": "pinky"}[f]; m_ = (JH[f + "_01_" + c] + JH[g + "_01_" + c]) / 2
-        ridge([p for p in (ray(wr + (m_ - wr) * t_, dor) for t_ in np.linspace(.3, .9, 6)) if p is not None], -.0032, .0045, (.2, .2), spl=False)
+        ridge([p for p in (ray(wr + (m_ - wr) * t_, dor) for t_ in np.linspace(.3, .9, 6)) if p is not None], -.0052, .0062, (.2, .2), spl=False)
     for k in (2, 3): knob(ray(JH["thumb_0%d_%s" % (k, c)], dor), .0022, .006)
-    # foot tendons
-    an, bl, tp = JH["foot_" + c], JH["ball_" + c], JT["ball_" + c]
-    for o in (-.028, -.012, .004, .020, .034): ridge([near(an + (bl - an) * t_ + np.array([o * (.35 + .65 * t_), 0, .05 * (1 - t_) + .02])) for t_ in np.linspace(.15, 1, 7)], .0032, .0036, (.2, .1))
-    knob(near(an + [.04, 0, .01]), .006, .011); knob(near(an + [-.04, 0, .012]), .006, .011)
+    # foot: malleoli, Achilles, arch, instep tendons, toe knuckles
+    an, bl, tp = JH["foot_" + c], JH["ball_" + c], JT["ball_" + c]; ax_f = norm((bl - an) * [1, 1, 0]); med = np.array([-sd * abs(ax_f[1]), 0, 0.]) + 0
+    knob(near(an + [.055 * sd, .006, .004]), .0125, .0125); knob(near(an + [-.055 * sd, -.004, .014]), .0120, .0130); knob(near(an + [.05 * sd, .030, -.012]), -.0060, .011); knob(near(an + [-.05 * sd, .030, .0]), -.0060, .011)
+    ridge([near(an + [0, .08, z_]) for z_ in (.13, .09, .05, .01)], .0065, .0075, (.2, .2)); ridge([near(an + [x_ * sd, .055, z_]) for x_, z_ in ((.03, .11), (.032, .06), (.036, .02))], -.0055, .010); ridge([near(an + [-x_ * sd, .055, z_]) for x_, z_ in ((.03, .11), (.032, .06), (.036, .02))], -.0055, .010)
+    md_ = an * .45 + bl * .55; knob(near(np.array([md_[0] - .06 * sd, md_[1] + .015, .022])), -.0120, .030); knob(near(np.array([md_[0] - .05 * sd, md_[1] - .02, .030])), -.0070, .022)      # medial arch
+    for o in (-.030, -.013, .004, .020, .035): ridge([near(an + (bl - an) * t_ + np.array([o * (.35 + .75 * t_), 0, .05 * (1 - t_) + .02])) for t_ in np.linspace(.15, 1.1, 7)], .0052, .0036, (.2, .1))
+    for o in (-.021, -.004, .012, .028): ridge([near(an + (bl - an) * t_ + np.array([o * (.35 + .75 * t_), 0, .05 * (1 - t_) + .02])) for t_ in np.linspace(.45, 1.1, 5)], -.0042, .0050, (.2, .1))
+    knob(near(bl + [-.045 * sd, .004, .010]), .0070, .012); knob(near(bl + [.045 * sd, .02, .0]), .0045, .011)       # big and little toe joints
 
 # --- evaluate -------------------------------------------------------------------------------
 def macro(P, Nn):
@@ -147,7 +158,7 @@ h = macro(V, N)
 hd = W[:, bi["head"]]; tor = W[:, :6].sum(1)
 # emaciation: hollow belly and flank, sagging skin noise; nothing on the egg (REF5: perfectly smooth volume)
 sk = (1 - smooth(.55, .95, hd)); h *= sk
-handw = sum(W[:, i] for b, i in bi.items() if region_hand(b)); h = laplace(h, F, 4, .5, 1 - .65 * np.clip(handw, 0, 1))
+handw = sum(W[:, i] for b, i in bi.items() if region_hand(b)); h = laplace(h, F, 3, .5, 1 - .75 * np.clip(handw, 0, 1))
 h += sk * (.0016 * fbm(V, 14, 3, 11) + .0008 * fbm(V * [1, 1, .45], 38, 3, 12))
 h += hd * .0009 * fbm(V, 9, 2, 13)
 # stretched skin folds that run from the shoulder down the chest side

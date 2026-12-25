@@ -265,11 +265,11 @@ UWidgetComponent* ABSPuzzleBase::AddScreen(const FVector& Offset, FVector2D Size
 	Screen->SetTickMode(ETickMode::Automatic);
 	if (bTransparent)
 	{
-		Screen->SetBlendMode(EWidgetBlendMode::Transparent);
+		Screen->SetBlendMode(EWidgetBlendMode::Transparent); // VERIFY-UE58
 		Screen->SetBackgroundColor(FLinearColor::Transparent);
 	}
 	Screen->RegisterComponent();
-	Screen->InitWidget();
+	Screen->InitWidget(); // VERIFY-UE58: component created at runtime
 	if (UBSPuzzleScreen* Widget = Cast<UBSPuzzleScreen>(Screen->GetUserWidgetObject())) { Widget->SetTransparent(bTransparent); }
 	return Screen;
 }

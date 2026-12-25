@@ -124,7 +124,7 @@ Her bölümün bir **sorusu**, bir **bulmacası** ve binaya kalıcı bir **deği
 ### Bölüm 5 – Oyun Odası
 **Soru:** Bu resimleri kim yaptı?
 - Oyun odası: çocuk işi dağ, çam ve turuncu güneş resmi; kırık camdan içeri savrulan dantel perdeler; tavanda karton yıldızlar; örgü kilim, kırmızı sallanan at; **kırmızı mantar gece lambası** odanın tek sıcak ışığı.
-- Çevre hikâyesi: iki sandalye çekilidir, birinin minderi eskimiş, diğeri yepyeni. Raftaki trenin vagonlarında çocuk adları; kırk yedi vagon.
+- Çevre hikâyesi: iki sandalye çekilidir, birinin minderi eskimiş, diğeri yepyeni. Raftaki trenin vagonlarına çocuk yazısıyla hasta adları yazılmış; kırk yedi vagon.
 - Olay: At, bakılmadığında durur; bakılınca zaten sallanmaktadır. Mantar lamba sönerse Tanık odaya girer; yakmak mümkündür ve tek güvenli alan onun ışığıdır.
 - **Bulmaca – Semboller:** `Doc_ChildDrawing` yolu söyler: dağ, kırmızı mantar, yıldızlar, kapı. Oyuncak dolabının silindirleri bu sıraya getirilir. Duvar resmi, lamba, tavan ve alçak kapı aynı sırayı odanın içinde de gösterir; belgeyi bulmayan da çözebilir.
 - Çözülünce dağ resminin altındaki kare açıklık açılır; eğilerek girilir. "Uzun amca sığmıyor": geçit, Tanık'ın giremediği tek yoldur.
