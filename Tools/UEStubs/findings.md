@@ -38,6 +38,9 @@ None known. Everything below is uncertain, not known to be wrong.
 - **Environment** BSMirrorActor.cpp:175 off-centre projection: if wrong, the mirror picture is skewed, empty or clipped
 - **UI** BSInspectStage.cpp:55 colour of the capture (`SCS_FinalColorLDR` into `RTF_RGBA8`)
 - **Puzzles** BSPuzzleBase.cpp:272 screen widgets created at runtime
+- **Environment** BSExposureSubsystem.cpp: look for the log line `Exposure EV100 ...`; without it, or with x1.0 in the hospital, the post process volume was not found
+- **Puzzles** BSPuzzleBase.cpp: `SetTintColorAndOpacity` with values above 1 has to brighten the unlit widget
+- **Player** BSFlashlightComponent.cpp: `FlashlightIES` is not set in the config, so two spot lights are used. With a profile the engine applies its own multiplier, so the beam strength has to be tuned again
 - **Audio** BSAudioSubsystem.cpp:872 reverb effects created at runtime
 - **UI** DLSS, FSR and XeSS console variable names depend on the plugin release; a missing one is skipped without an error
 

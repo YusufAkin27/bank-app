@@ -5,6 +5,7 @@
 #include "Components/WidgetComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Environment/BSExposureSubsystem.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "Interaction/BSWorldHelpers.h"

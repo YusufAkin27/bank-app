@@ -11,6 +11,7 @@
 #include "Engine/CollisionProfile.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Environment/BSExposureSubsystem.h"
 #include "Interaction/BSPickupActor.h"
 #include "Interaction/BSWorldHelpers.h"
 #include "Materials/MaterialInstanceDynamic.h"
